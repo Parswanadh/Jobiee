@@ -127,7 +127,7 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
     for idx in range(len(GEMINI_KEYS_POOL)):
         rot_key = GEMINI_KEYS_POOL[idx]
         try:
-            client = genai.Client(api_key=rot_key, http_options={'timeout': 1.5})
+            client = genai.Client(api_key=rot_key, http_options={'timeout': 2})
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt
@@ -148,7 +148,7 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
     for idx in range(len(GEMINI_KEYS_POOL)):
         rot_key = GEMINI_KEYS_POOL[idx]
         try:
-            client = genai.Client(api_key=rot_key, http_options={'timeout': 1.5})
+            client = genai.Client(api_key=rot_key, http_options={'timeout': 2})
             response = client.models.generate_content(
                 model=fallback_model,
                 contents=prompt
