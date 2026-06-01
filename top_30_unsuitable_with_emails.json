@@ -1,0 +1,242 @@
+[
+  {
+    "name": "BodhiTree Systems",
+    "type": "EdTech",
+    "email": "bodhitreesystems.com",
+    "website": "https://bodhitreesystems.com",
+    "description": "AI for learning and assessment",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "BRIDGEi2i Analytics",
+    "type": "Scale-up",
+    "email": "prithvijit.roy@bridgei2i.com, jane.doe@bridgei2i.com, bridgei2i.comflast@bridgei2i.com",
+    "website": "https://bridgei2i.com",
+    "description": "Business AI solutions",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Absolutdata",
+    "type": "AI Services",
+    "email": "jane.doe@absolutdata.com",
+    "website": "https://www.absolutdata.com",
+    "description": "Absolutdata provides AI and data science services, including custom AI development, model fine-tuning, and AI integration for businesses.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Accenture Applied Intelligence",
+    "type": "AI Services",
+    "email": "j.doe@accenture.com, jane.doe@accenture.com",
+    "website": "https://www.accenture.com/in-en/services/applied-intelligence-index",
+    "description": "Accenture Applied Intelligence provides AI and data science services, including custom AI development, model fine-tuning, and AI integration for enterprises.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "AIRA Matrix",
+    "type": "AI Services",
+    "email": "info@airamatrix.com",
+    "website": "https://www.airamatrix.com",
+    "description": "AIRA Matrix provides AI and ML engineering services, including custom AI development, model fine-tuning, and AI integration.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Amazon AI / AWS AI",
+    "type": "MNC AI Office",
+    "email": "eu-candidate-privacy@amazon.com",
+    "website": "https://www.amazon.jobs",
+    "description": "Develops AI for e-commerce, Alexa, and AWS cloud machine learning services.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Bosch Healthcare",
+    "type": "Healthtech",
+    "email": "contact@bosch.com",
+    "website": "https://www.bosch.com",
+    "description": "AI-driven remote patient monitoring and diagnostics systems.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Capgemini Invent",
+    "type": "AI Services",
+    "email": "j-d@capgemini.com, jane.doe@capgemini.com",
+    "website": "https://www.capgemini.com/in-en/service/invent/",
+    "description": "Capgemini Invent offers AI and data science services, including custom AI development, model fine-tuning, and AI integration for businesses.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "CognitiveScale",
+    "type": "AI Services",
+    "email": "marketing@tecnotree.com",
+    "website": "https://www.cognitivescale.com",
+    "description": "CognitiveScale specializes in AI-powered automation and custom AI development, including model fine-tuning and AI integration for enterprises.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Course5 Intelligence",
+    "type": "AI Services",
+    "email": "compliance@course5i.com",
+    "website": "https://www.course5i.com",
+    "description": "Course5 Intelligence offers AI and data science services, including custom AI development, model fine-tuning, and AI integration.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Cuemath",
+    "type": "EdTech",
+    "email": "customercare@cuemath.com",
+    "website": "https://www.cuemath.com",
+    "description": "An AI-powered math learning platform that adapts to a student's pace and learning style.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Eruditus",
+    "type": "EdTech",
+    "email": "enterprise.clientsuccess@emeritus.org, u003eenterprise.clientsuccess@emeritus.org, group-enrollments@emeritus.org",
+    "website": "https://www.eruditus.com",
+    "description": "Global EdTech provider using AI to scale executive education and adaptive learning paths.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "GE HealthCare (Bangalore R&D)",
+    "type": "Healthtech",
+    "email": "trademarks@gehealthcare.com",
+    "website": "https://www.gehealthcare.com",
+    "description": "Global leader developing AI-powered medical imaging and diagnostic tools.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Great Learning",
+    "type": "EdTech",
+    "email": "info@greatlearning.in, info@mygreatlearning.com, business@greatlearning.in",
+    "website": "https://www.greatlearning.in",
+    "description": "Offers AI-driven professional certifications with adaptive learning modules for data science and AI.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "IISc - AI Center / Department of AI",
+    "type": "Research Lab",
+    "email": "webadmin@iisc.ac.in, pro@iisc.ac.in",
+    "website": "https://www.iisc.ac.in",
+    "description": "Centralized academic research across vision, speech, and cognitive AI.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "InterviewBit",
+    "type": "EdTech",
+    "email": "hello@interviewbit.com, support@interviewbit.com, info@interviewbit.com",
+    "website": "https://www.interviewbit.com",
+    "description": "An AI-powered platform for technical interview preparation and automated skill assessment.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "LatentView Analytics",
+    "type": "AI Services",
+    "email": "tag@latentview.com, investorcare@latentview.com, sales@latentview.com, you@company.com",
+    "website": "https://www.latentview.com",
+    "description": "LatentView Analytics provides AI-driven analytics and custom AI development services, including model fine-tuning and AI integration for enterprises.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Lead School",
+    "type": "EdTech",
+    "email": "partner@leadschool.in, jane@leadschool.in, jane.doe@leadschool.in",
+    "website": "https://www.leadschool.in",
+    "description": "An integrated school platform providing AI-driven curriculum and adaptive teaching tools for educators.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Lymbyc",
+    "type": "AI Services",
+    "email": "info@lymbyc.com, oliver.bohl@lymbyc.com",
+    "website": "https://www.lymbyc.com",
+    "description": "Lymbyc specializes in AI and data science services, including custom AI development, model fine-tuning, and AI integration for enterprises.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "NeenOpal",
+    "type": "AI Services",
+    "email": "corporate@neenopal.com",
+    "website": "https://www.neenopal.com",
+    "description": "NeenOpal specializes in AI and data science services, including custom AI development, model fine-tuning, and AI integration for enterprises.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Scaler Academy",
+    "type": "EdTech",
+    "email": "calendar16@scaler.com, info@scaler.com, hello@scaler.com",
+    "website": "https://www.scaler.com",
+    "description": "An AI-enhanced learning platform for software engineers focusing on adaptive curriculum and mentorship.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Srijan Technologies",
+    "type": "AI Services",
+    "email": "careers@srijan.net, accounts@srijan.net",
+    "website": "https://www.srijan.net",
+    "description": "Srijan Technologies offers AI and data science services, including custom AI development, model fine-tuning, and AI integration.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "TCS AI",
+    "type": "AI Services",
+    "email": "global.marketing@tcs.com, dxxx@tcs.com, last@tcs.com",
+    "website": "https://www.tcs.com/what-we-do/services/artificial-intelligence",
+    "description": "TCS AI offers AI and data science services, including custom AI development, model fine-tuning, and AI integration for businesses.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Teg Analytics",
+    "type": "AI Services",
+    "email": "info@website.com, info@teganalytics.com",
+    "website": "https://www.teganalytics.com",
+    "description": "Teg Analytics specializes in AI-driven analytics and custom AI development, including model fine-tuning and AI integration for businesses.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Tiger Analytics",
+    "type": "AI Services",
+    "email": "careers@tigeranalytics.com",
+    "website": "https://www.tigeranalytics.com",
+    "description": "Tiger Analytics specializes in AI, data science, and ML engineering, delivering custom AI solutions, model fine-tuning, and AI integration for businesses.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Tredence",
+    "type": "AI Services",
+    "email": "info@tredence.com",
+    "website": "https://www.tredence.com",
+    "description": "Tredence provides AI and data science services, including custom AI development, model fine-tuning, and AI integration for businesses.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "Upgrad",
+    "type": "EdTech",
+    "email": "grievance.redressal@upgrad.com, enterprise@upgrad.com, customercare@upgrad.com",
+    "website": "https://www.upgrad.com",
+    "description": "A higher education platform using AI for personalized learner journeys and skill gap analysis.",
+    "reason": "Traditional IT consulting or generic service firm with no core hardware or agent R&D focus."
+  },
+  {
+    "name": "ClearTax (AI features)",
+    "type": "Scale-up",
+    "email": "taxcloud@cleartax.in, invest@cleartax.in, clearone@cleartax.in, gstsupport@cleartax.in, einv-support@cleartax.in, itr-ops@cleartax.in, enquiries@cleartax.in, tds@cleartax.in",
+    "website": "https://cleartax.in",
+    "description": "Fintech with AI-powered tax filing",
+    "reason": "Company description indicates standard operational software (SaaS), HR recruitment, e-commerce, or transactional portal."
+  },
+  {
+    "name": "Intain",
+    "type": "Fintech",
+    "email": "siddhartha@intainft.com",
+    "website": "https://www.intainft.com",
+    "description": "AI for structured finance / blockchain",
+    "reason": "Fintech product focused on basic transactions, lending portals, or card billing; no core AI framework/silicon."
+  },
+  {
+    "name": "Planful (AI features)",
+    "type": "Fintech",
+    "email": "sales@planful.com, hr@planful.com, pr@planful.com, partners@planful.com, accountspayable@planful.com, accountmanagement@planful.com, training@planful.com, ceo@planful.com, planfulsupport@planful.com",
+    "website": "https://planful.com",
+    "description": "AI-driven financial planning platform",
+    "reason": "Fintech product focused on basic transactions, lending portals, or card billing; no core AI framework/silicon."
+  }
+]
