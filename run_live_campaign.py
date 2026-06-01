@@ -133,6 +133,12 @@ def run_production_campaign(mode="test"):
         elif mode == "dry-run":
             recipient = f"{actual_email} (Simulated)"
             
+        # Resume Check: Skip already sent/halted companies to avoid duplicate sending!
+        status_val = str(company.get("Notes / Cold Mail Status") or "").strip()
+        if "Sent Live" in status_val or "Sent Test" in status_val or "Halted" in status_val:
+            tprint(Fore.GREEN + f"  [Resuming CRM] Skipping '{company_name.upper()}' (Already processed: '{status_val}').")
+            continue
+            
         tprint(Fore.YELLOW + Style.BRIGHT + f"\n--- [{idx}/{len(companies_list)}] PROCESSINNG STARTUP: {company_name.upper()} ---")
         tprint(Fore.WHITE + f"    Target Contact Address: {recipient}")
         log_workflow_state(company_name, "Orchestrator", "Initiated", f"Spawning agent sub-nodes for live campaign campaign.")
