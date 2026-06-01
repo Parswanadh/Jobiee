@@ -1,0 +1,234 @@
+{
+  "personal_info": {
+    "full_name": "Balcha Venkata Parswanadh",
+    "email": "venkataparswanadh@gmail.com",
+    "phone": "+91 8341717162",
+    "linkedin_url": "https://www.linkedin.com/in/parswanadh-balcha/",
+    "github_url": "https://github.com/Parswanadh",
+    "portfolio_url": "https://parswanadh.netlify.app",
+    "college": "Amrita Vishwa Vidyapeetham, Bangalore Campus",
+    "degree": "B.Tech",
+    "specialization": "Electronics and Computer Engineering",
+    "gpa": "8.75/10",
+    "graduation_year": "2028",
+    "education_details": [
+      {
+        "institution": "Amrita Vishwa Vidyapeetham, Bangalore Campus",
+        "degree": "Bachelor of Technology (B-Tech) in Electronics and Computer Engineering",
+        "timeline": "July 2024 – 2028",
+        "metrics": "CGPA: 8.75 / 10"
+      },
+      {
+        "institution": "Narayana Junior College",
+        "degree": "Andhra Pradesh Board of Intermediate Education",
+        "timeline": "2022 – 2024",
+        "metrics": ""
+      },
+      {
+        "institution": "Indian Blossoms International School, Ongole",
+        "degree": "Indian Certificate of Secondary Education",
+        "timeline": "2022",
+        "metrics": ""
+      }
+    ]
+  },
+  "target_role": "AI/ML & RTL Hardware Co-Design Intern",
+  "skills": {
+    "languages": [
+      "Python (Intermediate)",
+      "C (Intermediate)",
+      "DSA (Strong)"
+    ],
+    "generative_ai": [
+      "NLP & LLMs (Strong)",
+      "Prompt Engineering (Expert)",
+      "Langgraph(Expert)"
+    ],
+    "platform": [
+      "Windows",
+      "Linux (Intermediate)"
+    ],
+    "hardware": [
+      "Arduino",
+      "Raspberry Pi",
+      "IOT",
+      "GPU Compute (Strong)",
+      "CUDA (Intermediate)"
+    ],
+    "tools": [
+      "Docker (Intermediate)",
+      "Git (Strong)",
+      "GitHub (Strong)",
+      "Langgraph(Strong)",
+      "Langchain",
+      "PLC"
+    ],
+    "soft_skills": [
+      "Teamwork",
+      "Flexibility",
+      "Communication"
+    ]
+  },
+  "projects": [
+    {
+      "title": "Auto-Git – End-to-End idea implementer with SOTA researching",
+      "description": "Built a 19-node LangGraph autonomous pipeline with a 5-tier LLM cascade (50+ models) to research, generate, and push production-ready multi-file Python projects to GitHub end-to-end. Engineered a self-healing bug-fix loop with 100+ static checks and persistent error memory that eliminates manual intervention on mature runs. Achieved 400K+ lines of generated code across 100 pipeline runs in 3 weeks with sandboxed testing, token-cost tracking, and crash-resume support via SQLite.",
+      "tech_stack": [
+        "Python",
+        "LangGraph",
+        "LangChain",
+        "FastAPI",
+        "SQLite",
+        "Docker",
+        "Git"
+      ],
+      "github_url": "https://github.com/Parswanadh/auto-git",
+      "live_url": "https://autogit-pgi.vercel.app",
+      "timeline": "Jan 2026 – Present",
+      "impact": [
+        "Built a 19-node LangGraph autonomous pipeline with a 5-tier LLM cascade (50+ models) to research, generate, and push production-ready multi-file Python projects to GitHub end-to-end.",
+        "Engineered a self-healing bug-fix loop with 100+ static checks and persistent error memory that eliminates manual intervention on mature runs.",
+        "Achieved 400K+ lines of generated code across 100 pipeline runs in 3 weeks with sandboxed testing, token-cost tracking, and crash-resume support via SQLite."
+      ],
+      "keywords": [
+        "LangGraph",
+        "AI Agents",
+        "State Machine",
+        "MLOps",
+        "SQLite",
+        "Verification",
+        "Testing",
+        "Caching",
+        "Python"
+      ]
+    },
+    {
+      "title": "Baby dragon Hatchling",
+      "description": "Custom LLM architecture built from scratch based on state space models. Added routers and custom experts trained on custom domains. Scaled up to 100M and on par with GPT-2 in reasoning and accuracy.",
+      "tech_stack": [
+        "Python",
+        "PyTorch",
+        "HuggingFace",
+        "Tokenizers"
+      ],
+      "github_url": "https://github.com/Parswanadh/bdh-model",
+      "live_url": "",
+      "timeline": "Jan 2026 – Present",
+      "impact": [
+        "Custom LLM architecture built from scratch based on state space models.",
+        "Added routers and custom experts trained on custom domains.",
+        "Scaled up to 100M and on par with GPT-2 in reasoning and accuracy."
+      ],
+      "keywords": [
+        "PyTorch",
+        "HuggingFace",
+        "State Space Models",
+        "Custom LLM",
+        "Sparse Activation"
+      ]
+    },
+    {
+      "title": "Custom GPU architecture",
+      "description": "Designed and built an AI accelerated processing unit for raw inference. Achieved 5x throughput when compared to NVIDIA GPU. Developed custom algorithms to reduce latency from 270 cycles to 112 cycles.",
+      "tech_stack": [
+        "Verilog-2005",
+        "iverilog",
+        "GTKWave",
+        "AXI4-Lite",
+        "Python",
+        "PyTorch"
+      ],
+      "github_url": "https://github.com/Parswanadh/bitbybit",
+      "live_url": "https://bitbybit-red.vercel.app",
+      "timeline": "Feb 2026 – Present",
+      "impact": [
+        "Designed and built an AI accelerated processing unit for raw inference.",
+        "Achieved 5x throughput when compared to NVIDIA GPU.",
+        "Developed custom algorithms to reduce latency from 270 cycles to 112 cycles."
+      ],
+      "keywords": [
+        "RTL",
+        "Verilog",
+        "Silicon Architecture",
+        "AXI4",
+        "FPGA",
+        "Hardware Accelerator",
+        "Quantization",
+        "FlashAttention"
+      ]
+    },
+    {
+      "title": "GPT-OSS – LLM + Vision Integration",
+      "description": "Experimented with GPT-20B and LLaVA-7B to enable image reasoning. Designed an adapter + Q-former layer for multimodal embedding alignment.",
+      "tech_stack": [
+        "Python",
+        "PyTorch",
+        "HuggingFace",
+        "LLaVA",
+        "Transformers"
+      ],
+      "github_url": "https://github.com/Parswanadh",
+      "live_url": "",
+      "timeline": "Jul 2025 – Dec 2025",
+      "impact": [
+        "Experimented with GPT-20B and LLaVA-7B to enable image reasoning.",
+        "Designed an adapter + Q-former layer for multimodal embedding alignment."
+      ],
+      "keywords": [
+        "Multimodal",
+        "Vision-Language",
+        "LLaVA",
+        "PyTorch",
+        "Transformers",
+        "Alignment"
+      ]
+    },
+    {
+      "title": "WhisperSTT – AI Speech-to-Text Assistant",
+      "description": "Built a real-time transcription tool using Whisper V3 Turbo, supporting hybrid local/GROQ API modes. Designed a Tkinter GUI with hotkey activation and session logging. Deployed as a standalone Windows app that pastes transcriptions automatically.",
+      "tech_stack": [
+        "Python",
+        "Whisper",
+        "GROQ API",
+        "Tkinter",
+        "Windows App"
+      ],
+      "github_url": "https://github.com/Parswanadh",
+      "live_url": "",
+      "timeline": "Mar 2025 – Sep 2025",
+      "impact": [
+        "Built a real-time transcription tool using Whisper V3 Turbo, supporting hybrid local/GROQ API modes.",
+        "Designed a Tkinter GUI with hotkey activation and session logging.",
+        "Deployed as a standalone Windows app that pastes transcriptions automatically."
+      ],
+      "keywords": [
+        "Whisper",
+        "Speech-to-Text",
+        "Tkinter",
+        "GROQ API",
+        "Automation",
+        "Python"
+      ]
+    }
+  ],
+  "api_keys": {
+    "gemini_api_key": "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg",
+    "nvidia_api_key": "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",
+    "email_service_api_key": "REPLACE_WITH_YOUR_RESEND_OR_SENDGRID_KEY"
+  },
+  "email_settings": {
+    "provider": "smtp",
+    "sender_name": "Parswanadh",
+    "sender_email": "balchaparshu@gmail.com",
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "smtp_username": "balchaparshu@gmail.com",
+    "smtp_password": "dhmtmiwdckvcjiii",
+    "dry_run": false,
+    "max_daily_sends": 25,
+    "delay_min": 30,
+    "delay_max": 90,
+    "custom_system_instruction": "You are a deeply passionate, enthusiastic college student applying for AI/ML and hardware internships. Write a highly tailored, engaging cold email from a 2nd year B.Tech student. The tone should be polite, requesting, and carry the genuine excitement, eagerness, and ambition of a student who is fascinated by the company's specific technology. It must sound technically competent, humble, and 100% human-written. Never use standard AI corporate buzzwords (like 'I hope this email finds you well', 'deep dive', or 'synergize'). Show your technical eagerness and ask politely for an opportunity/guidance. Keep it extremely concise (< 150 words)."
+  },
+  "professional_summary": "Innovative and research-driven B.Tech student in Electronics and Computer Engineering at Amrita Vishwa Vidyapeetham, Bengaluru, with a strong foundation in Generative AI, embedded systems, and hardware–software co-design. I specialize in building intelligent, automation-focused tools that enhance productivity and human–AI collaboration—ranging from locally deployed speech- to-text systems to experimental multimodal LLMs. As an active contributor and office bearer of VYOM, the college’s space-tech club, I blend technical precision with fearless curiosity to transform ideas into working prototypes."
+}

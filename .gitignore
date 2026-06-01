@@ -1,0 +1,7 @@
+__pycache__/
+custom_resumes/
+scratch/workflow_log.json
+.system_generated/
+.tempmediaStorage/
+*.log
+~$*.xlsx
