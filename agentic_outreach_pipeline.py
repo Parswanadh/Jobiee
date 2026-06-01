@@ -557,296 +557,433 @@ def estimate_story_height(profile, resume_data, projects_to_render):
     return height
 
 def compile_resume_pdf(company_name, profile, resume_data, audit_report):
-    """Compiles the tailored resume into a high-fidelity professional PDF document"""
+    """Compiles the tailored resume into a high-fidelity professional PDF document,
+    strictly enforcing exactly one page using a self-healing multi-strategy layout engine."""
     safe_company_name = re.sub(r'[\/\\:*?"<>|]', '_', company_name).replace(' ', '_')
     file_name = f"custom_resumes/Venkata_Parswanadh_Resume_{safe_company_name}.pdf"
     tprint(Fore.CYAN + f"  [PDF Compiler Agent] Compiling professional PDF resume: '{file_name}'...")
     
-    try:
-        # Document Setup
-        doc = SimpleDocTemplate(
-            file_name,
-            pagesize=letter,
-            rightMargin=24,
-            leftMargin=24,
-            topMargin=24,
-            bottomMargin=24
-        )
+    all_tailored_projects = [p for p in resume_data.get("tailored_projects", []) if isinstance(p, dict)]
+    if not all_tailored_projects:
+        tprint(Fore.YELLOW + "  [PDF Compiler Agent Warning] No tailored projects found. Falling back to profile projects.")
+        all_tailored_projects = [p for p in profile.get("projects", []) if isinstance(p, dict)]
         
-        styles = getSampleStyleSheet()
+    strategies = [
+        # Strategy 0: 4 projects, tight spacing
+        {
+            "name": "4 Projects (Tight)",
+            "num_projects": 4,
+            "margin_top_bottom": 12,
+            "margin_left_right": 20,
+            "section_space_before": 2.5,
+            "summary_space_after": 3,
+            "proj_desc_space_after": 1.5,
+            "bullet_space_after": 1.5,
+            "bullet_leading": 10,
+            "spacer_after_header": 2,
+            "spacer_after_edu": 3,
+            "spacer_after_proj": 3,
+            "spacer_after_skills": 3,
+            "body_font_size": 8.5,
+            "body_leading": 11,
+            "skills_lbl_font_size": 8.5,
+            "skills_val_size": 8,
+            "skills_cell_padding": 0.5,
+            "spacer_between_projects": 3
+        },
+        # Strategy 1: 3 projects, normal spacing
+        {
+            "name": "3 Projects (Normal)",
+            "num_projects": 3,
+            "margin_top_bottom": 15,
+            "margin_left_right": 24,
+            "section_space_before": 3,
+            "summary_space_after": 4,
+            "proj_desc_space_after": 2,
+            "bullet_space_after": 2,
+            "bullet_leading": 10.5,
+            "spacer_after_header": 3,
+            "spacer_after_edu": 5,
+            "spacer_after_proj": 4,
+            "spacer_after_skills": 6,
+            "body_font_size": 8.5,
+            "body_leading": 11,
+            "skills_lbl_font_size": 8.5,
+            "skills_val_size": 8,
+            "skills_cell_padding": 1,
+            "spacer_between_projects": 4
+        },
+        # Strategy 2: 3 projects, tight spacing
+        {
+            "name": "3 Projects (Tight)",
+            "num_projects": 3,
+            "margin_top_bottom": 12,
+            "margin_left_right": 20,
+            "section_space_before": 2.5,
+            "summary_space_after": 3,
+            "proj_desc_space_after": 1.5,
+            "bullet_space_after": 1.5,
+            "bullet_leading": 10,
+            "spacer_after_header": 2,
+            "spacer_after_edu": 3,
+            "spacer_after_proj": 3,
+            "spacer_after_skills": 3,
+            "body_font_size": 8.5,
+            "body_leading": 11,
+            "skills_lbl_font_size": 8.5,
+            "skills_val_size": 8,
+            "skills_cell_padding": 0.5,
+            "spacer_between_projects": 3
+        },
+        # Strategy 3: 3 projects, extra tight spacing
+        {
+            "name": "3 Projects (Extra Tight)",
+            "num_projects": 3,
+            "margin_top_bottom": 10,
+            "margin_left_right": 18,
+            "section_space_before": 2,
+            "summary_space_after": 2,
+            "proj_desc_space_after": 1,
+            "bullet_space_after": 1,
+            "bullet_leading": 9.5,
+            "spacer_after_header": 1.5,
+            "spacer_after_edu": 2,
+            "spacer_after_proj": 2,
+            "spacer_after_skills": 2,
+            "body_font_size": 8,
+            "body_leading": 10,
+            "skills_lbl_font_size": 8,
+            "skills_val_size": 7.5,
+            "skills_cell_padding": 0.2,
+            "spacer_between_projects": 2
+        },
+        # Strategy 4: 2 projects, tight spacing
+        {
+            "name": "2 Projects (Tight)",
+            "num_projects": 2,
+            "margin_top_bottom": 12,
+            "margin_left_right": 20,
+            "section_space_before": 2.5,
+            "summary_space_after": 3,
+            "proj_desc_space_after": 1.5,
+            "bullet_space_after": 1.5,
+            "bullet_leading": 10,
+            "spacer_after_header": 2,
+            "spacer_after_edu": 3,
+            "spacer_after_proj": 3,
+            "spacer_after_skills": 3,
+            "body_font_size": 8.5,
+            "body_leading": 11,
+            "skills_lbl_font_size": 8.5,
+            "skills_val_size": 8,
+            "skills_cell_padding": 0.5,
+            "spacer_between_projects": 3
+        }
+    ]
+    
+    last_strategy_pdf = None
+    
+    for attempt, strat in enumerate(strategies):
+        tprint(Fore.CYAN + f"    [PDF Compiler Agent] Attempt {attempt+1}: Trying layout strategy '{strat['name']}'...")
         
-        # Color Palette
-        c_primary = colors.HexColor("#1d4ed8")  # Royal Blue Accent
-        c_slate = colors.HexColor("#0f172a")    # Slate Black Primary
-        c_charcoal = colors.HexColor("#334155") # Body Slate
-        c_muted = colors.HexColor("#64748b")    # Contact Muted Info
-        
-        # Typography Styles
-        title_style = ParagraphStyle(
-            'HeaderTitle',
-            parent=styles['Normal'],
-            fontName='Helvetica-Bold',
-            fontSize=16,
-            leading=19,
-            textColor=c_slate,
-            alignment=1, # Centered
-            spaceAfter=2
-        )
-        
-        contact_style = ParagraphStyle(
-            'HeaderContact',
-            parent=styles['Normal'],
-            fontName='Helvetica-Bold',
-            fontSize=7.5,
-            leading=10,
-            textColor=c_muted,
-            alignment=1, # Centered
-            spaceAfter=8
-        )
-        
-        section_style = ParagraphStyle(
-            'SectionHeader',
-            parent=styles['Normal'],
-            fontName='Helvetica-Bold',
-            fontSize=9.5,
-            leading=12,
-            textColor=c_slate,
-            spaceBefore=6,
-            spaceAfter=1
-        )
-        
-        body_style = ParagraphStyle(
-            'BodySummary',
-            parent=styles['Normal'],
-            fontName='Helvetica',
-            fontSize=8.5,
-            leading=11,
-            textColor=c_charcoal,
-            spaceAfter=4,
-            alignment=4 # Justified
-        )
-        
-        proj_title_style = ParagraphStyle(
-            'ProjTitle',
-            parent=styles['Normal'],
-            fontName='Helvetica-Bold',
-            fontSize=9,
-            leading=11,
-            textColor=c_slate
-        )
-        
-        proj_desc_style = ParagraphStyle(
-            'ProjDesc',
-            parent=styles['Normal'],
-            fontName='Helvetica-Oblique',
-            fontSize=8,
-            leading=10,
-            textColor=c_charcoal,
-            spaceAfter=2
-        )
-        
-        bullet_style = ParagraphStyle(
-            'BulletPoint',
-            parent=styles['Normal'],
-            fontName='Helvetica',
-            fontSize=8,
-            leading=10.5,
-            textColor=c_charcoal,
-            leftIndent=12,
-            firstLineIndent=-8,
-            spaceAfter=2
-        )
-        
-        skills_lbl_style = ParagraphStyle(
-            'SkillsLbl',
-            parent=styles['Normal'],
-            fontName='Helvetica-Bold',
-            fontSize=8.5,
-            leading=10,
-            textColor=c_slate
-        )
-        
-        skills_val_style = ParagraphStyle(
-            'SkillsVal',
-            parent=styles['Normal'],
-            fontName='Helvetica',
-            fontSize=8,
-            leading=10,
-            textColor=c_charcoal
-        )
- 
-        story = []
-        
-        # 1. Header Segment
-        story.append(Paragraph(profile['personal_info']['full_name'].upper(), title_style))
-        
-        contact_txt = (
-            f"📍 Bangalore, India  |  📞 {profile['personal_info']['phone']}  |  "
-            f"📧 {profile['personal_info']['email']}  |  "
-            f"🔗 portfolio: {profile['personal_info']['portfolio_url']}  |  "
-            f"🐙 github: {profile['personal_info']['github_url']}  |  "
-            f"💼 linkedin: {profile['personal_info']['linkedin_url']}"
-        )
-        story.append(Paragraph(contact_txt, contact_style))
-        
-        # Helper function to generate clean blue section dividers
-        def add_section_header(title):
-            t_p = Paragraph(title.upper(), section_style)
-            # Create a thin blue line under the section header
-            line_drawing = Drawing(doc.width, 1.5)
-            line_drawing.add(Line(0, 0, doc.width, 0, strokeColor=c_primary, strokeWidth=1))
-            story.append(t_p)
-            story.append(line_drawing)
-            story.append(Spacer(1, 3))
- 
-        # 2. Professional Summary
-        add_section_header("Professional Summary")
-        story.append(Paragraph(resume_data.get('professional_summary', ''), body_style))
-        
-        # 3. Education
-        add_section_header("Education")
-        edu_tbl_data = [
-            [
-                Paragraph(f"<b>{profile['personal_info']['college']}</b>", proj_title_style),
-                Paragraph(f"<b>GPA: {profile['personal_info']['gpa']}</b>", proj_title_style)
-            ],
-            [
-                Paragraph(f"{profile['personal_info']['degree']} in {profile['personal_info']['specialization']}", skills_val_style),
-                Paragraph(f"Expected Graduation: {profile['personal_info']['graduation_year']}", skills_val_style)
+        try:
+            # Document Setup
+            doc = SimpleDocTemplate(
+                file_name,
+                pagesize=letter,
+                rightMargin=strat["margin_left_right"],
+                leftMargin=strat["margin_left_right"],
+                topMargin=strat["margin_top_bottom"],
+                bottomMargin=strat["margin_top_bottom"]
+            )
+            
+            styles = getSampleStyleSheet()
+            
+            # Color Palette
+            c_primary = colors.HexColor("#1d4ed8")  # Royal Blue Accent
+            c_slate = colors.HexColor("#0f172a")    # Slate Black Primary
+            c_charcoal = colors.HexColor("#334155") # Body Slate
+            c_muted = colors.HexColor("#64748b")    # Contact Muted Info
+            
+            # Typography Styles
+            title_style = ParagraphStyle(
+                'HeaderTitle',
+                parent=styles['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=16,
+                leading=19,
+                textColor=c_slate,
+                alignment=1, # Centered
+                spaceAfter=1
+            )
+            
+            contact_style = ParagraphStyle(
+                'HeaderContact',
+                parent=styles['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=7.5,
+                leading=10,
+                textColor=c_muted,
+                alignment=1, # Centered
+                spaceAfter=4
+            )
+            
+            section_style = ParagraphStyle(
+                'SectionHeader',
+                parent=styles['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=9.5,
+                leading=12,
+                textColor=c_slate,
+                spaceBefore=strat["section_space_before"],
+                spaceAfter=0
+            )
+            
+            body_style = ParagraphStyle(
+                'BodySummary',
+                parent=styles['Normal'],
+                fontName='Helvetica',
+                fontSize=strat["body_font_size"],
+                leading=strat["body_leading"],
+                textColor=c_charcoal,
+                spaceAfter=strat["summary_space_after"],
+                alignment=4 # Justified
+            )
+            
+            proj_title_style = ParagraphStyle(
+                'ProjTitle',
+                parent=styles['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=9,
+                leading=11,
+                textColor=c_slate
+            )
+            
+            proj_desc_style = ParagraphStyle(
+                'ProjDesc',
+                parent=styles['Normal'],
+                fontName='Helvetica-Oblique',
+                fontSize=8,
+                leading=10,
+                textColor=c_charcoal,
+                spaceAfter=strat["proj_desc_space_after"]
+            )
+            
+            bullet_style = ParagraphStyle(
+                'BulletPoint',
+                parent=styles['Normal'],
+                fontName='Helvetica',
+                fontSize=8,
+                leading=strat["bullet_leading"],
+                textColor=c_charcoal,
+                leftIndent=12,
+                firstLineIndent=-8,
+                spaceAfter=strat["bullet_space_after"]
+            )
+            
+            skills_lbl_style = ParagraphStyle(
+                'SkillsLbl',
+                parent=styles['Normal'],
+                fontName='Helvetica-Bold',
+                fontSize=strat["skills_lbl_font_size"],
+                leading=10,
+                textColor=c_slate
+            )
+            
+            skills_val_style = ParagraphStyle(
+                'SkillsVal',
+                parent=styles['Normal'],
+                fontName='Helvetica',
+                fontSize=strat["skills_val_size"],
+                leading=10,
+                textColor=c_charcoal
+            )
+     
+            story = []
+            
+            # 1. Header Segment
+            story.append(Paragraph(profile['personal_info']['full_name'].upper(), title_style))
+            
+            contact_txt = (
+                f"📍 Bangalore, India  |  📞 {profile['personal_info']['phone']}  |  "
+                f"📧 {profile['personal_info']['email']}  |  "
+                f"🔗 portfolio: {profile['personal_info']['portfolio_url']}  |  "
+                f"🐙 github: {profile['personal_info']['github_url']}  |  "
+                f"💼 linkedin: {profile['personal_info']['linkedin_url']}"
+            )
+            story.append(Paragraph(contact_txt, contact_style))
+            
+            # Helper function to generate clean blue section dividers
+            def add_section_header(title):
+                t_p = Paragraph(title.upper(), section_style)
+                line_drawing = Drawing(doc.width, 1.5)
+                line_drawing.add(Line(0, 0, doc.width, 0, strokeColor=c_primary, strokeWidth=1))
+                story.append(t_p)
+                story.append(line_drawing)
+                story.append(Spacer(1, strat["spacer_after_header"]))
+     
+            # 2. Professional Summary
+            add_section_header("Professional Summary")
+            story.append(Paragraph(resume_data.get('professional_summary', ''), body_style))
+            
+            # 3. Education
+            add_section_header("Education")
+            edu_tbl_data = [
+                [
+                    Paragraph(f"<b>{profile['personal_info']['college']}</b>", proj_title_style),
+                    Paragraph(f"<b>GPA: {profile['personal_info']['gpa']}</b>", proj_title_style)
+                ],
+                [
+                    Paragraph(f"{profile['personal_info']['degree']} in {profile['personal_info']['specialization']}", skills_val_style),
+                    Paragraph(f"Expected Graduation: {profile['personal_info']['graduation_year']}", skills_val_style)
+                ]
             ]
-        ]
-        edu_table = Table(edu_tbl_data, colWidths=[doc.width*0.75, doc.width*0.25])
-        edu_table.setStyle(TableStyle([
-            ('VALIGN', (0,0), (-1,-1), 'TOP'),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 0.5),
-            ('TOPPADDING', (0,0), (-1,-1), 0.5),
-            ('LEFTPADDING', (0,0), (-1,-1), 0),
-            ('RIGHTPADDING', (0,0), (-1,-1), 0),
-        ]))
-        story.append(edu_table)
-        story.append(Spacer(1, 5))
-        
-        # 4. Project Highlights
-        add_section_header("Project Highlights")
-        
-        all_tailored_projects = [p for p in resume_data.get("tailored_projects", []) if isinstance(p, dict)]
-        projects_to_render = all_tailored_projects[:3]
-        
-        # Estimate page spacing to dynamically render 4 or 5 projects if they fit
-        if len(all_tailored_projects) >= 4:
-            h_4 = estimate_story_height(profile, resume_data, all_tailored_projects[:4])
-            if h_4 <= 710:  # Printable height limit is 744 pt. 710 pt provides a safe 34 pt margin.
-                projects_to_render = all_tailored_projects[:4]
-                tprint(Fore.GREEN + f"    [PDF Compiler Agent] Page space audit: 4 projects fit perfectly (est: {h_4}pt). Expanding project details.")
-                
-                # Check if 5 projects also fit
-                if len(all_tailored_projects) >= 5:
-                    h_5 = estimate_story_height(profile, resume_data, all_tailored_projects[:5])
-                    if h_5 <= 710:
-                        projects_to_render = all_tailored_projects[:5]
-                        tprint(Fore.GREEN + f"    [PDF Compiler Agent] Page space audit: 5 projects fit perfectly (est: {h_5}pt). Full project details active.")
-            else:
-                h_3 = estimate_story_height(profile, resume_data, all_tailored_projects[:3])
-                tprint(Fore.YELLOW + f"    [PDF Compiler Agent] Page space audit: Restricted to 3 projects to guarantee 1-page ceiling (3-proj: {h_3}pt, 4-proj: {h_4}pt).")
-                
-        for p in projects_to_render:
-            if not isinstance(p, dict):
-                continue
-            title = str(p.get("title", ""))
+            edu_table = Table(edu_tbl_data, colWidths=[doc.width*0.75, doc.width*0.25])
+            edu_table.setStyle(TableStyle([
+                ('VALIGN', (0,0), (-1,-1), 'TOP'),
+                ('BOTTOMPADDING', (0,0), (-1,-1), 0.5),
+                ('TOPPADDING', (0,0), (-1,-1), 0.5),
+                ('LEFTPADDING', (0,0), (-1,-1), 0),
+                ('RIGHTPADDING', (0,0), (-1,-1), 0),
+            ]))
+            story.append(edu_table)
+            story.append(Spacer(1, strat["spacer_after_edu"]))
             
-            # Safely handle list/string for tailored_description
-            desc = p.get("tailored_description", "")
-            if isinstance(desc, list):
-                desc_str = " ".join(str(x) for x in desc)
-            else:
-                desc_str = str(desc)
-                
-            story.append(Paragraph(f"<b>{title}</b>", proj_title_style))
-            story.append(Paragraph(desc_str, proj_desc_style))
+            # 4. Project Highlights
+            add_section_header("Project Highlights")
             
-            # Safely handle list/string for tailored_impact
-            impact = p.get("tailored_impact", [])
-            if isinstance(impact, str):
-                impact = [impact]
-            elif not isinstance(impact, list):
-                impact = []
-                
-            for bullet in impact:
-                story.append(Paragraph(f"• &nbsp; {str(bullet)}", bullet_style))
-            story.append(Spacer(1, 4))
+            projects_to_render = all_tailored_projects[:strat["num_projects"]]
             
-        story.append(Spacer(1, 2))
-        
-        # 5. Skills Matrix
-        add_section_header("Skills Matrix")
-        skills = resume_data.get("tailored_skills", {})
-        skills_tbl_data = [
-            [
-                Paragraph("Languages", skills_lbl_style),
-                Paragraph("Frameworks & Libraries", skills_lbl_style),
-                Paragraph("Architectural Concepts", skills_lbl_style)
-            ],
-            [
-                Paragraph(", ".join(skills.get("languages", [])), skills_val_style),
-                Paragraph(", ".join(skills.get("frameworks", [])), skills_val_style),
-                Paragraph(", ".join(skills.get("concepts", [])), skills_val_style)
+            for idx, p in enumerate(projects_to_render):
+                if not isinstance(p, dict):
+                    continue
+                title = str(p.get("title", ""))
+                
+                desc = p.get("tailored_description", "")
+                if isinstance(desc, list):
+                    desc_str = " ".join(str(x) for x in desc)
+                else:
+                    desc_str = str(desc)
+                    
+                story.append(Paragraph(f"<b>{title}</b>", proj_title_style))
+                story.append(Paragraph(desc_str, proj_desc_style))
+                
+                impact = p.get("tailored_impact", [])
+                if isinstance(impact, str):
+                    impact = [impact]
+                elif not isinstance(impact, list):
+                    impact = []
+                    
+                for bullet in impact:
+                    story.append(Paragraph(f"• &nbsp; {str(bullet)}", bullet_style))
+                
+                # Spacer between projects, but not after the last project
+                if idx < len(projects_to_render) - 1:
+                    story.append(Spacer(1, strat["spacer_between_projects"]))
+                
+            story.append(Spacer(1, strat["spacer_after_proj"]))
+            
+            # 5. Skills Matrix
+            add_section_header("Skills Matrix")
+            skills = resume_data.get("tailored_skills", {})
+            skills_tbl_data = [
+                [
+                    Paragraph("Languages", skills_lbl_style),
+                    Paragraph("Frameworks & Libraries", skills_lbl_style),
+                    Paragraph("Architectural Concepts", skills_lbl_style)
+                ],
+                [
+                    Paragraph(", ".join(skills.get("languages", [])), skills_val_style),
+                    Paragraph(", ".join(skills.get("frameworks", [])), skills_val_style),
+                    Paragraph(", ".join(skills.get("concepts", [])), skills_val_style)
+                ]
             ]
-        ]
-        skills_table = Table(skills_tbl_data, colWidths=[doc.width*0.32, doc.width*0.34, doc.width*0.34])
-        skills_table.setStyle(TableStyle([
-            ('VALIGN', (0,0), (-1,-1), 'TOP'),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 1),
-            ('TOPPADDING', (0,0), (-1,-1), 1),
-            ('LEFTPADDING', (0,0), (-1,-1), 0),
-            ('RIGHTPADDING', (0,0), (-1,-1), 10),
-        ]))
-        story.append(skills_table)
-        story.append(Spacer(1, 8))
-        
-        # Render the PDF Document
-        doc.build(story)
-        tprint(Fore.GREEN + f"    [PDF Compiler Agent] Tailored engineering PDF resume created: '{file_name}'!")
-        return file_name
-    except Exception as e:
-        tprint(Fore.RED + f"    [PDF Compiler Agent Error] Failed to generate PDF: {e}")
-        import traceback; traceback.print_exc()
-        return None
+            skills_table = Table(skills_tbl_data, colWidths=[doc.width*0.32, doc.width*0.34, doc.width*0.34])
+            skills_table.setStyle(TableStyle([
+                ('VALIGN', (0,0), (-1,-1), 'TOP'),
+                ('BOTTOMPADDING', (0,0), (-1,-1), strat["skills_cell_padding"]),
+                ('TOPPADDING', (0,0), (-1,-1), strat["skills_cell_padding"]),
+                ('LEFTPADDING', (0,0), (-1,-1), 0),
+                ('RIGHTPADDING', (0,0), (-1,-1), 10),
+            ]))
+            story.append(skills_table)
+            story.append(Spacer(1, strat["spacer_after_skills"]))
+            
+            # Build the PDF
+            doc.build(story)
+            
+            # Audit page count
+            page_count = 0
+            if os.path.exists(file_name):
+                with open(file_name, 'rb') as f:
+                    content = f.read()
+                page_count = len(re.findall(rb'/Type\s*/Page\b', content))
+                
+            tprint(Fore.WHITE + f"      Generated layout page count: {page_count} page(s) (Strategy: '{strat['name']}')")
+            
+            if page_count == 1:
+                tprint(Fore.GREEN + f"    [PDF Compiler Agent] Flawless 1-page resume compiled successfully under strategy '{strat['name']}'!")
+                return file_name
+            else:
+                last_strategy_pdf = file_name
+                tprint(Fore.YELLOW + f"      [Warning] Strategy '{strat['name']}' spilled over to {page_count} pages. Trying tighter layout strategy...")
+                
+        except Exception as ex:
+            tprint(Fore.RED + f"      [Error] Attempt with strategy '{strat['name']}' failed: {ex}")
+            
+    # If all attempts failed or couldn't reach 1 page, fall back to last strategy generated
+    tprint(Fore.RED + f"    [PDF Compiler Agent Warning] All strategies finished. Unable to achieve 1 page cleanly without spilling. Returning last built: {last_strategy_pdf}")
+    return last_strategy_pdf
 
 # ─── AGENT 4: Mail Drafter Agent ───────────────────────────────────────
 def agent_draft_mail(company, profile, jd_data, key, feedback=""):
     company_name = company["Company Name"]
-    tprint(Fore.CYAN + f"  [Mail Drafter Agent] Drafting customized outbound cold email...")
-    log_workflow_state(company_name, "Mail Drafter", "Processing", f"Drafting tailored email referencing candidate's dynamic projects.")
-    
-    projects_str = ""
-    for idx, p in enumerate(profile["projects"], 1):
-        projects_str += f"\nProject {idx}: {p['title']}\n"
-        projects_str += f"  Description: {p['description']}\n"
-        projects_str += f"  Tech Stack: {', '.join(p['tech_stack'])}\n"
-        if p.get("live_url"):
-            projects_str += f"  Deployed Link: {p['live_url']}\n"
-            
     founder_name = company.get("addressed_recipient") or f"{company_name} Recruiting Team"
+    tprint(Fore.CYAN + f"  [Mail Drafter Agent] Drafting customized outbound cold email (Programmatic Template Mode)...")
+    log_workflow_state(company_name, "Mail Drafter", "Processing", f"Generating structured placeholders for programmatic email template.")
     
     feedback_str = ""
     if feedback:
         feedback_str = f"\n\nPREVIOUS OUTBOUND EMAIL QUALITY AUDIT CRITIQUE (YOU MUST STRICTLY REWRITE AND CORRECT EVERY SINGLE SPECIFIED PROBLEM):\n{feedback}"
         
-    prompt = f"""{MAIL_DRAFTER_SYSTEM_PROMPT}{feedback_str}
+    prompt = f"""You are an elite outbound recruitment copywriter and technical ML/hardware engineer.
+Your task is to analyze the target Job Description (JD) and company focus, and generate highly personalized content segments to populate a standard recruiting cold email template.
 
-CANDIDATE:
-- Name: {profile['personal_info']['full_name']}
-- Skills: {', '.join(profile['skills'].get('languages', []) + profile['skills'].get('generative_ai', []) + profile['skills'].get('tools', []) + profile['skills'].get('hardware', []))}
-- Projects Details: {projects_str}
+CANDIDATE PROFILE:
+- Name: Balcha Venkata Parswanadh
+- Target Role: AI/ML & RTL Hardware Co-Design Intern
+- Core Skills: Python, PyTorch, Verilog RTL, LangGraph Agents, CUDA, C, git
+
+AVAILABLE PROJECTS TO FEATURE (Choose the 2 most relevant to the target company's tech stack):
+1. Auto-Git (https://autogit-pgi.vercel.app): Built a 19-node stateful LangGraph pipeline with a 5-tier LLM cascade to research, generate, and push production-ready Python code to GitHub with sandboxed testing and SQLite-backed self-healing loops.
+2. BitByBit (https://bitbybit-red.vercel.app): Designed a custom GPU RTL architecture in Verilog with multiplexer-free ternary MAC units and AXI4-Lite registers, reducing cycle latency from 270 to 112 cycles.
+3. Baby Dragon Hatchling (https://github.com/Parswanadh): Formulated a custom 100M SSM-based LLM architecture trained from scratch on PyTorch, implementing sparse-activation mixture of experts.
+4. GPT-OSS (https://github.com/Parswanadh): Experimented with image reasoning by building an adapter + Q-former multimodal alignment layer between LLaVA-7B and GPT-20B.
+5. WhisperSTT (https://github.com/Parswanadh): Engineered a real-time transcription app using Whisper V3 Turbo with GROQ API / local hybrid execution and automatic paste-injection.
 
 TARGET COMPANY:
-- Name: {company_name}
-- Technical Focus: {jd_data['product_focus']}
-- Target Role: {jd_data['target_role']}
-- Recipient Name: {founder_name}
+- Company Name: {company_name}
+- Technical Product Focus: {jd_data['product_focus']}
+- Standardized Target Role: {jd_data['target_role']}
+- Addressed Recipient (Founder name): {founder_name}{feedback_str}
 
-Return email draft strictly in JSON format.
-JSON:"""
+OUTPUT STRUCTURE:
+You must return a raw JSON object with exactly these fields. Do not add markdown wrappers:
+{{
+  "addressed_recipient": "The exact founder name provided, or 'Recruiting Team'",
+  "personalization_hook": "1-2 sentences of high-context, direct technical hook connecting your ECE/hardware/ML background with the company's core technical focus. Make it humble, ambitious, and 100% human-sounding. Do not use generic compliments.",
+  "featured_project_1": {{
+    "name": "Project Name (e.g. Auto-Git)",
+    "url": "Project URL (e.g. https://autogit-pgi.vercel.app)",
+    "focus_bullet": "1-2 sentences describing the deep engineering mechanics of the project, tailored specifically to highlight skills relevant to the company's challenges (e.g. highlighting agent state machines, sandboxed verification, or custom tool calling)."
+  }},
+  "featured_project_2": {{
+    "name": "Project Name (e.g. BitByBit)",
+    "url": "Project URL (e.g. https://bitbybit-red.vercel.app)",
+    "focus_bullet": "1-2 sentences describing the engineering mechanics (e.g., RTL design, Verilog co-simulation, digital pipelines, low-latency CUDA kernels) tailored to highlight skills relevant to the company's challenges."
+  }}
+}}
+"""
 
     try:
         text = generate_content_with_failover(prompt, key, company_name)
@@ -854,14 +991,47 @@ JSON:"""
         text = re.sub(r"```", "", text).strip()
         data = json.loads(clean_json_newlines(text))
         
-        tprint(Fore.GREEN + f"    [Mail Drafter] Draft completed: '{data.get('subject')}'")
-        log_workflow_state(company_name, "Mail Drafter", "Success", f"Drafted cold email: {data.get('subject')}", extra_data={"mail_draft": data})
-        return data
+        # Programmatic Template Assembly
+        addr_recipient = data.get("addressed_recipient") or founder_name
+        personalization_hook = data.get("personalization_hook", "").strip()
+        
+        proj1 = data.get("featured_project_1", {})
+        proj2 = data.get("featured_project_2", {})
+        
+        proj1_name = proj1.get("name") or "Auto-Git"
+        proj1_url = proj1.get("url") or "https://autogit-pgi.vercel.app"
+        proj1_bullet = proj1.get("focus_bullet") or "Autonomous multi-agent LangGraph engineering pipeline."
+        
+        proj2_name = proj2.get("name") or "BitByBit"
+        proj2_url = proj2.get("url") or "https://bitbybit-red.vercel.app"
+        proj2_bullet = proj2.get("focus_bullet") or "Custom GPU RTL digital design accelerator."
+        
+        subject = f"AI/ML Engineering Internship - Balcha Venkata Parswanadh"
+        
+        body = f"Dear {addr_recipient},\n\n"
+        body += f"{personalization_hook}\n\n"
+        body += f"Here are two relevant systems I have built from scratch:\n"
+        body += f"• {proj1_name} ({proj1_url}): {proj1_bullet}\n"
+        body += f"• {proj2_name} ({proj2_url}): {proj2_bullet}\n\n"
+        body += f"I have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\n"
+        body += "Best regards,\n"
+        body += "Balcha Venkata Parswanadh\n"
+        body += "Portfolio: https://parswanadh.netlify.app\n"
+        body += "LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/"
+        
+        final_draft = {
+            "subject": subject,
+            "body": body
+        }
+        
+        tprint(Fore.GREEN + f"    [Mail Drafter] Programmatic template assembled for {company_name}")
+        log_workflow_state(company_name, "Mail Drafter", "Success", f"Drafted structured email: {subject}", extra_data={"mail_draft": final_draft})
+        return final_draft
     except Exception as e:
-        tprint(Fore.RED + f"    [Mail Drafter Error] Failed: {e}. Using fallback template.")
+        tprint(Fore.RED + f"    [Mail Drafter Error] Failed: {e}. Using fallback programmatic template.")
         fallback = {
             "subject": f"AI/ML Engineering Internship - Balcha Venkata Parswanadh",
-            "body": f"Dear {founder_name},\n\nI am writing to express my interest in AI/ML internship opportunities at {company_name}.\n\nMy name is Balcha Venkata Parswanadh, a B.Tech ECE student at Amrita Bengaluru. I have built complex, high-throughput systems, such as a custom LLM hardware accelerator (BitByBit) and stateful multi-agent DAG pipelines (Auto-Git) that align directly with your work.\n\nI have attached my tailored resume for your review. I would welcome 5 minutes to discuss how I can contribute to your engineering team.\n\nBest regards,\nBalcha Venkata Parswanadh"
+            "body": f"Dear {founder_name},\n\nI saw {company_name}'s technical product focus on {jd_data.get('product_focus', 'advanced systems')} and wanted to connect. I am a B.Tech Electronics and Computer Engineering student at Amrita Bengaluru with a strong foundation in hardware-software co-design and Generative AI.\n\nHere are two relevant systems I have built from scratch:\n• Auto-Git (https://autogit-pgi.vercel.app): Built an autonomous 19-node LangGraph pipeline with a 5-tier LLM cascade and self-healing loops to generate production-ready code.\n• BitByBit (https://bitbybit-red.vercel.app): Designed a custom GPU RTL architecture in Verilog with multiplexer-free ternary MAC units, reducing cycle latency from 270 to 112 cycles.\n\nI have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\nBest regards,\nBalcha Venkata Parswanadh\nPortfolio: https://parswanadh.netlify.app\nLinkedIn: https://www.linkedin.com/in/parswanadh-balcha/"
         }
         log_workflow_state(company_name, "Mail Drafter", "Fallback", f"Drafter error, fell back to template.", extra_data={"mail_draft": fallback})
         return fallback
