@@ -127,7 +127,7 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
     for idx in range(len(GEMINI_KEYS_POOL)):
         rot_key = GEMINI_KEYS_POOL[idx]
         try:
-            client = genai.Client(api_key=rot_key, http_options={'timeout': 12.0})
+            client = genai.Client(api_key=rot_key, http_options={'timeout': 1.5})
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt
@@ -138,14 +138,17 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
         except Exception as e:
             err_str = str(e)
             tprint(Fore.YELLOW + f"    [LLM Router Warning] Gemini 2.5 Flash failed on key index {idx}: {err_str[:60]}...")
-            time.sleep(0.5)
+            if any(term in err_str.lower() for term in ["ssl", "handshake", "timed out", "connect", "timeout"]):
+                tprint(Fore.YELLOW + "    [LLM Router] Connection timeout/SSL block detected. Bypassing further key rotation.")
+                break
+            time.sleep(0.1)
 
     # ── Try 2: Gemma 4 31B (with round-robin key rotation)
     tprint(Fore.YELLOW + "    [LLM Router] Routing to Gemma 4 31B due to high demand on Gemini...")
     for idx in range(len(GEMINI_KEYS_POOL)):
         rot_key = GEMINI_KEYS_POOL[idx]
         try:
-            client = genai.Client(api_key=rot_key, http_options={'timeout': 12.0})
+            client = genai.Client(api_key=rot_key, http_options={'timeout': 1.5})
             response = client.models.generate_content(
                 model=fallback_model,
                 contents=prompt
@@ -156,7 +159,9 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
         except Exception as e:
             err_str = str(e)
             tprint(Fore.YELLOW + f"    [LLM Router Warning] Gemma 4 31B failed on key index {idx}: {err_str[:60]}...")
-            time.sleep(0.5)
+            if any(term in err_str.lower() for term in ["ssl", "handshake", "timed out", "connect", "timeout"]):
+                break
+            time.sleep(0.1)
 
     # ── Try 3: NVIDIA NIM Llama 3.3 70B Failover
     try:
@@ -553,7 +558,8 @@ def estimate_story_height(profile, resume_data, projects_to_render):
 
 def compile_resume_pdf(company_name, profile, resume_data, audit_report):
     """Compiles the tailored resume into a high-fidelity professional PDF document"""
-    file_name = f"custom_resumes/Venkata_Parswanadh_Resume_{company_name.replace(' ', '_')}.pdf"
+    safe_company_name = re.sub(r'[\/\\:*?"<>|]', '_', company_name).replace(' ', '_')
+    file_name = f"custom_resumes/Venkata_Parswanadh_Resume_{safe_company_name}.pdf"
     tprint(Fore.CYAN + f"  [PDF Compiler Agent] Compiling professional PDF resume: '{file_name}'...")
     
     try:
