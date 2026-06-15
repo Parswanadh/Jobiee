@@ -95,6 +95,8 @@ Name:"""
     if nim_key and "REPLACE" not in nim_key and len(nim_key) > 10:
         try:
             client = OpenAI(base_url=get_nvidia_base_url(), api_key=nim_key)
+            resp = client.chat.completions.create(
+                model="meta/llama-3.3-70b-instruct",
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=50,
                 temperature=0.1
