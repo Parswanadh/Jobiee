@@ -1,9 +1,9 @@
 """Extract authors from arXiv / Semantic Scholar by keyword."""
 
+import re
 import requests
 import logging
 import time
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,6 @@ def search_arxiv(keyword: str, max_results: int = 20) -> list[dict]:
         )
         if resp.status_code != 200:
             return devs
-        import re
         authors = re.findall(r"<author>.*?<name>(.*?)</name>.*?</author>", resp.text, re.DOTALL)
         seen = set()
         for author in authors:
