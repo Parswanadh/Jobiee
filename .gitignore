@@ -5,3 +5,9 @@ scratch/workflow_log.json
 .tempmediaStorage/
 *.log
 ~$*.xlsx
+
+# Secrets — never commit API keys, passwords, or tokens
+.env
+.env.local
+.env.production
+data/*.db
