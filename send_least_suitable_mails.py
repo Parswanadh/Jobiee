@@ -16,6 +16,7 @@ import requests
 from colorama import Fore, Style, init
 from google import genai
 from openai import OpenAI
+from env_loader import get_gemini_keys, get_nvidia_api_key, get_nvidia_base_url, get_smtp_password
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -53,16 +54,6 @@ def load_user_profile():
     with open(PROFILE_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-GEMINI_KEYS_POOL = [
-    "AIzaSyDegwv4eF07XkrBeJiiVZWYZ6NS0ZV7Pnk", # Venkata parswanadh
-    "AIzaSyBu4nmY9qjs6GxaV0Gx9dNhKEKqMDA_KlM", # balcha parshu
-    "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg", # king
-    "AIzaSyCgdgMEHk51PFKQ2Qn_4yOQ_gO6LugTLTw", # orange parshu
-    "AIzaSyBEsgRnihOCQmE8bxD_oUSa-2OAuXCg8Qw", # parshu replies
-    "AIzaSyCFK8ILELiLPRrcAxrjtmwcaqjL4_Fy5p4", # thunder
-    "AIzaSyBn_4twFoS-EDdkgpqYDybtpnJtzQ_z2lM"  # Venkata
-]
-
 def get_founder_name_thread(company_name, key, nim_key=None):
     """Query Gemini with a dedicated key, falling back to NIM if needed"""
     prompt = f"""You are an expert on the Indian startup ecosystem.
@@ -87,7 +78,7 @@ Name:"""
     # Fallback to NIM Llama 3.3 70B if NIM key is available
     if nim_key and "REPLACE" not in nim_key and len(nim_key) > 10:
         try:
-            client = OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=nim_key)
+            client = OpenAI(base_url=get_nvidia_base_url(), api_key=nim_key)
             resp = client.chat.completions.create(
                 model="meta/llama-3.3-70b-instruct",
                 messages=[{"role": "user", "content": prompt}],
@@ -346,10 +337,10 @@ def send_via_smtp(settings, recipient, subject, body, sender_email, sender_name)
         smtp_server = settings.get("smtp_server", "smtp.gmail.com")
         smtp_port = int(settings.get("smtp_port", 587))
         username = settings.get("smtp_username", sender_email)
-        password = settings.get("smtp_password")
+        password = settings.get("smtp_password") or get_smtp_password()
         
         if not password:
-            return False, "SMTP password missing"
+            return False, "SMTP password missing in config or .env"
             
         msg = MIMEMultipart()
         msg['From'] = f"{sender_name} <{sender_email}>"
@@ -824,7 +815,8 @@ def run_least_suitable_pipeline():
         tprint(Fore.GREEN + Style.BRIGHT + "\n[OK] All verified companies in the top 40 have already been emailed successfully! Exiting.")
         return
             
-    tprint(Fore.CYAN + f"Personalizing remaining {len(target_companies)} pending/failed companies concurrently using {len(GEMINI_KEYS_POOL)} keys in ThreadPool...")
+    _keys = get_gemini_keys()
+    tprint(Fore.CYAN + f"Personalizing remaining {len(target_companies)} pending/failed companies concurrently using {len(_keys)} keys in ThreadPool...")
 
     
     settings = profile["email_settings"]
@@ -836,7 +828,7 @@ def run_least_suitable_pipeline():
     with ThreadPoolExecutor(max_workers=7) as executor:
         futures = []
         for i, company in enumerate(target_companies, 1):
-            key = GEMINI_KEYS_POOL[(i - 1) % len(GEMINI_KEYS_POOL)]
+            key = (_keys or get_gemini_keys())[(i - 1) % len(_keys or get_gemini_keys())]
             futures.append(executor.submit(process_company_job, company, i, nim_key, llm_source, profile, key))
             
         for future in as_completed(futures):
@@ -882,7 +874,7 @@ def run_least_suitable_pipeline():
                 
             # Anti-spam delay between live sends (using a safe 6 to 12s sleep to make it efficient)
             if idx < len(drafts):
-                sleep_time = random.uniform(6, 12)
+                sleep_time = random.uniform(30, 90)
                 tprint(Fore.BLUE + f"  [Wait] Anti-spam delay: Sleeping for {sleep_time:.1f}s...")
                 time.sleep(sleep_time)
         else:

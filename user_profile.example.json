@@ -223,7 +223,6 @@
     "smtp_server": "smtp.gmail.com",
     "smtp_port": 587,
     "smtp_username": "balchaparshu@gmail.com",
-    "smtp_password": "",
     "dry_run": false,
     "max_daily_sends": 25,
     "delay_min": 30,

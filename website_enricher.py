@@ -24,9 +24,6 @@ from colorama import Fore, Style, init
 import urllib3
 from scrapling import StealthyFetcher
 
-# Suppress insecure SSL warnings
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 init(autoreset=True)
 
 # File names auto-detection
@@ -110,11 +107,11 @@ def crawl_company_site_requests(name, website):
     careers_keywords = ["career", "job", "join", "work", "position", "opening", "vacancy"]
     
     try:
-        resp = requests.get(website, headers=get_headers(), timeout=10, verify=False)
+        resp = requests.get(website, headers=get_headers(), timeout=10, verify=True)
         if resp.status_code != 200:
             if website.startswith("https://"):
                 alt_website = website.replace("https://", "http://")
-                resp = requests.get(alt_website, headers=get_headers(), timeout=8, verify=False)
+                resp = requests.get(alt_website, headers=get_headers(), timeout=8, verify=True)
             if resp.status_code != 200:
                 return {"email": "", "jobs_link": "", "status": f"HTTP {resp.status_code}"}
                 
@@ -153,7 +150,7 @@ def crawl_company_site_requests(name, website):
             if len(emails) >= 3:
                 break
             try:
-                sub_resp = requests.get(sub_url, headers=get_headers(), timeout=8, verify=False)
+                sub_resp = requests.get(sub_url, headers=get_headers(), timeout=8, verify=True)
                 if sub_resp.status_code == 200:
                     for match in re.findall(EMAIL_REGEX, sub_resp.text):
                         cleaned = clean_email(match)
@@ -327,11 +324,11 @@ def enrich_database_websites():
     
     # ─── PHASE 2: Dynamic JS Scrapling StealthyFetcher Crawler (Stealth Browser Fallback) ───
     if remaining_targets:
-        print(Fore.CYAN + Style.BRIGHT + f"\n[Phase 2] Launching Scrapling StealthyFetcher on remaining {len(remaining_targets)} sites (8 concurrent browsers)...")
+        print(Fore.CYAN + Style.BRIGHT + f"\n[Phase 2] Launching Scrapling StealthyFetcher on remaining {len(remaining_targets)} sites (3 concurrent browsers)...")
         p2_start_time = time.time()
         
         completed_p2 = 0
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             futures_p2 = {pool.submit(crawl_company_site_playwright, c["Company Name"], c.get("Website", "")): c 
                           for c in remaining_targets}
                           

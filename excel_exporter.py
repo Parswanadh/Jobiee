@@ -10,10 +10,6 @@ from openpyxl.styles import (
     PatternFill, Font, Alignment, Border, Side, GradientFill
 )
 from openpyxl.utils import get_column_letter
-from openpyxl.utils.dataframe import dataframe_to_rows
-from openpyxl.worksheet.table import Table, TableStyleInfo
-from openpyxl.worksheet.hyperlink import Hyperlink
-from openpyxl.formatting.rule import ColorScaleRule
 from datetime import datetime
 from colorama import Fore, Style
 from config import EXCEL_COLUMNS
@@ -122,9 +118,12 @@ def write_companies_sheet(wb: Workbook, companies: list):
             cell.value = value
 
             # Hyperlinks for URLs
-            if col_name in ("Website", "LinkedIn URL", "Internship / Jobs Link") and value and value.startswith("http"):
-                cell.hyperlink = value
-                cell.font = Font(name="Segoe UI", size=10, color=ACCENT_1, underline="single")
+            if col_name in ("Website", "LinkedIn URL", "Internship / Jobs Link") and value:
+                if value.startswith("http://") or value.startswith("https://"):
+                    cell.hyperlink = value
+                    cell.font = Font(name="Segoe UI", size=10, color=ACCENT_1, underline="single")
+                else:
+                    cell.hyperlink = None
             else:
                 cell.font = Font(name="Segoe UI", size=10)
 

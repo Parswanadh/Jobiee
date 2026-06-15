@@ -1,6 +1,7 @@
 import json
 import os
 import pandas as pd
+from colorama import Fore
 
 # Load temp_companies.json
 with open("temp_companies.json", "r", encoding="utf-8") as f:
@@ -283,7 +284,7 @@ profile_matches = [
 ]
 
 # Write to the artifact file: top_30_suitable_companies.md
-artifact_path = r"C:\Users\parshu\.gemini\antigravity-cli\brain\643ab40b-3c0d-4b8f-88bd-1f579c782cc6\top_30_suitable_companies.md"
+artifact_path = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain", "643ab40b-3c0d-4b8f-88bd-1f579c782cc6", "top_30_suitable_companies.md")
 
 md_content = """# 🏆 Strategic Profile Alignment: Top 30 Most Suitable AI & Hardware Companies
 
@@ -319,6 +320,11 @@ for idx, item in enumerate(profile_matches, 1):
 
 ---
 """
+
+local_path = "top_30_suitable_companies.md"
+with open(local_path, "w", encoding="utf-8") as f:
+    f.write(md_content)
+print(Fore.GREEN + f"  [Local] Saved to {local_path}")
 
 with open(artifact_path, "w", encoding="utf-8") as f:
     f.write(md_content)

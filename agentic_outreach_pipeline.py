@@ -29,6 +29,7 @@ import openpyxl
 from google import genai
 from openai import OpenAI
 from colorama import Fore, Style, init
+from env_loader import get_gemini_keys, get_gemini_key, get_nvidia_api_key, get_nvidia_base_url, get_smtp_password
 
 # Import researched system prompts
 try:
@@ -65,21 +66,15 @@ PROFILE_FILE = "user_profile.json"
 EXCEL_FILE = "bangalore_ai_companies_enriched.xlsx"
 LOG_STATE_FILE = "scratch/workflow_log.json"
 
-GEMINI_KEYS_POOL = [
-    "AIzaSyDegwv4eF07XkrBeJiiVZWYZ6NS0ZV7Pnk",
-    "AIzaSyBu4nmY9qjs6GxaV0Gx9dNhKEKqMDA_KlM",
-    "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg",
-    "AIzaSyCgdgMEHk51PFKQ2Qn_4yOQ_gO6LugTLTw",
-    "AIzaSyBEsgRnihOCQmE8bxD_oUSa-2OAuXCg8Qw",
-    "AIzaSyCFK8ILELiLPRrcAxrjtmwcaqjL4_Fy5p4",
-    "AIzaSyBn_4twFoS-EDdkgpqYDybtpnJtzQ_z2lM"
-]
-
 os.makedirs("scratch", exist_ok=True)
 os.makedirs("custom_resumes", exist_ok=True)
 
 def get_gemini_key(idx=0):
-    return GEMINI_KEYS_POOL[idx % len(GEMINI_KEYS_POOL)]
+    keys = get_gemini_keys()
+    if not keys:
+        print(Fore.RED + "[Error] No Gemini API keys found in .env! Set GEMINI_API_KEYS.")
+        return ""
+    return keys[idx % len(keys)]
 
 def clean_json_newlines(json_str):
     parts = []
@@ -124,10 +119,11 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
     falling back to Gemma 4 31B, and finally failing over to NVIDIA NIM Mistral Large 3.
     """
     # ── Try 1: Gemini 2.5 Flash (with round-robin key rotation)
-    for idx in range(len(GEMINI_KEYS_POOL)):
-        rot_key = GEMINI_KEYS_POOL[idx]
+    keys = get_gemini_keys()
+    for idx in range(len(keys)):
+        rot_key = keys[idx]
         try:
-            client = genai.Client(api_key=rot_key, http_options={'timeout': 2})
+            client = genai.Client(api_key=rot_key, http_options={'timeout': 60})
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt
@@ -145,10 +141,10 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
 
     # ── Try 2: Gemma 4 31B (with round-robin key rotation)
     tprint(Fore.YELLOW + "    [LLM Router] Routing to Gemma 4 31B due to high demand on Gemini...")
-    for idx in range(len(GEMINI_KEYS_POOL)):
-        rot_key = GEMINI_KEYS_POOL[idx]
+    for idx in range(len(keys)):
+        rot_key = keys[idx]
         try:
-            client = genai.Client(api_key=rot_key, http_options={'timeout': 2})
+            client = genai.Client(api_key=rot_key, http_options={'timeout': 60})
             response = client.models.generate_content(
                 model=fallback_model,
                 contents=prompt
@@ -165,17 +161,17 @@ def generate_content_with_failover(prompt, default_key, company_name, fallback_m
 
     # ── Try 3: NVIDIA NIM Llama 3.3 70B Failover
     try:
-        profile = load_profile()
-        nim_key = profile.get("api_keys", {}).get("nvidia_api_key")
-        if nim_key and nim_key != "REPLACE_WITH_YOUR_NVIDIA_API_KEY":
+        nim_key = get_nvidia_api_key()
+        if nim_key:
             tprint(Fore.YELLOW + "    [LLM Router] All Google endpoints unavailable. Routing to NVIDIA NIM (Llama 3.3 70B)...")
             from openai import OpenAI
+            from env_loader import get_nvidia_base_url, get_nim_discovery_model
             client = OpenAI(
-                base_url="https://integrate.api.nvidia.com/v1",
+                base_url=get_nvidia_base_url(),
                 api_key=nim_key
             )
             resp = client.chat.completions.create(
-                model="meta/llama-3.3-70b-instruct",
+                model=get_nim_discovery_model(),
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=1500,
                 temperature=0.7
@@ -1194,7 +1190,7 @@ def agent_send_outreach(company, profile, mail_draft, resume_pdf_path):
         smtp_server = settings.get("smtp_server", "smtp.gmail.com")
         smtp_port = int(settings.get("smtp_port", 587))
         username = settings.get("smtp_username", sender_email)
-        password = settings.get("smtp_password")
+        password = settings.get("smtp_password") or get_smtp_password()
         
         msg = MIMEMultipart()
         msg["Subject"] = mail_draft["subject"]
@@ -1336,9 +1332,9 @@ def run_orchestrated_pipeline():
         # STOP-OUT CRITICAL CHECK: Halt the entire pipeline if quality target is missed
         final_score = state["mail_evaluation"].get("quality_score", 90)
         if final_score < 90 and not state["mail_evaluation"].get("passed"):
-            tprint(Fore.RED + Style.BRIGHT + f"    [CRITICAL HALT] Stopped outreach pipeline for '{company_name}' because the email quality score is {final_score}/100 (< 90% threshold). Quality drop protected!")
+            tprint(Fore.RED + Style.BRIGHT + f"\n  [CRITICAL HALT] Pipeline bypassed: Email for '{company_name}' failed to meet the strict 90% quality score threshold. Current score: {final_score}/100. Skipping to next company.")
             log_workflow_state(company_name, "Orchestrator", "Halted", f"Pipeline stopped: outreach quality score of {final_score}/100 missed the strict 90% target.", extra_data={"final_state": "halted"})
-            sys.exit(f"\n[CRITICAL HALT] Pipeline terminated. Email for '{company_name}' failed to meet the strict 90% quality score threshold. Current score: {final_score}/100. Quality drop protected!")
+            continue
             
         # ── NODE 6: SMTP Outbox Sender
         sent_ok, status_msg = agent_send_outreach(company, profile, state["mail_draft"], state["resume_path"])
