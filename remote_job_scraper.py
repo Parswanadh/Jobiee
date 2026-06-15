@@ -15,7 +15,7 @@ init(autoreset=True)
 
 OUTPUT_EXCEL = "remote_ai_jobs.xlsx"
 OUTPUT_MD = "remote_jobs_analysis.md"
-ARTIFACT_DIR = r"C:\Users\parshu\.gemini\antigravity-cli\brain\643ab40b-3c0d-4b8f-88bd-1f579c782cc6"
+ARTIFACT_DIR = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain", "643ab40b-3c0d-4b8f-88bd-1f579c782cc6")
 
 def clean_html(html_str):
     if not html_str:

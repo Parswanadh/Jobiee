@@ -14,7 +14,7 @@ init(autoreset=True)
 
 OUTPUT_EXCEL = "global_1000_ai_companies.xlsx"
 OUTPUT_MD = "global_companies_report.md"
-ARTIFACT_DIR = r"C:\Users\parshu\.gemini\antigravity-cli\brain\643ab40b-3c0d-4b8f-88bd-1f579c782cc6"
+ARTIFACT_DIR = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain", "643ab40b-3c0d-4b8f-88bd-1f579c782cc6")
 
 # A robust list of premium global AI/ML and RTL Hardware Silicon startups to guarantee top-tier R&D matches
 PREMIUM_GLOBAL_CORE_COMPANIES = [
