@@ -26,6 +26,9 @@ import requests
 from colorama import Fore, Style, init
 from google import genai
 from openai import OpenAI
+from env_loader import get_gemini_key, get_gemini_keys, get_nvidia_api_key, get_smtp_password
+from shared.validation.verifier import generate_verified
+from shared.validation.models import InternMail
 
 init(autoreset=True)
 
@@ -40,22 +43,24 @@ def load_user_profile():
     with open(PROFILE_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-GEMINI_KEYS_POOL = [
-    "AIzaSyDegwv4eF07XkrBeJiiVZWYZ6NS0ZV7Pnk", # Venkata parswanadh
-    "AIzaSyBu4nmY9qjs6GxaV0Gx9dNhKEKqMDA_KlM", # balcha parshu
-    "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg", # king
-    "AIzaSyCgdgMEHk51PFKQ2Qn_4yOQ_gO6LugTLTw", # orange parshu
-    "AIzaSyBEsgRnihOCQmE8bxD_oUSa-2OAuXCg8Qw", # parshu replies
-    "AIzaSyCFK8ILELiLPRrcAxrjtmwcaqjL4_Fy5p4", # thunder
-    "AIzaSyBn_4twFoS-EDdkgpqYDybtpnJtzQ_z2lM"  # Venkata
-]
+_GEMINI_KEYS_CACHE = None
+
+def _get_gemini_keys():
+    global _GEMINI_KEYS_CACHE
+    if _GEMINI_KEYS_CACHE is None:
+        _GEMINI_KEYS_CACHE = get_gemini_keys()
+        if not _GEMINI_KEYS_CACHE:
+            print(Fore.RED + "[Error] No Gemini API keys found in .env! Set GEMINI_API_KEYS.")
+            sys.exit(1)
+    return _GEMINI_KEYS_CACHE
 
 current_key_index = 0
 
 def get_next_gemini_client():
     global current_key_index
-    key = GEMINI_KEYS_POOL[current_key_index]
-    current_key_index = (current_key_index + 1) % len(GEMINI_KEYS_POOL)
+    keys = _get_gemini_keys()
+    key = keys[current_key_index]
+    current_key_index = (current_key_index + 1) % len(keys)
     return genai.Client(api_key=key), key
 
 def get_founder_name(company_name, nim_key=None):
@@ -69,9 +74,9 @@ Do not output any other text, punctuation, or explanations. Just the name.
 Name:"""
     
     # Try rotating through Gemini keys
-    for i in range(len(GEMINI_KEYS_POOL)):
+    keys = _get_gemini_keys()
+    for i in range(len(keys)):
         client, key = get_next_gemini_client()
-        key_masked = key[:6] + "..." + key[-6:]
         try:
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
@@ -86,11 +91,10 @@ Name:"""
                 continue
             
     # Fallback to NIM Llama 3.3 70B / Nemotron if NIM key is available
+    from env_loader import get_nvidia_base_url
     if nim_key and "REPLACE" not in nim_key and len(nim_key) > 10:
         try:
-            client = OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=nim_key)
-            resp = client.chat.completions.create(
-                model="meta/llama-3.3-70b-instruct",
+            client = OpenAI(base_url=get_nvidia_base_url(), api_key=nim_key)
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=50,
                 temperature=0.1
@@ -109,9 +113,9 @@ def generate_mail_gemini(profile, company, founder_name):
     prompt = compose_prompt(profile, company, founder_name)
     
     # Try rotating through Gemini keys
-    for i in range(len(GEMINI_KEYS_POOL)):
+    keys = _get_gemini_keys()
+    for i in range(len(keys)):
         client, key = get_next_gemini_client()
-        key_masked = key[:6] + "..." + key[-6:]
         try:
             response = client.models.generate_content(
                 model="gemma-4-31b-it",
@@ -126,7 +130,6 @@ def generate_mail_gemini(profile, company, founder_name):
             if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                 continue
             elif "404" in err_str or "not found" in err_str:
-                # Fallback to gemini-2.5-flash
                 try:
                     response = client.models.generate_content(
                         model="gemini-2.5-flash",
@@ -141,16 +144,16 @@ def generate_mail_gemini(profile, company, founder_name):
 
 def generate_mail_nim(profile, company, founder_name, nim_key):
     """Generate dynamic subject and body using NVIDIA NIM Mistral Large 3"""
+    from env_loader import get_nvidia_base_url, get_nim_enrich_model
     client = OpenAI(
-        base_url="https://integrate.api.nvidia.com/v1",
+        base_url=get_nvidia_base_url(),
         api_key=nim_key
     )
     
     prompt = compose_prompt(profile, company, founder_name)
     system_instruction = profile["email_settings"].get("custom_system_instruction", "")
     
-    # Use mistralai/mistral-large-3-675b-instruct-2512 for top-tier quality
-    model = "mistralai/mistral-large-3-675b-instruct-2512"
+    model = get_nim_enrich_model()
     
     try:
         resp = client.chat.completions.create(
@@ -162,7 +165,11 @@ def generate_mail_nim(profile, company, founder_name, nim_key):
             max_tokens=2048,
             temperature=0.7,
         )
-        return parse_llm_json_response(resp.choices[0].message.content.strip())
+        try:
+            verified = generate_verified(prompt, InternMail)
+            return {"subject": verified.subject, "body": verified.body, "selected_projects": verified.projects_matched}
+        except Exception:
+            return parse_llm_json_response(resp.choices[0].message.content.strip())
     except Exception as e:
         print(Fore.RED + f"  [NIM generation failed] {e}")
         return None
@@ -248,7 +255,8 @@ Return your response in STRICT JSON format:
 
 JSON:"""
 
-    for i in range(len(GEMINI_KEYS_POOL)):
+    keys = _get_gemini_keys()
+    for i in range(len(keys)):
         client, key = get_next_gemini_client()
         try:
             response = client.models.generate_content(
@@ -395,10 +403,10 @@ def send_via_smtp(settings, recipient, subject, body, sender_email, sender_name)
         smtp_server = settings.get("smtp_server", "smtp.gmail.com")
         smtp_port = int(settings.get("smtp_port", 587))
         username = settings.get("smtp_username", sender_email)
-        password = settings.get("smtp_password")
+        password = settings.get("smtp_password") or get_smtp_password()
         
         if not password:
-            return False, "SMTP password / Gmail App Password is missing in config"
+            return False, "SMTP password / Gmail App Password is missing in config or .env"
             
         msg = MIMEMultipart()
         msg['From'] = f"{sender_name} <{sender_email}>"
@@ -772,9 +780,9 @@ def run_cold_mail_pipeline(limit=10):
     
     profile = load_user_profile()
     
-    # Extract API Keys
-    gemini_key = profile["api_keys"].get("gemini_api_key")
-    nim_key = profile["api_keys"].get("nvidia_api_key")
+    # Extract API Keys from env (no secrets in profile.json)
+    gemini_key = get_gemini_key() or (profile.get("api_keys", {}).get("gemini_api_key", ""))
+    nim_key = get_nvidia_api_key() or (profile.get("api_keys", {}).get("nvidia_api_key", ""))
     
     # Detect best model key
     llm_source = None
@@ -785,16 +793,8 @@ def run_cold_mail_pipeline(limit=10):
         llm_source = "NIM"
         print(Fore.GREEN + "  [OK] Using NVIDIA NIM (Nemotron 340B) for personalization.")
     else:
-        # We can try to use their fallback keys since they are populated!
-        if gemini_key:
-            llm_source = "Gemini"
-            print(Fore.YELLOW + "  [WARNING] Using Gemini Key in profile.")
-        elif nim_key:
-            llm_source = "NIM"
-            print(Fore.YELLOW + "  [WARNING] Using NVIDIA NIM Key in profile.")
-        else:
-            print(Fore.RED + "[Error] No LLM API keys found! Add a valid Gemini or NIM key in user_profile.json")
-            sys.exit(1)
+        print(Fore.RED + "[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
+        sys.exit(1)
             
     if not os.path.exists(EXCEL_FILE):
         print(Fore.RED + f"[Error] Scraped database '{EXCEL_FILE}' not found! Run scraper first.")
