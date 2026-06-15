@@ -30,7 +30,7 @@ def main():
 
     # ── [Merge Setup] Load existing companies from database first to prevent duplicate work! ──
     try:
-        from scraper import add_company, SCRAPED_COMPANIES
+        from scraper import add_company, SCRAPED_COMPANIES, _lock
         import pandas as pd
         db_path = "bangalore_ai_companies_enriched.xlsx"
         if os.path.exists(db_path):
@@ -71,7 +71,8 @@ def main():
     except Exception as e:
         print(Fore.RED + f"[Error] Scraper: {e}")
 
-    companies = list(SCRAPED_COMPANIES.values())
+    with _lock:
+        companies = list(SCRAPED_COMPANIES.values())
     companies = [
         c for c in companies
         if c.get("Company Name") and len(c["Company Name"].strip()) >= 3
@@ -128,7 +129,7 @@ def main():
     print(Fore.CYAN + Style.BRIGHT + f"\n  FINAL: {len(final)} unique companies ready")
 
     # ── PHASE 5: Export to Excel ───────────────────────────────────────────────
-    print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 4: Exporting to Excel (6 Sheets) ==")
+    print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 5: Exporting to Excel (6 Sheets) ==")
     try:
         from excel_exporter import export_to_excel
         output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bangalore_ai_companies_enriched.xlsx")

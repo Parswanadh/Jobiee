@@ -6,12 +6,13 @@ All scraping sources fire simultaneously using ThreadPoolExecutor.
 import sys
 import time
 import random
+import traceback
 import requests
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin, quote_plus
+from urllib.parse import quote_plus
 from fake_useragent import UserAgent
 from colorama import Fore, init
 from config import KNOWN_AI_COMPANIES_BANGALORE, REQUEST_DELAY_MIN, REQUEST_DELAY_MAX
@@ -47,7 +48,7 @@ def safe_get(url: str, timeout: int = 12) -> requests.Response | None:
             elif resp.status_code == 429:
                 time.sleep(10)
         except Exception:
-            pass
+            tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return None
 
 
@@ -191,7 +192,7 @@ def _scrape_google_single(query: str) -> int:
                     )
                     count += 1
         except Exception:
-            pass
+            tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return count
 
 def _scrape_google_parallel(max_workers: int = 6) -> int:
@@ -200,7 +201,8 @@ def _scrape_google_parallel(max_workers: int = 6) -> int:
         futures = [pool.submit(_scrape_google_single, q) for q in GOOGLE_QUERIES]
         for f in as_completed(futures):
             try: total += f.result()
-            except Exception: pass
+            except Exception:
+                tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return total
 
 
@@ -246,7 +248,8 @@ def _scrape_internshala_parallel(max_workers: int = 4) -> int:
         futures = [pool.submit(_scrape_internshala_single, u) for u in INTERNSHALA_URLS]
         for f in as_completed(futures):
             try: total += f.result()
-            except Exception: pass
+            except Exception:
+                tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return total
 
 
@@ -277,7 +280,8 @@ def _scrape_tracxn_parallel(max_workers: int = 3) -> int:
         futures = [pool.submit(_scrape_tracxn_single, u) for u in TRACXN_URLS]
         for f in as_completed(futures):
             try: total += f.result()
-            except Exception: pass
+            except Exception:
+                tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return total
 
 
@@ -310,7 +314,8 @@ def _scrape_wellfound_parallel(max_workers: int = 3) -> int:
         futures = [pool.submit(_scrape_wellfound_single, u) for u in WELLFOUND_URLS]
         for f in as_completed(futures):
             try: total += f.result()
-            except Exception: pass
+            except Exception:
+                tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return total
 
 
@@ -352,7 +357,8 @@ def _scrape_yourstory_parallel(max_workers: int = 3) -> int:
         futures = [pool.submit(_scrape_yourstory_single, u) for u in YOURSTORY_URLS]
         for f in as_completed(futures):
             try: total += f.result()
-            except Exception: pass
+            except Exception:
+                tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
     return total
 
 
