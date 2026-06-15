@@ -1,7 +1,6 @@
 """SQLite database for Track B (devs, incubators, company mapping)."""
 
 import sqlite3
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -12,6 +11,7 @@ DB_PATH = DB_DIR / "outreach.db"
 def _ensure_db():
     DB_DIR.mkdir(exist_ok=True)
     conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
