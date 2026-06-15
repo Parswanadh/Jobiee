@@ -1,0 +1,52 @@
+"""Run all dev discovery sources, score, dedup, write to DB."""
+
+import logging
+import argparse
+from db import DB
+from dev_discovery.dedup import dedup
+from dev_discovery.scorer import score_all
+from dev_discovery.sources import github, conferences, career_pages
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logger = logging.getLogger(__name__)
+
+
+def run(limit_per_source: int = 50, dry_run: bool = False) -> int:
+    logger.info("Starting dev discovery...")
+
+    all_devs = []
+    all_devs.extend(github.discover(limit=limit_per_source))
+    all_devs.extend(conferences.discover(limit=limit_per_source))
+    all_devs.extend(career_pages.discover(limit=limit_per_source))
+
+    logger.info(f"Raw devs before dedup: {len(all_devs)}")
+    all_devs = dedup(all_devs)
+    logger.info(f"After dedup: {len(all_devs)}")
+
+    all_devs = score_all(all_devs)
+
+    if dry_run:
+        for d in all_devs[:10]:
+            logger.info(f"  [{d['tier']}] {d['full_name']} — {d.get('email', 'no email')}")
+        logger.info(f"Dry run: {len(all_devs)} devs scored, not writing to DB.")
+        return len(all_devs)
+
+    db = DB()
+    written = 0
+    for d in all_devs:
+        dev_id = db.upsert_dev(d)
+        if d.get("company"):
+            db.link_dev_to_company(dev_id, d["company"])
+        written += 1
+    db.close()
+
+    logger.info(f"Written {written} devs to DB.")
+    return written
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--limit", type=int, default=50)
+    args = parser.parse_args()
+    run(limit_per_source=args.limit, dry_run=args.dry_run)
