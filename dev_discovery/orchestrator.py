@@ -32,13 +32,19 @@ def run(limit_per_source: int = 50, dry_run: bool = False) -> int:
         return len(all_devs)
 
     db = DB()
-    written = 0
-    for d in all_devs:
-        dev_id = db.upsert_dev(d)
-        if d.get("company"):
-            db.link_dev_to_company(dev_id, d["company"])
-        written += 1
-    db.close()
+    try:
+        written = 0
+        for d in all_devs:
+            dev_id = db.upsert_dev(d)
+            company = d.get("company", "").strip()
+            if company and dev_id:
+                try:
+                    db.link_dev_to_company(dev_id, company)
+                except Exception as e:
+                    logger.warning(f"Failed to link {d.get('full_name')} to {company}: {e}")
+            written += 1
+    finally:
+        db.close()
 
     logger.info(f"Written {written} devs to DB.")
     return written
