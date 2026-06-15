@@ -2,7 +2,6 @@
 
 import re
 import logging
-from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 
