@@ -1,5 +1,7 @@
 """Scrape incubator and resource program listings."""
 
+import re
+import json as json_mod
 import requests
 import logging
 from bs4 import BeautifulSoup
@@ -34,6 +36,19 @@ def _scrape_with_playwright(url: str) -> str:
         return ""
 
 
+def _extract_json(text: str) -> dict | None:
+    text = re.sub(r"```(?:json)?\s*", "", text)
+    text = re.sub(r"```", "", text).strip()
+    for pat in [r"\{.*\}"]:
+        m = re.search(pat, text, re.DOTALL)
+        if m:
+            try:
+                return json_mod.loads(m.group())
+            except Exception:
+                pass
+    return None
+
+
 def _enrich_incubator(entry: dict, text: str) -> dict:
     prompt = f"""Extract structured data from this incubator page text.
 Return JSON: {{"benefits": "...", "eligibility": "...", "deadline": "..."}}
@@ -42,9 +57,8 @@ Use empty string if not found.
 Text: {text[:2000]}"""
     try:
         from shared.validation.verifier import call_nim
-        import json
         raw = call_nim(prompt, model="meta/llama-3.3-70b-instruct")
-        enriched = json.loads(raw)
+        enriched = _extract_json(raw) or {}
         entry["benefits"] = enriched.get("benefits", entry.get("benefits", ""))
         entry["eligibility"] = enriched.get("eligibility", entry.get("eligibility", ""))
         entry["deadline"] = enriched.get("deadline", entry.get("deadline", ""))
