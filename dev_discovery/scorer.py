@@ -2,6 +2,8 @@
 
 import json
 import logging
+import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from shared.validation.verifier import call_nim
 
 logger = logging.getLogger(__name__)
@@ -22,6 +24,19 @@ Tags: {tags}
 """
 
 
+def _parse_json(text: str) -> dict | None:
+    text = re.sub(r"```(?:json)?\s*", "", text)
+    text = re.sub(r"```", "", text).strip()
+    for pat in [r"\{.*\}"]:
+        m = re.search(pat, text, re.DOTALL)
+        if m:
+            try:
+                return json.loads(m.group())
+            except Exception:
+                pass
+    return None
+
+
 def score_dev(dev: dict) -> dict:
     prompt = TIER_PROMPT.format(
         name=dev.get("full_name", "Unknown"),
@@ -31,7 +46,7 @@ def score_dev(dev: dict) -> dict:
     )
     try:
         raw = call_nim(prompt, model="meta/llama-3.3-70b-instruct")
-        data = json.loads(raw)
+        data = _parse_json(raw) or {"tier": 3}
         dev["tier"] = data.get("tier", 3)
     except Exception as e:
         logger.warning(f"Scorer failed for {dev.get('full_name')}: {e}. Default tier=3.")
@@ -40,4 +55,11 @@ def score_dev(dev: dict) -> dict:
 
 
 def score_all(devs: list[dict]) -> list[dict]:
-    return [score_dev(d) for d in devs]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futures = {pool.submit(score_dev, d): i for i, d in enumerate(devs)}
+        for future in as_completed(futures):
+            try:
+                future.result()
+            except Exception as e:
+                logger.warning(f"Scorer batch error: {e}")
+    return devs

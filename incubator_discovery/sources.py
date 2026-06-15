@@ -18,12 +18,56 @@ INCUBATOR_URLS = [
 ]
 
 
+def _scrape_with_playwright(url: str) -> str:
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(url, timeout=20000)
+            page.wait_for_load_state("networkidle")
+            html = page.content()
+            browser.close()
+            return html
+    except Exception as e:
+        logger.warning(f"Playwright fallback failed for {url}: {e}")
+        return ""
+
+
+def _enrich_incubator(entry: dict, text: str) -> dict:
+    prompt = f"""Extract structured data from this incubator page text.
+Return JSON: {{"benefits": "...", "eligibility": "...", "deadline": "..."}}
+Use empty string if not found.
+
+Text: {text[:2000]}"""
+    try:
+        from shared.validation.verifier import call_nim
+        import json
+        raw = call_nim(prompt, model="meta/llama-3.3-70b-instruct")
+        enriched = json.loads(raw)
+        entry["benefits"] = enriched.get("benefits", entry.get("benefits", ""))
+        entry["eligibility"] = enriched.get("eligibility", entry.get("eligibility", ""))
+        entry["deadline"] = enriched.get("deadline", entry.get("deadline", ""))
+    except Exception as e:
+        logger.warning(f"NIM enrichment failed for {entry['name']}: {e}")
+    return entry
+
+
 def scrape_single(entry: dict) -> dict:
     try:
         resp = requests.get(entry["url"], timeout=15)
-        soup = BeautifulSoup(resp.text, "lxml")
-        text = soup.get_text(separator=" ", strip=True)[:500]
-        return {
+        text = ""
+        if resp.status_code == 200 and resp.text.strip():
+            soup = BeautifulSoup(resp.text, "lxml")
+            text = soup.get_text(separator=" ", strip=True)[:500]
+
+        if not text:
+            html = _scrape_with_playwright(entry["url"])
+            if html:
+                soup = BeautifulSoup(html, "lxml")
+                text = soup.get_text(separator=" ", strip=True)[:500]
+
+        result = {
             "name": entry["name"],
             "type": entry["type"],
             "eligibility": text[:300],
@@ -32,6 +76,11 @@ def scrape_single(entry: dict) -> dict:
             "deadline": "",
             "source": entry["url"],
         }
+
+        if text:
+            result = _enrich_incubator(result, text)
+
+        return result
     except Exception as e:
         logger.error(f"Failed to scrape {entry['name']}: {e}")
         return {
