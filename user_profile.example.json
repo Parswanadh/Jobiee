@@ -212,8 +212,8 @@
     }
   ],
   "api_keys": {
-    "gemini_api_key": "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg",
-    "nvidia_api_key": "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",
+    "gemini_api_key": "",
+    "nvidia_api_key": "",
     "email_service_api_key": "REPLACE_WITH_YOUR_RESEND_OR_SENDGRID_KEY"
   },
   "email_settings": {
@@ -223,7 +223,7 @@
     "smtp_server": "smtp.gmail.com",
     "smtp_port": 587,
     "smtp_username": "balchaparshu@gmail.com",
-    "smtp_password": "dhmtmiwdckvcjiii",
+    "smtp_password": "",
     "dry_run": false,
     "max_daily_sends": 25,
     "delay_min": 30,
