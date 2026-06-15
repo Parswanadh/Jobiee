@@ -10,4 +10,7 @@ scratch/workflow_log.json
 .env
 .env.local
 .env.production
+user_profile.json
+
+# Databases
 data/*.db
