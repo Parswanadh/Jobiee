@@ -1,10 +1,20 @@
 """FastAPI dashboard for bangalore_ai_scraper pipeline data."""
 
+import os
+import json
+import time
 import subprocess
 import sqlite3
+import tempfile
+import asyncio
 from pathlib import Path
-from fastapi import FastAPI, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+
+PROGRESS_FILE = os.environ.get(
+    "PIPELINE_PROGRESS_FILE",
+    os.path.join(tempfile.gettempdir(), "pipeline_progress.jsonl"),
+)
 
 DB_PATH = Path(__file__).parent.parent / "data" / "outreach.db"
 
@@ -80,16 +90,50 @@ def list_incubators(
 
 @app.post("/api/pipeline")
 def trigger_pipeline():
-    """Trigger dry-run in background."""
+    """Trigger dry-run in background with progress file."""
     try:
+        # Clear old progress
+        with open(PROGRESS_FILE, "w") as f:
+            f.write("")
+        env = os.environ.copy()
+        env["PIPELINE_PROGRESS_FILE"] = PROGRESS_FILE
         subprocess.Popen(
             ["python", "-m", "core.cli", "--dry-run"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            env=env,
         )
         return {"status": "started"}
     except Exception as e:
         return JSONResponse({"status": "error", "detail": str(e)}, status_code=500)
+
+
+@app.get("/api/pipeline/events")
+async def pipeline_events(request: Request):
+    """SSE stream of pipeline progress. Reads JSON lines from progress file."""
+
+    async def event_stream():
+        last_size = 0
+        while True:
+            if await request.is_disconnected():
+                break
+            try:
+                size = os.path.getsize(PROGRESS_FILE)
+                if size > last_size:
+                    with open(PROGRESS_FILE) as f:
+                        f.seek(last_size)
+                        new_data = f.read()
+                    last_size = size
+                    for line in new_data.strip().split("\n"):
+                        if line.strip():
+                            yield f"data: {line}\n\n"
+                else:
+                    yield f"data: {json.dumps({'stage': 'waiting', 'status': 'idle', 'message': 'awaiting pipeline...'})}\n\n"
+            except FileNotFoundError:
+                yield f"data: {json.dumps({'stage': 'waiting', 'status': 'idle', 'message': 'awaiting pipeline...'})}\n\n"
+            await asyncio.sleep(1)
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @app.get("/")

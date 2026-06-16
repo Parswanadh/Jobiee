@@ -9,11 +9,17 @@ Usage:
 
 import argparse
 import logging
+import os
+import tempfile
 
 from core.stage import Pipeline
 from shared.exceptions import ScraperError
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+# Set progress file for dashboard live view
+if "PIPELINE_PROGRESS_FILE" not in os.environ:
+    os.environ["PIPELINE_PROGRESS_FILE"] = os.path.join(tempfile.gettempdir(), "pipeline_progress.jsonl")
 from core.stages import (
     ColdMailStage,
     DevDiscoveryStage,

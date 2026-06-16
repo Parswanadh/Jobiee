@@ -55,6 +55,7 @@
     <div class="flex gap-0 border-b border-gray-800 mb-6" id="tabs">
       <span class="tab active" onclick="switchTab('devs')">Senior Devs</span>
       <span class="tab" onclick="switchTab('incubators')">Incubators</span>
+      <span class="tab" onclick="switchTab('pipeline')">Pipeline Log</span>
     </div>
 
     <!-- Devs Tab -->
@@ -71,6 +72,13 @@
       <div class="card overflow-x-auto p-0"><table><thead><tr>
         <th>Name</th><th>Role</th><th>Company</th><th>Tier</th><th>Email</th><th>Source</th>
       </tr></thead><tbody id="devTable"></tbody></table></div>
+    </div>
+
+    <!-- Pipeline Log Tab -->
+    <div id="tab-pipeline" class="space-y-4 hidden">
+      <div class="card" style="max-height: 500px; overflow-y: auto;" id="logContainer">
+        <div class="text-xs text-gray-500 font-mono">Run a pipeline to see live progress...</div>
+      </div>
     </div>
 
     <!-- Incubators Tab -->
@@ -134,11 +142,42 @@
       </tr>`).join('')
     }
 
+    function addLog(msg) {
+      const el = document.getElementById('logContainer')
+      if (!el) return
+      el.innerHTML += '<div class="text-xs font-mono leading-relaxed">' + msg + '</div>'
+      el.scrollTop = el.scrollHeight
+    }
+
     async function runPipeline() {
       const btn = document.getElementById('runBtn')
       btn.disabled = true; btn.textContent = '⏳ Running...'
+      document.getElementById('logContainer').innerHTML = '<div class="text-xs text-gray-500 font-mono">Starting pipeline...</div>'
+
       await fetch('/api/pipeline', { method: 'POST' })
-      setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Dry-Run Pipeline'; loadStats() }, 3000)
+
+      const evtSource = new EventSource('/api/pipeline/events')
+      evtSource.onmessage = function(e) {
+        const d = JSON.parse(e.data)
+        if (d.status === 'running') {
+          addLog('<span class="text-yellow-400">▶</span> ' + d.stage)
+        } else if (d.status === 'done') {
+          addLog('<span class="text-emerald-400">✔</span> ' + d.stage + ' <span class="text-emerald-500">done</span>')
+        } else if (d.status === 'error') {
+          addLog('<span class="text-red-400">✘</span> ' + d.stage + ' <span class="text-red-400">' + (d.message || 'error') + '</span>')
+        } else if (d.status === 'idle') {
+          // skip idle heartbeats
+        }
+        if (d.stage === 'pipeline' && d.status === 'done') {
+          evtSource.close()
+          btn.disabled = false; btn.textContent = '▶ Dry-Run Pipeline'
+          addLog('<div class="text-emerald-400 font-bold mt-2">✔ Pipeline complete</div>')
+          loadStats()
+        }
+      }
+      evtSource.onerror = function() {
+        setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Dry-Run Pipeline' }, 5000)
+      }
     }
 
     function switchTab(tab) {
