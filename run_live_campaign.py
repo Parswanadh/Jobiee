@@ -20,6 +20,7 @@ from datetime import datetime
 import pandas as pd
 import openpyxl
 from colorama import Fore, Style, init
+from shared.exceptions import ScraperError
 
 init(autoreset=True)
 
@@ -41,8 +42,7 @@ try:
         LOG_STATE_FILE
     )
 except ImportError as e:
-    print(Fore.RED + f"[Error] Failed to import orchestrator modules: {e}")
-    sys.exit(1)
+    raise ScraperError(f"[Error] Failed to import orchestrator modules: {e}")
 
 def tprint(*args, **kwargs):
     print(*args, **kwargs)
@@ -94,8 +94,7 @@ def run_production_campaign(mode="test"):
     tprint(Fore.WHITE + f"  Active Profile: {profile['personal_info']['full_name']} (Expected Graduation: {profile['personal_info']['graduation_year']})")
     
     if not os.path.exists(EXCEL_FILE):
-        tprint(Fore.RED + f"[Error] Master spreadsheet '{EXCEL_FILE}' missing. Please run main scraper first.")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Master spreadsheet '{EXCEL_FILE}' missing. Please run main scraper first.")
         
     # Read All Companies from Excel
     df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", skiprows=2)

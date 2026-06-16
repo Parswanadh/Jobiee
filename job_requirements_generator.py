@@ -18,6 +18,7 @@ from google import genai
 from openai import OpenAI
 from colorama import Fore, Style, init
 from env_loader import get_gemini_key, get_nvidia_api_key, get_nvidia_base_url
+from shared.exceptions import ScraperError
 
 init(autoreset=True)
 
@@ -36,8 +37,7 @@ def load_llm_client():
         print(Fore.GREEN + "  [Client] Loaded NVIDIA NIM Engine.")
         return "NIM", OpenAI(base_url=get_nvidia_base_url(), api_key=nim_key)
     else:
-        print(Fore.RED + "[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
-        sys.exit(1)
+        raise ScraperError("[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
 
 # Generate requirements for a batch of companies
 def _generate_requirements_batch(client_type, client, batch):
@@ -97,8 +97,7 @@ def generate_requirements_parallel(limit=150):
     print(Fore.CYAN + Style.BRIGHT + "\n=== STEP 2: GENERATING TYPICAL INTERNSHIP JOB REQUIREMENTS ===")
     
     if not os.path.exists(EXCEL_FILE):
-        print(Fore.RED + f"[Error] File '{EXCEL_FILE}' not found! Run the main scraper first.")
-        sys.exit(1)
+        raise ScraperError(f"[Error] File '{EXCEL_FILE}' not found! Run the main scraper first.")
         
     client_type, client = load_llm_client()
     

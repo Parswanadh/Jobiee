@@ -23,6 +23,7 @@ from fake_useragent import UserAgent
 from colorama import Fore, Style, init
 import urllib3
 from scrapling import StealthyFetcher
+from shared.exceptions import ScraperError
 
 init(autoreset=True)
 
@@ -35,8 +36,7 @@ for candidate in EXCEL_CANDIDATES:
         break
 
 if not EXCEL_FILE:
-    print(Fore.RED + "[Error] No Excel database file found in the workspace!")
-    sys.exit(1)
+    raise ScraperError("[Error] No Excel database file found in the workspace!")
 
 print(Fore.CYAN + Style.BRIGHT + f"=== TARGET SHEET DETECTED: {EXCEL_FILE} ===")
 

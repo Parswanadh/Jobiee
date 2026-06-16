@@ -26,6 +26,7 @@ from google import genai
 from openai import OpenAI
 from colorama import Fore, Style, init
 from env_loader import get_gemini_keys, get_nvidia_api_key, get_nvidia_base_url, get_smtp_password
+from shared.exceptions import ScraperError
 
 init(autoreset=True)
 
@@ -72,8 +73,7 @@ def get_next_gemini_client():
     global current_key_index
     keys = get_gemini_keys()
     if not keys:
-        print(Fore.RED + "[Error] No Gemini keys in .env. Set GEMINI_API_KEYS.")
-        sys.exit(1)
+        raise ScraperError("[Error] No Gemini keys in .env. Set GEMINI_API_KEYS.")
     with _key_lock:
         key = keys[current_key_index]
         current_key_index = (current_key_index + 1) % len(keys)

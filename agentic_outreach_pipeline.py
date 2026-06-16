@@ -30,6 +30,7 @@ from google import genai
 from openai import OpenAI
 from colorama import Fore, Style, init
 from env_loader import get_gemini_keys, get_gemini_key, get_nvidia_api_key, get_nvidia_base_url, get_smtp_password
+from shared.exceptions import ScraperError
 
 # Import researched system prompts
 try:
@@ -42,8 +43,7 @@ try:
         MAIL_EVALUATOR_SYSTEM_PROMPT
     )
 except ImportError:
-    tprint(Fore.RED + "[Error] System prompts 'agent_prompts.py' file missing in workspace!")
-    sys.exit(1)
+    raise ScraperError("[Error] System prompts 'agent_prompts.py' file missing in workspace!")
 
 # Ensure reportlab is installed for dynamic high-quality PDF compiling
 try:
@@ -108,8 +108,7 @@ def tprint(*args, **kwargs):
 
 def load_profile():
     if not os.path.exists(PROFILE_FILE):
-        tprint(Fore.RED + f"[Error] Profile '{PROFILE_FILE}' not found!")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Profile '{PROFILE_FILE}' not found!")
     with open(PROFILE_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -1238,8 +1237,7 @@ def run_orchestrated_pipeline():
         except Exception: pass
         
     if not os.path.exists(EXCEL_FILE):
-        tprint(Fore.RED + f"[Error] Master workbook '{EXCEL_FILE}' not found! Run the main scraper first.")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Master workbook '{EXCEL_FILE}' not found! Run the main scraper first.")
         
     df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", skiprows=2)
     df.columns = [c.strip() for c in df.columns]
