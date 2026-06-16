@@ -32,6 +32,7 @@ from shared.utils import parse_json
 from shared.validation.verifier import generate_verified
 from shared.validation.models import InternMail
 from shared.exceptions import ScraperError
+from excel_layout import LAYOUT
 
 init(autoreset=True)
 
@@ -467,7 +468,7 @@ def update_excel_status(company_name, date_sent, status, notes):
         wb = openpyxl.load_workbook(EXCEL_FILE)
         
         # We need to update two sheets if possible: "🏢 All Companies" and "📧 Cold Mail Tracker"
-        for sheet_name in ["🏢 All Companies", "📧 Cold Mail Tracker"]:
+        for sheet_name in [LAYOUT.all_companies.name, LAYOUT.tracker.name]:
             if sheet_name not in wb.sheetnames:
                 continue
             ws = wb[sheet_name]
@@ -475,7 +476,8 @@ def update_excel_status(company_name, date_sent, status, notes):
             # Find the header columns
             col_map = {}
             for col in range(1, ws.max_column + 1):
-                header = ws.cell(row=3 if sheet_name == "🏢 All Companies" else 2, column=col).value
+                header_row = LAYOUT.all_companies.header_row if sheet_name == LAYOUT.all_companies.name else LAYOUT.tracker.header_row
+                header = ws.cell(row=header_row, column=col).value
                 if header:
                     col_map[header] = col
             
@@ -488,7 +490,7 @@ def update_excel_status(company_name, date_sent, status, notes):
             if not name_col:
                 continue
                 
-            start_row = 4 if sheet_name == "🏢 All Companies" else 3
+            start_row = LAYOUT.all_companies.data_start_row if sheet_name == LAYOUT.all_companies.name else LAYOUT.tracker.data_start_row
             
             for row in range(start_row, ws.max_row + 1):
                 name_val = ws.cell(row=row, column=name_col).value
@@ -785,7 +787,7 @@ def run_cold_mail_pipeline(limit=10):
         
     # Read the excel sheets using pandas
     try:
-        df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", header=2)
+        df = pd.read_excel(EXCEL_FILE, sheet_name=LAYOUT.all_companies.name, header=LAYOUT.all_companies.header_row - 1)
     except Exception as e:
         raise ScraperError(f"[Error] Failed to read Excel database: {e}")
         

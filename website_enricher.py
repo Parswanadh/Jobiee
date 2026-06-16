@@ -25,6 +25,7 @@ import urllib3
 from scrapling import StealthyFetcher
 from shared.utils import clean_email
 from shared.exceptions import ScraperError
+from excel_layout import LAYOUT
 
 init(autoreset=True)
 
@@ -238,7 +239,7 @@ def enrich_database_websites():
     print(Fore.CYAN + Style.BRIGHT + "\n=== STARTING HYBRID DUAL-PHASE SCRAPLING CRAWLER FOR ALL MISSING EMAILS ===")
     
     # Read the master sheet skipping instructions banner
-    df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", skiprows=2)
+    df = pd.read_excel(EXCEL_FILE, sheet_name=LAYOUT.all_companies.name, skiprows=LAYOUT.all_companies.header_row - 1)
     df.columns = [c.strip() for c in df.columns]
     
     # Filter only companies that do NOT have emails scraped yet
@@ -334,7 +335,7 @@ def enrich_database_websites():
         wb = openpyxl.load_workbook(EXCEL_FILE)
         
         # Update both "🏢 All Companies" and "📧 Cold Mail Tracker"
-        for sheet_name in ["🏢 All Companies", "📧 Cold Mail Tracker"]:
+        for sheet_name in [LAYOUT.all_companies.name, LAYOUT.tracker.name]:
             if sheet_name not in wb.sheetnames:
                 continue
             ws = wb[sheet_name]
@@ -342,7 +343,8 @@ def enrich_database_websites():
             # Map Column Headers
             col_map = {}
             for col in range(1, ws.max_column + 1):
-                header = ws.cell(row=3 if sheet_name == "🏢 All Companies" else 2, column=col).value
+                header_row = LAYOUT.all_companies.header_row if sheet_name == LAYOUT.all_companies.name else LAYOUT.tracker.header_row
+                header = ws.cell(row=header_row, column=col).value
                 if header:
                     col_map[header] = col
                     
@@ -354,7 +356,7 @@ def enrich_database_websites():
                 print(Fore.RED + f"[Error] 'Company Name' column not found in sheet '{sheet_name}'!")
                 continue
                 
-            start_row = 4 if sheet_name == "🏢 All Companies" else 3
+            start_row = LAYOUT.all_companies.data_start_row if sheet_name == LAYOUT.all_companies.name else LAYOUT.tracker.data_start_row
             updated_emails = 0
             updated_jobs = 0
             
