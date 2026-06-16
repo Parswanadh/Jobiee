@@ -17,7 +17,12 @@ GEMINI_MODEL   = get_gemini_model()
 NIM_API_KEY    = get_nvidia_api_key()
 NIM_BASE_URL   = get_nvidia_base_url()
 
-# Best NIM models for different tasks (OpenAI-compatible API)
+# NIM models — free tier preferred for volume work, paid only for mail gen
+#   discovery: meta/llama-3.1-405b-instruct (FREE)
+#   enrich:    meta/llama-3.1-405b-instruct (FREE)
+#   coldmail:  meta/llama-3.3-70b-instruct (FREE, enough for mail)
+#   india:     sarvamai/sarvam-m (FREE)
+# Override any via env vars (NIM_DISCOVERY_MODEL, NIM_ENRICH_MODEL, etc.)
 NIM_DISCOVERY_MODEL  = get_nim_discovery_model()
 NIM_ENRICH_MODEL     = get_nim_enrich_model()
 NIM_COLDMAIL_MODEL   = get_nim_coldmail_model()
