@@ -16,6 +16,7 @@ from urllib.parse import quote_plus
 from fake_useragent import UserAgent
 from colorama import Fore, init
 from config import KNOWN_AI_COMPANIES_BANGALORE, REQUEST_DELAY_MIN, REQUEST_DELAY_MAX
+from shared.models import Company
 from shared.utils import clean_email
 
 init(autoreset=True)
@@ -65,19 +66,11 @@ def add_company(name, website="", linkedin="", description="",
     key = normalize_name(name)
     with _lock:
         if key not in SCRAPED_COMPANIES:
-            SCRAPED_COMPANIES[key] = {
-                "Company Name": name,
-                "Type": company_type,
-                "Description": description,
-                "Website": website,
-                "LinkedIn URL": linkedin,
-                "Location": "India",
-                "AI Domain / Tags": ai_tags,
-                "Email (if found)": cleaned_email,
-                "Internship / Jobs Link": "",
-                "Notes / Cold Mail Status": "",
-                "Source": source,
-            }
+            SCRAPED_COMPANIES[key] = Company(
+                name=name, type=company_type, description=description,
+                website=website, linkedin_url=linkedin, ai_tags=ai_tags,
+                email=cleaned_email, source=source,
+            ).to_dict()
         else:
             c = SCRAPED_COMPANIES[key]
             if website and not c["Website"]:       c["Website"]      = website
