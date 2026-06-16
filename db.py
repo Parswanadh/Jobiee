@@ -55,25 +55,35 @@ class DB:
                 UNIQUE(dev_id, company_name)
             );
         """)
+        # Migration: add social link columns if missing
+        for col in ["social_blog", "social_twitter"]:
+            try:
+                self.conn.execute(f"ALTER TABLE devs ADD COLUMN {col} TEXT DEFAULT ''")
+            except Exception:
+                pass
         self.conn.commit()
 
     def upsert_dev(self, dev: dict) -> int:
         now = datetime.now().isoformat()
         cur = self.conn.execute("""
             INSERT INTO devs(full_name, email, company, role, expertise_tags,
-                             tier, source, profile_url, scraped_at)
-            VALUES(?,?,?,?,?,?,?,?,?)
+                             tier, source, profile_url, scraped_at,
+                             social_blog, social_twitter)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(email) DO UPDATE SET
                 company=excluded.company,
                 role=excluded.role,
                 expertise_tags=excluded.expertise_tags,
                 tier=excluded.tier,
-                scraped_at=excluded.scraped_at
+                scraped_at=excluded.scraped_at,
+                social_blog=excluded.social_blog,
+                social_twitter=excluded.social_twitter
         """, (
             dev["full_name"], dev.get("email", ""), dev.get("company", ""),
             dev.get("role", ""), dev.get("expertise_tags", ""),
             dev.get("tier"), dev.get("source", ""),
             dev.get("profile_url", ""), now,
+            dev.get("social_blog", ""), dev.get("social_twitter", ""),
         ))
         self.conn.commit()
         return cur.lastrowid
