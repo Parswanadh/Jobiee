@@ -93,6 +93,9 @@ def _fetch_member_detail(login: str, org: str) -> Optional[dict]:
         if resp.status_code != 200:
             return None
         data = resp.json()
+        # ponytail: org members should be real people
+        if data.get("type") != "User":
+            return None
         if not _is_senior_employee(data):
             return None
         followers = data.get("followers", 0)

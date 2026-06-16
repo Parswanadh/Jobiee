@@ -106,9 +106,11 @@ def _fetch_user_detail(login: str, topic: str = "") -> Optional[dict]:
         if resp.status_code != 200:
             return None
         data = resp.json()
+        # ponytail: filter org accounts, only real people
+        if data.get("type") != "User":
+            return None
         if not _is_senior(data):
             return None
-        data.get("followers", 0)
         return {
             "full_name": data.get("name") or login,
             "email": data.get("email") or "",
