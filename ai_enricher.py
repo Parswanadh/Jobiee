@@ -8,7 +8,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from google import genai
 from colorama import Fore, Style, init
-from config import GEMINI_API_KEY, GEMINI_MODEL, EXCEL_COLUMNS
+from env_loader import get_gemini_key, get_gemini_model
+from config import EXCEL_COLUMNS
 from shared.utils import parse_json, norm
 
 init(autoreset=True)
@@ -18,9 +19,10 @@ _print_lock = threading.Lock()
 
 
 def _get_gemini_client():
-    if not GEMINI_API_KEY:
+    key = get_gemini_key()
+    if not key:
         return None
-    return genai.Client(api_key=GEMINI_API_KEY)
+    return genai.Client(api_key=key)
 
 def tprint(*args, **kwargs):
     with _print_lock:
@@ -39,7 +41,7 @@ def _call_gemini(prompt: str, max_tokens: int = 8192) -> str:
     for attempt in range(3):
         try:
             response = client.models.generate_content(
-                model=GEMINI_MODEL,
+                model=get_gemini_model(),
                 contents=prompt,
             )
             response_text = response.text.strip()
