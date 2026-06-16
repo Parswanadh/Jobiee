@@ -11,3 +11,13 @@ services:
       - PIPELINE_DRY_RUN=true
     command: python -m core.cli --stages $$PIPELINE_STAGES --limit $$PIPELINE_LIMIT $$([ "$PIPELINE_DRY_RUN" = "true" ] && echo "--dry-run")
     restart: "no"
+
+  dashboard:
+    build: .
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped

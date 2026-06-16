@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Scraper Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { surface: '#111827', card: '#1f2937', accent: '#10b981' } } } }
+  </script>
+  <style>
+    body { background: #0a0e17; }
+    .card { background: #1a1f2e; border: 1px solid #2a3040; border-radius: 12px; padding: 1.5rem; }
+    .stat-value { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin-top: 0.25rem; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-tier1 { background: #10b981; color: #000; }
+    .badge-tier2 { background: #6366f1; color: #fff; }
+    .badge-tier3 { background: #f59e0b; color: #000; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th { text-align: left; padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em; border-bottom: 1px solid #2a3040; }
+    td { padding: 0.65rem 0.5rem; border-bottom: 1px solid #1f2937; }
+    tr:hover td { background: rgba(16, 185, 129, 0.03); }
+    input, select { background: #111827; border: 1px solid #2a3040; border-radius: 8px; padding: 0.5rem 0.75rem; color: #e5e7eb; font-size: 0.875rem; outline: none; width: 100%; }
+    input:focus, select:focus { border-color: #10b981; }
+    .btn { padding: 0.5rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.875rem; cursor: pointer; border: none; transition: all 0.15s; }
+    .btn-primary { background: #10b981; color: #000; }
+    .btn-primary:hover { background: #059669; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tab { padding: 0.75rem 1.25rem; cursor: pointer; border-bottom: 2px solid transparent; color: #6b7280; font-weight: 500; transition: all 0.15s; }
+    .tab.active { color: #10b981; border-bottom-color: #10b981; }
+    .tab:hover { color: #e5e7eb; }
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-2xl font-bold">bangalore<span class="text-gray-500">_</span>ai<span class="text-gray-500">_</span>scraper</h1>
+        <p class="text-sm text-gray-500 mt-1">Senior dev discovery & cold outreach pipeline</p>
+      </div>
+      <button onclick="runPipeline()" id="runBtn" class="btn btn-primary">▶ Dry-Run Pipeline</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8" id="stats">
+      <div class="card"><div class="stat-value" id="devCount">—</div><div class="stat-label">Senior Devs</div></div>
+      <div class="card"><div class="stat-value" id="incCount">—</div><div class="stat-label">Incubators</div></div>
+      <div class="card"><div class="stat-value" id="srcCount">—</div><div class="stat-label">Sources</div></div>
+      <div class="card"><div class="stat-value text-sm" id="lastRun">—</div><div class="stat-label">Last Run</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-0 border-b border-gray-800 mb-6" id="tabs">
+      <span class="tab active" onclick="switchTab('devs')">Senior Devs</span>
+      <span class="tab" onclick="switchTab('incubators')">Incubators</span>
+    </div>
+
+    <!-- Devs Tab -->
+    <div id="tab-devs" class="space-y-4">
+      <div class="flex gap-4 items-end">
+        <div class="w-48"><label class="text-xs text-gray-500 uppercase tracking-wider">Tier</label>
+          <select onchange="loadDevs()" id="tierFilter"><option value="">All</option><option value="1">1 (VIP)</option><option value="2">2 (Senior)</option><option value="3">3 (High-potential)</option></select>
+        </div>
+        <div class="flex-1"><label class="text-xs text-gray-500 uppercase tracking-wider">Search</label>
+          <input type="text" id="searchInput" placeholder="Name, company, email..." oninput="debounce(loadDevs, 300)()">
+        </div>
+        <div class="text-xs text-gray-500 self-center" id="devCountLabel"></div>
+      </div>
+      <div class="card overflow-x-auto p-0"><table><thead><tr>
+        <th>Name</th><th>Role</th><th>Company</th><th>Tier</th><th>Email</th><th>Source</th>
+      </tr></thead><tbody id="devTable"></tbody></table></div>
+    </div>
+
+    <!-- Incubators Tab -->
+    <div id="tab-incubators" class="space-y-4 hidden">
+      <div class="flex gap-4 items-end">
+        <div class="w-48"><label class="text-xs text-gray-500 uppercase tracking-wider">Type</label>
+          <select onchange="loadIncubators()" id="typeFilter"><option value="">All</option><option value="accelerator">Accelerator</option><option value="government">Government</option><option value="compute_credits">Compute Credits</option></select>
+        </div>
+      </div>
+      <div class="card overflow-x-auto p-0"><table><thead><tr>
+        <th>Name</th><th>Type</th><th>Benefits</th><th>Eligibility</th><th>Link</th>
+      </tr></thead><tbody id="incTable"></tbody></table></div>
+    </div>
+  </div>
+
+  <script>
+    let currentTab = 'devs'
+
+    function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms) } }
+
+    async function loadStats() {
+      const r = await fetch('/api/stats')
+      const d = await r.json()
+      document.getElementById('devCount').textContent = d.dev_count
+      document.getElementById('incCount').textContent = d.incubator_count
+      document.getElementById('srcCount').textContent = Object.keys(d.tier_counts || {}).length
+      document.getElementById('lastRun').textContent = d.last_run ? new Date(d.last_run).toLocaleDateString() : 'never'
+    }
+
+    async function loadDevs() {
+      const tier = document.getElementById('tierFilter').value
+      const q = document.getElementById('searchInput').value
+      const params = new URLSearchParams({ limit: 200 })
+      if (tier) params.set('tier', tier)
+      if (q) params.set('q', q)
+      const r = await fetch('/api/devs?' + params)
+      const devs = await r.json()
+      document.getElementById('devCountLabel').textContent = devs.length + ' devs'
+      document.getElementById('devTable').innerHTML = devs.map(d => `<tr>
+        <td class="font-medium">${d.full_name || '—'}</td>
+        <td class="text-gray-400">${d.role || '—'}</td>
+        <td class="text-gray-400">${d.company || '—'}</td>
+        <td><span class="badge badge-tier${d.tier || 3}">T${d.tier || 3}</span></td>
+        <td class="text-gray-400">${d.email || '—'}</td>
+        <td class="text-gray-500 text-xs">${d.source || '—'}</td>
+      </tr>`).join('')
+    }
+
+    async function loadIncubators() {
+      const type = document.getElementById('typeFilter').value
+      const params = new URLSearchParams({ limit: 200 })
+      if (type) params.set('type', type)
+      const r = await fetch('/api/incubators?' + params)
+      const incs = await r.json()
+      document.getElementById('incTable').innerHTML = incs.map(i => `<tr>
+        <td class="font-medium">${i.name}</td>
+        <td><span class="badge ${i.type === 'accelerator' ? 'badge-tier2' : i.type === 'government' ? 'badge-tier3' : 'badge-tier1'}">${i.type}</span></td>
+        <td class="text-gray-400 text-xs max-w-xs truncate">${i.benefits ? i.benefits.slice(0, 120) : '—'}</td>
+        <td class="text-gray-400 text-xs max-w-xs truncate">${i.eligibility ? i.eligibility.slice(0, 100) : '—'}</td>
+        <td><a href="${i.application_url}" target="_blank" class="text-emerald-400 hover:text-emerald-300 text-xs">Open →</a></td>
+      </tr>`).join('')
+    }
+
+    async function runPipeline() {
+      const btn = document.getElementById('runBtn')
+      btn.disabled = true; btn.textContent = '⏳ Running...'
+      await fetch('/api/pipeline', { method: 'POST' })
+      setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Dry-Run Pipeline'; loadStats() }, 3000)
+    }
+
+    function switchTab(tab) {
+      currentTab = tab
+      document.querySelectorAll('#tabs .tab').forEach(t => t.classList.remove('active'))
+      document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'))
+      document.getElementById(`tab-${tab}`).classList.remove('hidden')
+      event.target.classList.add('active')
+      if (tab === 'devs') loadDevs()
+      if (tab === 'incubators') loadIncubators()
+    }
+
+    loadStats()
+    loadDevs()
+  </script>
+</body>
+</html>
