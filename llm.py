@@ -64,10 +64,15 @@ class LLMClient:
 
     def generate(self, prompt: str, model: str = "nim", max_tokens: int = 2048,
                  temperature: float = 0.3) -> str:
-        adapter = self._adapters.get(model)
+        adapter_name = model
+        model_name = ""
+        if ":" in model:
+            adapter_name, model_name = model.split(":", 1)
+        adapter = self._adapters.get(adapter_name)
         if not adapter:
-            raise ValueError(f"Unknown model '{model}'. Use 'gemini' or 'nim'.")
-        return adapter.generate(prompt, max_tokens=max_tokens, temperature=temperature)
+            raise ValueError(f"Unknown adapter '{adapter_name}'. Use 'gemini' or 'nim'.")
+        return adapter.generate(prompt, model=model_name, max_tokens=max_tokens,
+                                temperature=temperature)
 
     @retry(
         stop=stop_after_attempt(3),
