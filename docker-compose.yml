@@ -1,0 +1,13 @@
+version: "3.9"
+services:
+  pipeline:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    environment:
+      - PIPELINE_STAGES=discover-dev,discover-incubators
+      - PIPELINE_LIMIT=20
+      - PIPELINE_DRY_RUN=true
+    command: python -m core.cli --stages $$PIPELINE_STAGES --limit $$PIPELINE_LIMIT $$([ "$PIPELINE_DRY_RUN" = "true" ] && echo "--dry-run")
+    restart: "no"
