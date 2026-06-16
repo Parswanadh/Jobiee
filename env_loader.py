@@ -12,7 +12,6 @@ from dotenv import load_dotenv
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 load_dotenv()
-logging.basicConfig(level=logging.WARNING, format="%(message)s")
 
 logger = logging.getLogger(__name__)
 
