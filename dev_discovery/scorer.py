@@ -8,18 +8,20 @@ from shared.validation.verifier import call_nim
 
 logger = logging.getLogger(__name__)
 
-TIER_PROMPT = """You are a tech recruiter scoring senior developer profiles.
-Classify this developer into tier 1, 2, or 3:
+TIER_PROMPT = """You are a tech recruiter classifying senior engineering leaders.
+Classify into one of these tiers — ONLY senior+ roles pass. Discard non-senior.
 
-- Tier 1 (high fame, ~5% reply rate): >5K GitHub stars, >100 paper citations, known founder/VP/C-suite
-- Tier 2 (medium fame, ~15-25% reply rate): 500-5K stars, 10-100 citations, senior eng at known AI company
-- Tier 3 (low fame high capability, ~30-50% reply rate): <500 stars but strong technical profile
+- Tier 1 (VIP, ~5% reply rate): CTO, VP, Director, Chief, Distinguished, Founder at known AI/hardware company
+- Tier 2 (senior, ~15-25% reply rate): Staff/Principal/Senior Engineer at known AI/hardware company
+- Tier 3 (high-potential senior, ~30-50%): Senior IC, Lead, Architect at smaller/less-known company
+- Tier 0 (DISCARD): Not a senior position, student, junior, generic "developer" without seniority signal
 
-Return ONLY a JSON object: {{"tier": 1|2|3, "reason": "one-line justification"}}
+Return ONLY a JSON object: {{"tier": 0|1|2|3, "reason": "one-line justification"}}
 
 Developer: {name}
 Source: {source}
 Profile: {profile_url}
+Role: {role}
 Tags: {tags}
 """
 
@@ -38,11 +40,13 @@ def _parse_json(text: str) -> dict | None:
 
 
 def score_dev(dev: dict) -> dict:
+    tags = dev.get("expertise_tags", "") or ""
     prompt = TIER_PROMPT.format(
         name=dev.get("full_name", "Unknown"),
         source=dev.get("source", "unknown"),
         profile_url=dev.get("profile_url", ""),
-        tags=dev.get("expertise_tags", ""),
+        role=dev.get("role", "unknown"),
+        tags=tags,
     )
     try:
         raw = call_nim(prompt, model="meta/llama-3.3-70b-instruct")
@@ -62,4 +66,4 @@ def score_all(devs: list[dict]) -> list[dict]:
                 future.result()
             except Exception as e:
                 logger.warning(f"Scorer batch error: {e}")
-    return devs
+    return [d for d in devs if d.get("tier", 0) > 0]
