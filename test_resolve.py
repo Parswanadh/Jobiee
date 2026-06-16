@@ -1,8 +1,8 @@
 import os
 from google import genai
+from env_loader import get_gemini_key
 
-key = "REDACTED_API_KEY"
-client = genai.Client(api_key=key)
+client = genai.Client(api_key=get_gemini_key())
 
 companies = ["Ati Motors", "Sarvam AI", "Yellow.ai"]
 for c in companies:

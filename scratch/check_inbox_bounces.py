@@ -14,6 +14,9 @@ import re
 import pandas as pd
 import openpyxl
 from colorama import Fore, Style, init
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from env_loader import get_smtp_password
 
 init(autoreset=True)
 
@@ -73,10 +76,10 @@ def main():
     settings = profile["email_settings"]
     
     username = settings.get("smtp_username")
-    password = settings.get("smtp_password")
+    password = settings.get("smtp_password") or get_smtp_password()
     
     if not username or not password:
-        print(Fore.RED + "[Error] Email credentials missing from user_profile.json")
+        print(Fore.RED + "[Error] Email credentials missing from user_profile.json or .env")
         return
         
     print(Fore.CYAN + f"  Connecting to Gmail IMAP server (imap.gmail.com) for {username}...")

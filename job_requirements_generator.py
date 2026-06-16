@@ -17,6 +17,7 @@ from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 from google import genai
 from openai import OpenAI
 from colorama import Fore, Style, init
+from env_loader import get_gemini_key, get_nvidia_api_key, get_nvidia_base_url
 
 init(autoreset=True)
 
@@ -25,31 +26,18 @@ PROFILE_FILE = "user_profile.json"
 
 # Load keys
 def load_llm_client():
-    if not os.path.exists(PROFILE_FILE):
-        print(Fore.RED + f"[Error] Profile '{PROFILE_FILE}' not found! Please create it.")
-        sys.exit(1)
-        
-    with open(PROFILE_FILE, "r", encoding="utf-8") as f:
-        profile = json.load(f)
-        
-    gemini_key = profile["api_keys"].get("gemini_api_key")
-    nim_key = profile["api_keys"].get("nvidia_api_key")
+    gemini_key = get_gemini_key()
+    nim_key = get_nvidia_api_key()
     
-    if gemini_key and not "AIza" in gemini_key:
+    if gemini_key:
         print(Fore.GREEN + "  [Client] Loaded Gemini AI Engine.")
         return "Gemini", genai.Client(api_key=gemini_key)
-    elif nim_key and not "nvapi" in nim_key:
+    elif nim_key:
         print(Fore.GREEN + "  [Client] Loaded NVIDIA NIM Engine.")
-        return "NIM", OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=nim_key)
+        return "NIM", OpenAI(base_url=get_nvidia_base_url(), api_key=nim_key)
     else:
-        # Fallback to defaults
-        if gemini_key:
-            return "Gemini", genai.Client(api_key=gemini_key)
-        elif nim_key:
-            return "NIM", OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=nim_key)
-        else:
-            print(Fore.RED + "[Error] No LLM API keys found! Fill in your key in user_profile.json")
-            sys.exit(1)
+        print(Fore.RED + "[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
+        sys.exit(1)
 
 # Generate requirements for a batch of companies
 def _generate_requirements_batch(client_type, client, batch):

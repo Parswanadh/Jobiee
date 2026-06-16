@@ -1,4 +1,10 @@
-"""Extract authors from arXiv / Semantic Scholar by keyword."""
+"""
+SCOPE: Research paper authors by arXiv keyword.
+Finds active academic/industry researchers in target domains.
+Non-overlap: Only people discoverable via paper authorship.
+Does NOT look at GitHub profiles (github.py) or company orgs (github_orgs.py).
+A paper author who also has a GitHub will be deduped later by email if available.
+"""
 
 import re
 import requests

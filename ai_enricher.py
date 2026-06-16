@@ -14,11 +14,14 @@ from config import GEMINI_API_KEY, GEMINI_MODEL, EXCEL_COLUMNS
 
 init(autoreset=True)
 
-# One client, thread-safe (HTTP underneath)
-client = genai.Client(api_key=GEMINI_API_KEY)
-
 # Thread-safe print lock
 _print_lock = threading.Lock()
+
+
+def _get_gemini_client():
+    if not GEMINI_API_KEY:
+        return None
+    return genai.Client(api_key=GEMINI_API_KEY)
 
 def tprint(*args, **kwargs):
     with _print_lock:
@@ -26,6 +29,11 @@ def tprint(*args, **kwargs):
 
 
 def _call_gemini(prompt: str, max_tokens: int = 8192) -> str:
+    client = _get_gemini_client()
+    if client is None:
+        tprint(Fore.YELLOW + "  [AI Fallback] No valid Gemini API key. Routing to NVIDIA NIM...")
+        return _call_nim_fallback(prompt, max_tokens)
+
     delay = 2
     success = False
     response_text = ""
@@ -51,8 +59,11 @@ def _call_gemini(prompt: str, max_tokens: int = 8192) -> str:
     if success and response_text:
         return response_text
         
-    # Fallback to NVIDIA NIM Llama 3.3 70B if Gemini failed/exhausted rate limits
-    tprint(Fore.YELLOW + "  [AI Fallback] Gemini failed or rate-limited. Routing query to NVIDIA NIM (meta/llama-3.3-70b-instruct)...")
+    return _call_nim_fallback(prompt, max_tokens)
+
+
+def _call_nim_fallback(prompt: str, max_tokens: int = 8192) -> str:
+    tprint(Fore.YELLOW + "  [AI Fallback] Routing query to NVIDIA NIM...")
     try:
         from openai import OpenAI
         from config import NIM_API_KEY, NIM_BASE_URL, NIM_DISCOVERY_MODEL

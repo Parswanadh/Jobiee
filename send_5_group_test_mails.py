@@ -15,6 +15,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from google import genai
 from colorama import Fore, Style, init
+from env_loader import get_smtp_password
 
 init(autoreset=True)
 
@@ -178,7 +179,7 @@ def send_email_via_smtp(settings, recipient, group_name, company_name, subject, 
         smtp_server = settings.get("smtp_server", "smtp.gmail.com")
         smtp_port = int(settings.get("smtp_port", 587))
         username = settings.get("smtp_username")
-        password = settings.get("smtp_password")
+        password = settings.get("smtp_password") or get_smtp_password()
         sender_email = settings.get("sender_email")
         sender_name = settings.get("sender_name")
         

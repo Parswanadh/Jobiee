@@ -1,8 +1,8 @@
 import os
 from openai import OpenAI
+from env_loader import get_nvidia_api_key, get_nvidia_base_url
 
-key_nim = "REDACTED_API_KEY"
-client = OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=key_nim)
+client = OpenAI(base_url=get_nvidia_base_url(), api_key=get_nvidia_api_key())
 
 prompt = """You are a deeply passionate B.Tech student in Electronics and Computer Engineering.
 Write a highly tailored, engaging, and professional cold email to Raghu (founder of Yellow.ai) applying for an 'AI Agents & LangGraph Systems Intern' role.
