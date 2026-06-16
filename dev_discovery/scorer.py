@@ -30,6 +30,7 @@ Tags: {tags}
 
 
 def score_dev(dev: dict) -> dict:
+    """Classify a single dev into tier 1-3 via NIM LLM. Returns dev dict with tier."""
     tags = dev.get("expertise_tags", "") or ""
     prompt = TIER_PROMPT.format(
         name=dev.get("full_name", "Unknown"),
@@ -51,6 +52,7 @@ def score_dev(dev: dict) -> dict:
 
 
 def score_all(devs: list[dict]) -> list[dict]:
+    """Score all devs concurrently, filter out tier-0 (discard) results."""
     with ThreadPoolExecutor(max_workers=5) as pool:
         futures = {pool.submit(score_dev, d): i for i, d in enumerate(devs)}
         for future in as_completed(futures):

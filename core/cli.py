@@ -36,7 +36,17 @@ ALL_STAGES = {
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="bangalore-ai")
+    """Parse CLI args, build pipeline, run it."""
+    parser = argparse.ArgumentParser(
+        prog="bangalore-ai",
+        epilog="""Examples:
+  python -m core.cli --stages discover-dev --limit 10 --dry-run
+  python -m core.cli --stages discover-incubators
+  python -m core.cli --stages scrape,enrich,export
+  python -m core.cli --stages cold-mail --limit 5 --dry-run
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--stages", default="",
                         help="Comma-separated stage names. Empty = all stages.")
     parser.add_argument("--limit", type=int, default=50,

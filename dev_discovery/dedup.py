@@ -21,6 +21,7 @@ def _valid_name(name: str) -> bool:
 
 
 def normalise_name(name: str) -> str:
+    """Lowercase, collapse whitespace, strip non-alphanumeric chars."""
     name = name.lower().strip()
     name = re.sub(r"\s+", " ", name)
     name = re.sub(r"[^a-z0-9\s]", "", name)
@@ -28,6 +29,7 @@ def normalise_name(name: str) -> str:
 
 
 def dedup(devs: list[dict]) -> list[dict]:
+    """Remove duplicate devs by email or normalised name+company."""
     seen_emails = set()
     seen_name_company = set()
     result = []
