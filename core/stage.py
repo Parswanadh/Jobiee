@@ -25,10 +25,12 @@ class Stage(ABC):
 
 class Pipeline:
     def __init__(self, stages: list[Stage], config: dict):
+        """Initialize pipeline with filtered stages and config dict."""
         self._stages = [s for s in stages if s.should_run(config)]
         self._config = config
 
     def run(self) -> Context:
+        """Run all stages sequentially, returning final Context."""
         ctx = Context(config=self._config)
         for stage in self._stages:
             print(f"[Pipeline] {stage.name}")

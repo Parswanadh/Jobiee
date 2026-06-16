@@ -18,7 +18,10 @@ def _ensure_db():
 
 
 class DB:
+    """SQLite database for dev, incubator, and company mapping records."""
+
     def __init__(self):
+        """Open DB connection and ensure tables exist."""
         self.conn = _ensure_db()
         self._init_tables()
 
@@ -64,6 +67,7 @@ class DB:
         self.conn.commit()
 
     def upsert_dev(self, dev: dict) -> int:
+        """Insert or update a developer record. Returns dev id."""
         now = datetime.now().isoformat()
         cur = self.conn.execute("""
             INSERT INTO devs(full_name, email, company, role, expertise_tags,
@@ -89,6 +93,7 @@ class DB:
         return cur.lastrowid
 
     def upsert_incubator(self, inc: dict) -> int:
+        """Insert or update an incubator record. Returns incubator id."""
         now = datetime.now().isoformat()
         cur = self.conn.execute("""
             INSERT INTO incubators(name, type, eligibility, application_url,
@@ -107,6 +112,7 @@ class DB:
         return cur.lastrowid
 
     def link_dev_to_company(self, dev_id: int, company_name: str):
+        """Link a developer to a company in the mapping table."""
         self.conn.execute("""
             INSERT OR IGNORE INTO dev_company_map(dev_id, company_name)
             VALUES(?,?)
@@ -114,6 +120,7 @@ class DB:
         self.conn.commit()
 
     def get_pending_devs(self, tier: int = None, limit: int = 50) -> list[dict]:
+        """Fetch devs with pending outreach status, optionally filtered by tier."""
         sql = "SELECT * FROM devs WHERE outreach_status='pending'"
         params = []
         if tier:
@@ -125,6 +132,7 @@ class DB:
         return [dict(r) for r in rows]
 
     def update_outreach_status(self, dev_id: int, status: str, notes: str = ""):
+        """Update outreach status and notes for a developer."""
         self.conn.execute(
             "UPDATE devs SET outreach_status=?, notes=? WHERE id=?",
             (status, notes, dev_id),
@@ -132,4 +140,5 @@ class DB:
         self.conn.commit()
 
     def close(self):
+        """Close the database connection."""
         self.conn.close()

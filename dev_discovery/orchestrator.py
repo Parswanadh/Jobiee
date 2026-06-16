@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 def run(limit_per_source: int = 50, dry_run: bool = False) -> int:
+    """Discover devs from all sources, dedup, score, write to DB. Returns count written."""
     logger.info("Starting dev discovery...")
 
     all_devs = []
