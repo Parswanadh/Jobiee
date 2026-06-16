@@ -203,9 +203,7 @@ def validate_and_sanitize_email(mail_data, profile):
     for link in links:
         clean_link = re.sub(r'[.,;:)\]\s]+$', '', link)
         if clean_link not in whitelist:
-            print(Fore.YELLOW + f"    [Cross-Validation] Flagged unauthorized link: {clean_link}")
-            body = body.replace(link, "https://github.com/Parswanadh")
-            print(Fore.GREEN + f"    [Cross-Validation] Sanitized link with verified main GitHub URL.")
+            print(Fore.YELLOW + f"    [Cross-Validation] Flagged unauthorized link: {clean_link}. Skipping.")
             
     # Dynamically compile candidate actual factual details from user profile
     actual_details_list = []
@@ -276,13 +274,6 @@ JSON:"""
                 break
         except Exception:
             continue
-            
-    # Perform a second regex whitelist pass on the output from the critic to ensure 100% compliance
-    final_links = re.findall(r'https?://[a-zA-Z0-9./_#-]+', body)
-    for link in final_links:
-        clean_link = re.sub(r'[.,;:)\]\s]+$', '', link)
-        if clean_link not in whitelist:
-            body = body.replace(link, "https://github.com/Parswanadh")
             
     mail_data["body"] = body
     return mail_data

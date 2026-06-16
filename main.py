@@ -10,6 +10,7 @@ import time
 from colorama import Fore, Style, init
 from datetime import datetime
 from shared.utils import norm
+from shared.exceptions import ScraperError
 from excel_layout import LAYOUT
 
 init(autoreset=True)
@@ -62,6 +63,8 @@ def main():
                             SCRAPED_COMPANIES[key]["Notes / Cold Mail Status"] = row.get("Notes / Cold Mail Status")
                     loaded_count += 1
             print(Fore.GREEN + f"  [Merge Setup] Successfully loaded {loaded_count} existing companies into memory!")
+    except ScraperError as e:
+        print(Fore.RED + f"  [Merge Setup Error] {e}")
     except Exception as e:
         print(Fore.RED + f"  [Merge Setup Error] Failed to load existing companies: {e}")
 
@@ -70,6 +73,8 @@ def main():
     try:
         from scraper import run_all_scrapers, SCRAPED_COMPANIES
         run_all_scrapers()
+    except ScraperError as e:
+        print(Fore.RED + f"[Scraper Error] {e}")
     except Exception as e:
         print(Fore.RED + f"[Error] Scraper: {e}")
 
@@ -90,6 +95,8 @@ def main():
         from ai_enricher import run_ai_enrichment
         companies, gemini_cold_mail = run_ai_enrichment(companies)
         print(Fore.CYAN + f"  Phase 2: {len(companies)} companies after Gemini")
+    except ScraperError as e:
+        print(Fore.RED + f"[Scraper Error] {e}")
     except Exception as e:
         print(Fore.RED + f"[Error] Gemini enrichment: {e}")
         import traceback; traceback.print_exc()
@@ -101,6 +108,8 @@ def main():
         from nim_enricher import run_nim_enrichment
         companies, nim_cold_mail = run_nim_enrichment(companies)
         print(Fore.CYAN + f"  Phase 3: {len(companies)} companies after NIM")
+    except ScraperError as e:
+        print(Fore.RED + f"[Scraper Error] {e}")
     except Exception as e:
         print(Fore.RED + f"[Error] NIM enrichment: {e}")
         import traceback; traceback.print_exc()
@@ -134,6 +143,9 @@ def main():
             cold_mail_template=gemini_cold_mail,
             nim_cold_mail_pack=nim_cold_mail,
         )
+    except ScraperError as e:
+        print(Fore.RED + f"[Scraper Error] {e}")
+        sys.exit(1)
     except Exception as e:
         print(Fore.RED + f"[Error] Excel export: {e}")
         import traceback; traceback.print_exc()

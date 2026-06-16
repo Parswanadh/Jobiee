@@ -27,7 +27,7 @@ def tprint(*args, **kwargs):
 
 def _call_nim(model: str, prompt: str, max_tokens: int = 4096, temperature: float = 0.3) -> str:
     try:
-        return get_client().generate(prompt, model="nim", max_tokens=max_tokens, temperature=temperature)
+        return get_client().generate(prompt, model=f"nim:{model}", max_tokens=max_tokens, temperature=temperature)
     except Exception as e:
         tprint(Fore.RED + f"  [NIM Error] {model.split('/')[-1]}: {e}")
         return ""

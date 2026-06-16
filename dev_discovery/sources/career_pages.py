@@ -87,7 +87,11 @@ def _scrape_page_for_people(url: str) -> list[dict]:
                 names.append(t)
 
         return [
-            {"full_name": n, "email": list(emails)[0] if emails else ""}
+            {
+                "full_name": n,
+                "email": list(emails)[0] if emails else "",
+                "_contact_note": "email is page-level, not guaranteed per-person",
+            }
             for n in names[:10]
         ]
     except Exception as e:
