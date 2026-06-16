@@ -57,6 +57,19 @@ class DevDiscoveryStage(Stage):
         ctx.data["devs_discovered"] = count
 
 
+class ScholarStage(Stage):
+    @property
+    def name(self) -> str:
+        return "discover-scholar"
+
+    def run(self, ctx: Context) -> None:
+        from dev_discovery.sources.scholar import discover
+        limit = int(ctx.config.get("limit", 50))
+        devs = discover(limit=limit)
+        ctx.data["scholar_devs"] = devs
+        print(f"[scholar] Found {len(devs)} researchers")
+
+
 class IncubatorStage(Stage):
     @property
     def name(self) -> str:
