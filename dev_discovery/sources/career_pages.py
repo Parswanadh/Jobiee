@@ -7,11 +7,12 @@ Dynamically discovers companies from 3 sources in parallel each run:
   3. Web search (DuckDuckGo) for new AI/hardware companies
 """
 
-import re
 import logging
-import requests
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from urllib.parse import urljoin, quote_plus
+from urllib.parse import quote_plus, urljoin
+
+import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
@@ -165,7 +166,7 @@ def _web_search_companies() -> list[dict]:
                     # Resolve DuckDuckGo redirect
                     real_link = href
                     if "uddg=" in href:
-                        from urllib.parse import urlparse, parse_qs, unquote
+                        from urllib.parse import parse_qs, unquote, urlparse
                         qs = parse_qs(urlparse(href).query)
                         real_link = unquote(qs.get("uddg", [""])[0])
                     seen_names.add(name.lower())

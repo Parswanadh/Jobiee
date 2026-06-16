@@ -1,4 +1,4 @@
-from core.stage import Stage, Context
+from core.stage import Context, Stage
 
 
 class ScrapeStage(Stage):
@@ -7,7 +7,7 @@ class ScrapeStage(Stage):
         return "scrape"
 
     def run(self, ctx: Context) -> None:
-        from scraper import run_all_scrapers, SCRAPED_COMPANIES
+        from scraper import SCRAPED_COMPANIES, run_all_scrapers
         run_all_scrapers()
         ctx.data["companies"] = list(SCRAPED_COMPANIES.values())
 

@@ -5,11 +5,12 @@ Non-overlap: Only people discoverable via GitHub repo topic search.
 Does NOT look at company org membership (handled by github_orgs.py).
 """
 
-import re
-import requests
-import time
 import logging
+import re
+import time
 from typing import Optional
+
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +108,7 @@ def _fetch_user_detail(login: str, topic: str = "") -> Optional[dict]:
         data = resp.json()
         if not _is_senior(data):
             return None
-        followers = data.get("followers", 0)
+        data.get("followers", 0)
         return {
             "full_name": data.get("name") or login,
             "email": data.get("email") or "",

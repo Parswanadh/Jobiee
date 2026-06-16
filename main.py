@@ -4,14 +4,16 @@ Dual-AI Pipeline: Gemini gemma-4-31b-it + NVIDIA NIM (Nemotron, Mistral, Sarvam)
 Run: python -X utf8 main.py
 """
 
-import sys
 import os
+import sys
 import time
-from colorama import Fore, Style, init
 from datetime import datetime
-from shared.utils import norm
-from shared.exceptions import ScraperError
+
+from colorama import Fore, Style, init
+
 from excel_layout import LAYOUT
+from shared.exceptions import ScraperError
+from shared.utils import norm
 
 init(autoreset=True)
 
@@ -33,8 +35,9 @@ def main():
 
     # ── [Merge Setup] Load existing companies from database first to prevent duplicate work! ──
     try:
-        from scraper import add_company, SCRAPED_COMPANIES, _lock
         import pandas as pd
+
+        from scraper import SCRAPED_COMPANIES, _lock, add_company
         db_path = "bangalore_ai_companies_enriched.xlsx"
         if os.path.exists(db_path):
             print(Fore.CYAN + f"  [Merge Setup] Loading existing companies from '{db_path}'...")
@@ -71,7 +74,7 @@ def main():
     # ── PHASE 1: Web Scraping ─────────────────────────────────────────────────
     print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 1: Web Scraping (Curated + Live Sources) ==")
     try:
-        from scraper import run_all_scrapers, SCRAPED_COMPANIES
+        from scraper import SCRAPED_COMPANIES, run_all_scrapers
         run_all_scrapers()
     except ScraperError as e:
         print(Fore.RED + f"[Scraper Error] {e}")

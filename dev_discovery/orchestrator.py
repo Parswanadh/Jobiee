@@ -1,11 +1,12 @@
 """Run all dev discovery sources, score, dedup, write to DB."""
 
-import logging
 import argparse
+import logging
+
 from db import DB
 from dev_discovery.dedup import dedup
 from dev_discovery.scorer import score_all
-from dev_discovery.sources import github, github_orgs, conferences, career_pages, scholar
+from dev_discovery.sources import career_pages, conferences, github, github_orgs, scholar
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger(__name__)

@@ -3,18 +3,16 @@ Excel exporter for scraped Bangalore AI companies.
 Creates a beautifully formatted Excel file with multiple sheets.
 """
 
-import pandas as pd
-import openpyxl
-from openpyxl import Workbook
-from openpyxl.styles import (
-    PatternFill, Font, Alignment, Border, Side, GradientFill
-)
-from openpyxl.utils import get_column_letter
 from datetime import datetime
+
 from colorama import Fore, Style
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
 from config import EXCEL_COLUMNS
-from shared.utils import norm
 from excel_layout import LAYOUT
+from shared.utils import norm
 
 # ─── Color Palette ────────────────────────────────────────────────────────────
 HEADER_BG   = "1a1a2e"   # Deep navy
@@ -241,7 +239,6 @@ def write_cold_mail_tracker(wb: Workbook, companies: list):
         "Company Name", "Website", "LinkedIn URL",
         "Email (if found)", "Date Sent", "Status", "Response / Notes"
     ]
-    statuses = ["Not Sent", "Draft Ready", "Sent", "Replied ✅", "No Reply", "Interview 🎉", "Rejected ❌"]
 
     for col, h in enumerate(headers, 1):
         c = ws.cell(row=LAYOUT.tracker.header_row, column=col, value=h)

@@ -1,7 +1,6 @@
 """Data models for the outreach pipeline. All-str fields for backward Excel compat."""
 
-from dataclasses import dataclass, field, asdict
-from typing import Optional
+from dataclasses import dataclass
 
 
 @dataclass

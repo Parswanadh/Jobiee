@@ -6,10 +6,11 @@ Does NOT look at GitHub profiles (github.py) or company orgs (github_orgs.py).
 A paper author who also has a GitHub will be deduped later by email if available.
 """
 
-import re
-import requests
 import logging
+import re
 import time
+
+import requests
 
 logger = logging.getLogger(__name__)
 

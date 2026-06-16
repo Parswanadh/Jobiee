@@ -1,6 +1,6 @@
 """
 Industry-Grade Elite System Prompts for LangGraph Recruitment Agents.
-Contains highly optimized instructions for JD Parsing, Harvard-standard Resume Tailoring, 
+Contains highly optimized instructions for JD Parsing, Harvard-standard Resume Tailoring,
 Rigorous ATS Auditing, Custom Outreach Drafting, and Factual Claim Verification.
 
 Author: Antigravity
