@@ -1,0 +1,41 @@
+name: weekly-discovery
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'  # Monday 6 AM
+  workflow_dispatch:
+    inputs:
+      stages:
+        description: 'Pipeline stages to run'
+        required: true
+        default: 'discover-dev,discover-incubators'
+      dry_run:
+        description: 'Dry run (no writes)'
+        type: boolean
+        default: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          pip install -r requirements.txt
+          pip install playwright
+          playwright install chromium
+      - name: Run pipeline
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" != "false" ]; then ARGS="$ARGS --dry-run"; fi
+          python -m core.cli --stages ${{ github.event.inputs.stages || 'discover-dev,discover-incubators' }} --limit 20 $ARGS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outreach-data
+          path: data/outreach.db
