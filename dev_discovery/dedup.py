@@ -2,6 +2,23 @@
 
 import re
 
+_NAME_BLOCKLIST = [
+    "page not found", "top trending", "three routes back",
+    "sign in", "sign up", "loading", "error", "404",
+    "search results", "how to", "what is", "the best",
+    "roundup", "quick start", "getting started", "page not found ",
+]
+
+
+def _valid_name(name: str) -> bool:
+    if not name or len(name) < 3:
+        return False
+    lower = name.lower()
+    if any(b in lower for b in _NAME_BLOCKLIST):
+        return False
+    parts = re.split(r'[\s-]+', name.strip())
+    return len(parts) >= 2 and all(len(p) < 40 for p in parts)
+
 
 def normalise_name(name: str) -> str:
     name = name.lower().strip()
@@ -15,6 +32,8 @@ def dedup(devs: list[dict]) -> list[dict]:
     seen_name_company = set()
     result = []
     for d in devs:
+        if not _valid_name(d.get("full_name", "")):
+            continue
         email = d.get("email", "").strip().lower()
         name_key = normalise_name(d.get("full_name", ""))
         company_key = normalise_name(d.get("company", ""))
