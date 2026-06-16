@@ -15,7 +15,7 @@ from core.stage import Pipeline
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 from core.stages import (
     ScrapeStage, EnrichStage, ExportStage,
-    DevDiscoveryStage, IncubatorStage, ColdMailStage,
+    DevDiscoveryStage, IncubatorStage, ColdMailStage, ScholarStage,
 )
 
 ALL_STAGES = {
@@ -25,6 +25,7 @@ ALL_STAGES = {
     "discover-dev": DevDiscoveryStage,
     "discover-incubators": IncubatorStage,
     "cold-mail": ColdMailStage,
+    "discover-scholar": ScholarStage,
 }
 
 
