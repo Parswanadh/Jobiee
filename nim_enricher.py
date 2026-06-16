@@ -7,20 +7,16 @@ Uses ThreadPoolExecutor across 22 CPU cores.
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import concurrent.futures
-from openai import OpenAI
 from colorama import Fore, init
 from config import (
-    NIM_API_KEY, NIM_BASE_URL,
     NIM_DISCOVERY_MODEL, NIM_ENRICH_MODEL,
     NIM_COLDMAIL_MODEL, NIM_INDIA_MODEL,
     EXCEL_COLUMNS,
 )
 from shared.utils import parse_json, norm
+from llm import get_client
 
 init(autoreset=True)
-
-# NIM client — OpenAI-compatible, thread-safe
-nim = OpenAI(base_url=NIM_BASE_URL, api_key=NIM_API_KEY)
 
 _print_lock = threading.Lock()
 
@@ -31,13 +27,7 @@ def tprint(*args, **kwargs):
 
 def _call_nim(model: str, prompt: str, max_tokens: int = 4096, temperature: float = 0.3) -> str:
     try:
-        resp = nim.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=max_tokens,
-            temperature=temperature,
-        )
-        return resp.choices[0].message.content.strip()
+        return get_client().generate(prompt, model="nim", max_tokens=max_tokens, temperature=temperature)
     except Exception as e:
         tprint(Fore.RED + f"  [NIM Error] {model.split('/')[-1]}: {e}")
         return ""
