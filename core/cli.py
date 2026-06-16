@@ -8,8 +8,11 @@ Usage:
 """
 
 import argparse
+import logging
 import sys
 from core.stage import Pipeline
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 from core.stages import (
     ScrapeStage, EnrichStage, ExportStage,
     DevDiscoveryStage, IncubatorStage, ColdMailStage,
