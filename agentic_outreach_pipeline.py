@@ -1011,8 +1011,10 @@ You must return a raw JSON object with exactly these fields. Do not add markdown
         body += f"I have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\n"
         body += "Best regards,\n"
         body += "Example Person\n"
-        body += "Portfolio: https://example.com/portfolio\n"
-        body += "LinkedIn: https://www.linkedin.com/in/example-person/"
+        body += "Email: redacted@example.com (for replies)\n"
+        body += "GitHub: https://github.com/Parswanadh\n"
+        body += "LinkedIn: https://www.linkedin.com/in/example-person/\n"
+        body += "Portfolio: https://example.com/portfolio"
         
         final_draft = {
             "subject": subject,
@@ -1026,7 +1028,7 @@ You must return a raw JSON object with exactly these fields. Do not add markdown
         tprint(Fore.RED + f"    [Mail Drafter Error] Failed: {e}. Using fallback programmatic template.")
         fallback = {
             "subject": f"AI/ML Engineering Internship - Example Person",
-            "body": f"Dear {founder_name},\n\nI saw {company_name}'s technical product focus on {jd_data.get('product_focus', 'advanced systems')} and wanted to connect. I am a B.Tech Electronics and Computer Engineering student at Example University with a strong foundation in hardware-software co-design and Generative AI.\n\nHere are two relevant systems I have built from scratch:\n• Project A (https://example.com/project-a): Built an autonomous 19-node LangGraph pipeline with a 5-tier LLM cascade and self-healing loops to generate production-ready code.\n• Project B (https://example.com/project-b): Designed a custom GPU RTL architecture in Verilog with multiplexer-free ternary MAC units, reducing cycle latency from 270 to 112 cycles.\n\nI have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\nBest regards,\nExample Person\nPortfolio: https://example.com/portfolio\nLinkedIn: https://www.linkedin.com/in/example-person/"
+            "body": f"Dear {founder_name},\n\nI saw {company_name}'s technical product focus on {jd_data.get('product_focus', 'advanced systems')} and wanted to connect. I am a B.Tech Electronics and Computer Engineering student at Example University with a strong foundation in hardware-software co-design and Generative AI.\n\nHere are two relevant systems I have built from scratch:\n• Project A (https://example.com/project-a): Built an autonomous 19-node LangGraph pipeline with a 5-tier LLM cascade and self-healing loops to generate production-ready code.\n• Project B (https://example.com/project-b): Designed a custom GPU RTL architecture in Verilog with multiplexer-free ternary MAC units, reducing cycle latency from 270 to 112 cycles.\n\nI have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\nBest regards,\nExample Person\nEmail: redacted@example.com (for replies)\nGitHub: https://github.com/Parswanadh\nLinkedIn: https://www.linkedin.com/in/example-person/\nPortfolio: https://example.com/portfolio"
         }
         log_workflow_state(company_name, "Mail Drafter", "Fallback", f"Drafter error, fell back to template.", extra_data={"mail_draft": fallback})
         return fallback

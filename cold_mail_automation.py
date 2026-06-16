@@ -341,7 +341,7 @@ INSTRUCTIONS & STRUCTURE:
 5. Signature: Append your professional contact details at the end of the email exactly in this format:
 Name: Example Person
 Phone: +1 (555) 010-0100
-Email: redacted@example.com
+Email: redacted@example.com (for replies)
 GitHub: https://github.com/Parswanadh
 LinkedIn: https://www.linkedin.com/in/example-person/
 Portfolio: https://example.com/portfolio
