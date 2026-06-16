@@ -1,19 +1,33 @@
 """
 SCOPE: Auto-discovers career/team pages on any company website via Playwright.
 Non-overlap: Only people listed on company career/team pages.
-Dynamically crawls any company website -- no hardcoded URL list.
+Dynamically discovers companies from 3 sources in parallel each run:
+  1. config.py KNOWN_AI_COMPANIES_BANGALORE (curated list, 70+)
+  2. SQLite dev_company_map + incubators (from GitHub org discovery)
+  3. Web search (DuckDuckGo) for new AI/hardware companies
 """
 
 import re
 import logging
-from playwright.sync_api import sync_playwright
+import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urljoin, quote_plus
 from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 from shared.utils import clean_email
 
 logger = logging.getLogger(__name__)
 
 CAREER_KEYWORDS = ["career", "jobs", "join", "team", "about", "people"]
+COMPANY_SEARCH_QUERIES = [
+    "AI startup India site:linkedin.com/company",
+    "generative AI company India careers",
+    "machine learning startup India jobs",
+    "AI hardware startup India careers",
+    "deep learning company India team",
+    "RTL design company India careers",
+]
 
 
 def _find_career_page_url(base_url: str) -> str | None:
@@ -35,8 +49,6 @@ def _find_career_page_url(base_url: str) -> str | None:
             href = link.get("href", "")
             if any(kw in text or kw in href.lower() for kw in CAREER_KEYWORDS):
                 return href
-
-        from urllib.parse import urljoin
 
         return urljoin(base_url, "/careers")
     except Exception as e:
@@ -83,19 +95,131 @@ def _scrape_page_for_people(url: str) -> list[dict]:
         return []
 
 
+# ── Company discovery sources ────────────────────────────────────────────
+
+
+def _known_companies() -> list[dict]:
+    """Companies from config.py curated list."""
+    from config import KNOWN_AI_COMPANIES_BANGALORE
+    return [{"name": c["name"], "website": c.get("website", "")}
+            for c in KNOWN_AI_COMPANIES_BANGALORE if c.get("website")]
+
+
+def _db_companies() -> list[dict]:
+    """Companies from SQLite dev_company_map + incubators."""
+    try:
+        from db import DB
+        db = DB()
+        rows = db.conn.execute(
+            "SELECT DISTINCT company_name FROM dev_company_map WHERE company_name != ''"
+        ).fetchall()
+        inc_rows = db.conn.execute(
+            "SELECT name, application_url FROM incubators"
+        ).fetchall()
+        db.close()
+
+        companies = []
+        for r in rows:
+            name = r[0]
+            companies.append({"name": name, "website": f"https://www.{name.lower().replace(' ', '')}.com"})
+        for r in inc_rows:
+            name = r[0]
+            url = r[1] or ""
+            companies.append({"name": name, "website": url})
+        return companies
+    except Exception as e:
+        logger.warning(f"DB company discovery failed: {e}")
+        return []
+
+
+def _web_search_companies() -> list[dict]:
+    """Discover new companies via DuckDuckGo search."""
+    companies = []
+    seen_names = set()
+    for query in COMPANY_SEARCH_QUERIES:
+        try:
+            url = f"https://html.duckduckgo.com/html/?q={quote_plus(query)}"
+            resp = requests.get(url, timeout=10)
+            if resp.status_code != 200:
+                continue
+            soup = BeautifulSoup(resp.text, "lxml")
+            for div in soup.select("div.result"):
+                try:
+                    a_el = div.select_one("a.result__url")
+                    if not a_el:
+                        continue
+                    title = a_el.get_text(strip=True)
+                    href = a_el["href"]
+                    # Extract company name from title (before first - | :)
+                    name = title.split(" - ")[0].split(" | ")[0].split(" : ")[0].strip()
+                    # Clean domain suffixes
+                    for suf in [".com", ".in", ".ai", ".org", ".io", ".tech"]:
+                        if name.lower().endswith(suf):
+                            name = name[: -len(suf)].strip()
+                    if not name or len(name) < 3 or name.lower() in seen_names:
+                        continue
+                    # Resolve DuckDuckGo redirect
+                    real_link = href
+                    if "uddg=" in href:
+                        from urllib.parse import urlparse, parse_qs, unquote
+                        qs = parse_qs(urlparse(href).query)
+                        real_link = unquote(qs.get("uddg", [""])[0])
+                    seen_names.add(name.lower())
+                    companies.append({"name": name[:60], "website": real_link if real_link.startswith("http") else ""})
+                except Exception:
+                    pass
+        except Exception as e:
+            logger.warning(f"Web search failed for {query}: {e}")
+    return companies
+
+
+# ── Orchestrator ─────────────────────────────────────────────────────────
+
+
 def discover(limit: int = 50) -> list[dict]:
     """Discover senior devs from company career pages.
 
-    Reads company list from config.py KNOWN_AI_COMPANIES_BANGALORE.
-    Auto-discovers career/team page URL for each company.
+    Runs 3 company discovery sources in parallel:
+      1. config.py KNOWN_AI_COMPANIES_BANGALORE (curated)
+      2. SQLite DB (from GitHub org discovery)
+      3. DuckDuckGo web search (new companies)
     """
-    from config import KNOWN_AI_COMPANIES_BANGALORE
+    logger.info("[career] Discovering companies from 3 parallel sources...")
 
+    all_companies = []
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {
+            pool.submit(_known_companies): "known",
+            pool.submit(_db_companies): "db",
+            pool.submit(_web_search_companies): "web",
+        }
+        for future in as_completed(futures):
+            src = futures[future]
+            try:
+                result = future.result()
+                logger.info(f"[career] {src}: {len(result)} companies")
+                all_companies.extend(result)
+            except Exception as e:
+                logger.warning(f"[career] {src} failed: {e}")
+
+    # Dedup by website
+    seen_websites = set()
+    deduped = []
+    for c in all_companies:
+        w = c.get("website", "").strip().rstrip("/")
+        if w and w not in seen_websites:
+            seen_websites.add(w)
+            deduped.append(c)
+
+    logger.info(f"[career] Total unique companies: {len(deduped)} (from {len(all_companies)} raw)")
+
+    # Crawl career pages
     results = []
-    for company in KNOWN_AI_COMPANIES_BANGALORE:
+    for company in deduped:
         if len(results) >= limit:
             break
-        name = company.get("name", "")
+        name = company.get("name", "Unknown")
         website = company.get("website", "")
         if not website:
             continue
