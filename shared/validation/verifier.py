@@ -2,4 +2,12 @@
 from llm import get_client
 
 generate_verified = get_client().generate_verified
-call_nim = lambda prompt, model="": get_client().generate(prompt, model=model)
+
+
+def call_nim(prompt: str, model: str = "") -> str:
+    """Call NIM. model='meta/llama-3.3-70b-instruct' or 'nim' or ''."""
+    if model in ("", "gemini", "nim"):
+        model_arg = model or "nim"
+    else:
+        model_arg = f"nim:{model}"
+    return get_client().generate(prompt, model=model_arg)
