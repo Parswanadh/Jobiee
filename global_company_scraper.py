@@ -9,6 +9,7 @@ import pandas as pd
 import openpyxl
 from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 from colorama import Fore, Style, init
+from excel_layout import LAYOUT
 
 init(autoreset=True)
 
@@ -46,7 +47,7 @@ def load_existing_bangalore_companies():
     if not os.path.exists(bangalore_excel):
         return []
     try:
-        df = pd.read_excel(bangalore_excel, sheet_name="🏢 All Companies", skiprows=2)
+        df = pd.read_excel(bangalore_excel, sheet_name=LAYOUT.all_companies.name, skiprows=LAYOUT.all_companies.header_row - 1)
         df.columns = [c.strip() for c in df.columns]
         companies = []
         for idx, row in df.iterrows():

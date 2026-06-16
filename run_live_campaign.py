@@ -21,6 +21,7 @@ import pandas as pd
 import openpyxl
 from colorama import Fore, Style, init
 from shared.exceptions import ScraperError
+from excel_layout import LAYOUT
 
 init(autoreset=True)
 
@@ -51,18 +52,18 @@ def update_excel_crm_status(company_name, status_msg):
     """Syncs campaign delivery status directly back to the master Excel sheet cell"""
     try:
         wb = openpyxl.load_workbook(EXCEL_FILE)
-        ws = wb["🏢 All Companies"]
+        ws = wb[LAYOUT.all_companies.name]
         
-        # Search for Note column index in row 3
+        # Search for Note column index in header row
         note_col = 7
         for col in range(1, ws.max_column + 1):
-            val = ws.cell(row=3, column=col).value
+            val = ws.cell(row=LAYOUT.all_companies.header_row, column=col).value
             if val and "Notes / Cold Mail Status" in str(val):
                 note_col = col
                 break
                 
-        # Scan for matching company row (starts at row 4)
-        for row in range(4, ws.max_row + 1):
+        # Scan for matching company row
+        for row in range(LAYOUT.all_companies.data_start_row, ws.max_row + 1):
             name_val = ws.cell(row=row, column=1).value
             if name_val and str(name_val).strip().lower() == company_name.strip().lower():
                 ws.cell(row=row, column=note_col, value=status_msg)
@@ -97,7 +98,7 @@ def run_production_campaign(mode="test"):
         raise ScraperError(f"[Error] Master spreadsheet '{EXCEL_FILE}' missing. Please run main scraper first.")
         
     # Read All Companies from Excel
-    df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", skiprows=2)
+    df = pd.read_excel(EXCEL_FILE, sheet_name=LAYOUT.all_companies.name, skiprows=LAYOUT.all_companies.header_row - 1)
     df.columns = [c.strip() for c in df.columns]
     
     # Filter for companies with email address

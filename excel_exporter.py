@@ -14,6 +14,7 @@ from datetime import datetime
 from colorama import Fore, Style
 from config import EXCEL_COLUMNS
 from shared.utils import norm
+from excel_layout import LAYOUT
 
 # ─── Color Palette ────────────────────────────────────────────────────────────
 HEADER_BG   = "1a1a2e"   # Deep navy
@@ -62,7 +63,7 @@ def make_fill(color):
 
 def write_companies_sheet(wb: Workbook, companies: list):
     ws = wb.active
-    ws.title = "🏢 All Companies"
+    ws.title = LAYOUT.all_companies.name
 
     # ── Title row ─────────────────────────────────────────────────────────────
     ws.merge_cells("A1:K1")
@@ -85,20 +86,20 @@ def write_companies_sheet(wb: Workbook, companies: list):
     sub.alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws.row_dimensions[2].height = 22
 
-    # ── Column headers (row 3) ─────────────────────────────────────────────────
+    # ── Column headers ─────────────────────────────────────────────────────────
     for col_idx, col_name in enumerate(EXCEL_COLUMNS, start=1):
-        cell = ws.cell(row=3, column=col_idx)
+        cell = ws.cell(row=LAYOUT.all_companies.header_row, column=col_idx)
         cell.value = col_name
         cell.font = Font(name="Segoe UI", bold=True, size=11, color=HEADER_FG)
         cell.fill = make_fill(HEADER_BG)
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         cell.border = thin_border()
-    ws.row_dimensions[3].height = 28
+    ws.row_dimensions[LAYOUT.all_companies.header_row].height = 28
 
     # ── Data rows ─────────────────────────────────────────────────────────────
     col_map = {name: idx for idx, name in enumerate(EXCEL_COLUMNS, start=1)}
 
-    for row_idx, company in enumerate(companies, start=4):
+    for row_idx, company in enumerate(companies, start=LAYOUT.all_companies.data_start_row):
         is_alt = (row_idx % 2 == 0)
         company_type = company.get("Type", "")
         type_color = get_type_color(company_type)
@@ -161,18 +162,18 @@ def write_companies_sheet(wb: Workbook, companies: list):
         ws.column_dimensions[get_column_letter(col_idx)].width = width
 
     # ── Freeze panes ──────────────────────────────────────────────────────────
-    ws.freeze_panes = "A4"
+    ws.freeze_panes = f"A{LAYOUT.all_companies.data_start_row}"
 
     # ── Auto-filter ───────────────────────────────────────────────────────────
     last_col = get_column_letter(len(EXCEL_COLUMNS))
-    ws.auto_filter.ref = f"A3:{last_col}{3 + len(companies)}"
+    ws.auto_filter.ref = f"A{LAYOUT.all_companies.header_row}:{last_col}{LAYOUT.all_companies.header_row + len(companies)}"
 
     print(Fore.GREEN + f"  [OK] Main sheet written: {len(companies)} companies.")
 
 
 def write_by_type_sheet(wb: Workbook, companies: list):
     """Summary sheet grouped by company type."""
-    ws = wb.create_sheet("📊 By Category")
+    ws = wb.create_sheet(LAYOUT.by_category.name)
     ws.merge_cells("A1:C1")
     ws["A1"].value = "Companies by Category"
     ws["A1"].font = Font(name="Segoe UI", bold=True, size=13, color=HEADER_FG)
@@ -182,12 +183,12 @@ def write_by_type_sheet(wb: Workbook, companies: list):
 
     headers = ["Category", "Count", "Companies"]
     for col, h in enumerate(headers, 1):
-        c = ws.cell(row=2, column=col, value=h)
+        c = ws.cell(row=LAYOUT.by_category.header_row, column=col, value=h)
         c.font = Font(name="Segoe UI", bold=True, size=11, color=HEADER_FG)
         c.fill = make_fill("2d2d5a")
         c.alignment = Alignment(horizontal="center", vertical="center")
         c.border = thin_border()
-    ws.row_dimensions[2].height = 22
+    ws.row_dimensions[LAYOUT.by_category.header_row].height = 22
 
     # Group companies by type
     from collections import defaultdict
@@ -198,7 +199,7 @@ def write_by_type_sheet(wb: Workbook, companies: list):
 
     type_groups_sorted = sorted(type_groups.items(), key=lambda x: -len(x[1]))
 
-    for row_idx, (ctype, names) in enumerate(type_groups_sorted, start=3):
+    for row_idx, (ctype, names) in enumerate(type_groups_sorted, start=LAYOUT.by_category.data_start_row):
         color = get_type_color(ctype)
         is_alt = (row_idx % 2 == 0)
 
@@ -227,7 +228,7 @@ def write_by_type_sheet(wb: Workbook, companies: list):
 
 def write_cold_mail_tracker(wb: Workbook, companies: list):
     """Cold mail outreach tracker sheet."""
-    ws = wb.create_sheet("📧 Cold Mail Tracker")
+    ws = wb.create_sheet(LAYOUT.tracker.name)
 
     ws.merge_cells("A1:G1")
     ws["A1"].value = "📧 Cold Mail Outreach Tracker — AI Companies India"
@@ -243,14 +244,14 @@ def write_cold_mail_tracker(wb: Workbook, companies: list):
     statuses = ["Not Sent", "Draft Ready", "Sent", "Replied ✅", "No Reply", "Interview 🎉", "Rejected ❌"]
 
     for col, h in enumerate(headers, 1):
-        c = ws.cell(row=2, column=col, value=h)
+        c = ws.cell(row=LAYOUT.tracker.header_row, column=col, value=h)
         c.font = Font(name="Segoe UI", bold=True, size=11, color=HEADER_FG)
         c.fill = make_fill("16213e")
         c.alignment = Alignment(horizontal="center", vertical="center")
         c.border = thin_border()
-    ws.row_dimensions[2].height = 22
+    ws.row_dimensions[LAYOUT.tracker.header_row].height = 22
 
-    for row_idx, company in enumerate(companies, start=3):
+    for row_idx, company in enumerate(companies, start=LAYOUT.tracker.data_start_row):
         is_alt = (row_idx % 2 == 0)
         bg = ROW_ALT if is_alt else ROW_NORMAL
 
@@ -303,8 +304,8 @@ def write_cold_mail_tracker(wb: Workbook, companies: list):
     for i, w in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
 
-    ws.freeze_panes = "A3"
-    ws.auto_filter.ref = f"A2:G{2 + len(companies)}"
+    ws.freeze_panes = f"A{LAYOUT.tracker.data_start_row}"
+    ws.auto_filter.ref = f"A{LAYOUT.tracker.header_row}:G{LAYOUT.tracker.header_row + len(companies)}"
 
     # Hint row
     note_row = len(companies) + 4

@@ -10,6 +10,7 @@ import time
 from colorama import Fore, Style, init
 from datetime import datetime
 from shared.utils import norm
+from excel_layout import LAYOUT
 
 init(autoreset=True)
 
@@ -36,7 +37,7 @@ def main():
         db_path = "bangalore_ai_companies_enriched.xlsx"
         if os.path.exists(db_path):
             print(Fore.CYAN + f"  [Merge Setup] Loading existing companies from '{db_path}'...")
-            df_existing = pd.read_excel(db_path, sheet_name="🏢 All Companies", skiprows=2)
+            df_existing = pd.read_excel(db_path, sheet_name=LAYOUT.all_companies.name, skiprows=LAYOUT.all_companies.header_row - 1)
             df_existing.columns = [c.strip() for c in df_existing.columns]
             loaded_count = 0
             for idx, row in df_existing.iterrows():
