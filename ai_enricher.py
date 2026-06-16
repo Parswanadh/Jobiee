@@ -6,23 +6,14 @@ using ThreadPoolExecutor across 22 CPU cores.
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from google import genai
 from colorama import Fore, Style, init
-from env_loader import get_gemini_key, get_gemini_model
 from config import EXCEL_COLUMNS
 from shared.utils import parse_json, norm
+from llm import get_client
 
 init(autoreset=True)
 
-# Thread-safe print lock
 _print_lock = threading.Lock()
-
-
-def _get_gemini_client():
-    key = get_gemini_key()
-    if not key:
-        return None
-    return genai.Client(api_key=key)
 
 def tprint(*args, **kwargs):
     with _print_lock:
@@ -30,54 +21,24 @@ def tprint(*args, **kwargs):
 
 
 def _call_gemini(prompt: str, max_tokens: int = 8192) -> str:
-    client = _get_gemini_client()
-    if client is None:
-        tprint(Fore.YELLOW + "  [AI Fallback] No valid Gemini API key. Routing to NVIDIA NIM...")
-        return _call_nim_fallback(prompt, max_tokens)
-
     delay = 2
-    success = False
-    response_text = ""
     for attempt in range(3):
         try:
-            response = client.models.generate_content(
-                model=get_gemini_model(),
-                contents=prompt,
-            )
-            response_text = response.text.strip()
-            success = True
-            break
+            return get_client().generate(prompt, model="gemini", max_tokens=max_tokens)
         except Exception as e:
             err_msg = str(e)
             if "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg:
-                tprint(Fore.YELLOW + f"  [Gemini Rate Limit] Attempt {attempt+1}/3 failed with 429. Retrying in {delay}s...")
+                tprint(Fore.YELLOW + f"  [Gemini Rate Limit] Attempt {attempt+1}/3. Retrying in {delay}s...")
                 time.sleep(delay)
                 delay *= 2
             else:
                 tprint(Fore.RED + f"  [Gemini Error] {e}")
                 break
-                
-    if success and response_text:
-        return response_text
-        
-    return _call_nim_fallback(prompt, max_tokens)
-
-
-def _call_nim_fallback(prompt: str, max_tokens: int = 8192) -> str:
-    tprint(Fore.YELLOW + "  [AI Fallback] Routing query to NVIDIA NIM...")
+    tprint(Fore.YELLOW + "  [AI Fallback] Routing to NIM...")
     try:
-        from openai import OpenAI
-        from config import NIM_API_KEY, NIM_BASE_URL, NIM_DISCOVERY_MODEL
-        nim_client = OpenAI(base_url=NIM_BASE_URL, api_key=NIM_API_KEY)
-        resp = nim_client.chat.completions.create(
-            model=NIM_DISCOVERY_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=max_tokens,
-            temperature=0.3
-        )
-        return resp.choices[0].message.content.strip()
+        return get_client().generate(prompt, model="nim", max_tokens=max_tokens)
     except Exception as nim_err:
-        tprint(Fore.RED + f"  [AI Fallback Error] NIM fallback failed: {nim_err}")
+        tprint(Fore.RED + f"  [NIM Fallback Error] {nim_err}")
         return ""
 
 
