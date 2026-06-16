@@ -19,6 +19,7 @@ from openai import OpenAI
 from env_loader import get_gemini_keys, get_nvidia_api_key, get_nvidia_base_url, get_smtp_password
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from shared.exceptions import ScraperError
 
 # Set global socket timeout of 15 seconds to prevent indefinite network hangs in threads
 socket.setdefaulttimeout(15)
@@ -49,8 +50,7 @@ def tprint(*args, **kwargs):
 
 def load_user_profile():
     if not os.path.exists(PROFILE_FILE):
-        tprint(Fore.RED + f"[Error] Profile file '{PROFILE_FILE}' not found!")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Profile file '{PROFILE_FILE}' not found!")
     with open(PROFILE_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -700,8 +700,7 @@ def run_least_suitable_pipeline():
     llm_source = "Gemini" if gemini_key else "NIM"
     
     if not os.path.exists(EXCEL_FILE):
-        tprint(Fore.RED + f"[Error] Scraped database '{EXCEL_FILE}' not found!")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Scraped database '{EXCEL_FILE}' not found!")
         
     # Load and clean database
     df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", skiprows=2)

@@ -30,6 +30,7 @@ from openai import OpenAI
 from env_loader import get_gemini_key, get_gemini_keys, get_nvidia_api_key, get_smtp_password
 from shared.validation.verifier import generate_verified
 from shared.validation.models import InternMail
+from shared.exceptions import ScraperError
 
 init(autoreset=True)
 
@@ -39,8 +40,7 @@ EXCEL_FILE = "bangalore_ai_companies.xlsx"
 
 def load_user_profile():
     if not os.path.exists(PROFILE_FILE):
-        print(Fore.RED + f"[Error] Profile file '{PROFILE_FILE}' not found! Please create it first.")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Profile file '{PROFILE_FILE}' not found! Please create it first.")
     with open(PROFILE_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -51,8 +51,7 @@ def _get_gemini_keys():
     if _GEMINI_KEYS_CACHE is None:
         _GEMINI_KEYS_CACHE = get_gemini_keys()
         if not _GEMINI_KEYS_CACHE:
-            print(Fore.RED + "[Error] No Gemini API keys found in .env! Set GEMINI_API_KEYS.")
-            sys.exit(1)
+            raise ScraperError("[Error] No Gemini API keys found in .env! Set GEMINI_API_KEYS.")
     return _GEMINI_KEYS_CACHE
 
 current_key_index = 0
@@ -798,19 +797,16 @@ def run_cold_mail_pipeline(limit=10):
         llm_source = "NIM"
         print(Fore.GREEN + "  [OK] Using NVIDIA NIM (Nemotron 340B) for personalization.")
     else:
-        print(Fore.RED + "[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
-        sys.exit(1)
+        raise ScraperError("[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
             
     if not os.path.exists(EXCEL_FILE):
-        print(Fore.RED + f"[Error] Scraped database '{EXCEL_FILE}' not found! Run scraper first.")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Scraped database '{EXCEL_FILE}' not found! Run scraper first.")
         
     # Read the excel sheets using pandas
     try:
         df = pd.read_excel(EXCEL_FILE, sheet_name="🏢 All Companies", header=2)
     except Exception as e:
-        print(Fore.RED + f"[Error] Failed to read Excel database: {e}")
-        sys.exit(1)
+        raise ScraperError(f"[Error] Failed to read Excel database: {e}")
         
     # Filtering companies that have email addresses
     companies_with_email = df[df["Email (if found)"].notna() & (df["Email (if found)"].str.strip() != "")]

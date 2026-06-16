@@ -16,6 +16,7 @@ from email.mime.multipart import MIMEMultipart
 from google import genai
 from colorama import Fore, Style, init
 from env_loader import get_smtp_password
+from shared.exceptions import ScraperError
 
 init(autoreset=True)
 
@@ -217,8 +218,7 @@ def run_test_pipeline():
     recipient = "venkataparswanadh@gmail.com"
     
     if not gemini_key or "AIza" not in gemini_key:
-        print(Fore.RED + "[Error] No valid Gemini API Key found in user_profile.json.")
-        sys.exit(1)
+        raise ScraperError("[Error] No valid Gemini API Key found in user_profile.json.")
         
     print(Fore.CYAN + f"Sending exactly 5 high-quality test cold emails to {recipient}...\n")
     
