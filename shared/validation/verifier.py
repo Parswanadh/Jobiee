@@ -1,7 +1,9 @@
 """Delegates to llm.get_client() for backward compatibility."""
 from llm import get_client
 
-generate_verified = get_client().generate_verified
+
+def generate_verified(prompt, model_class, model="nim"):
+    return get_client().generate_verified(prompt, model_class, model)
 
 
 def call_nim(prompt: str, model: str = "") -> str:

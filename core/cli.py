@@ -9,8 +9,8 @@ Usage:
 
 import argparse
 import logging
-import sys
 from core.stage import Pipeline
+from shared.exceptions import ScraperError
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 from core.stages import (
@@ -52,7 +52,7 @@ def main():
         cls = ALL_STAGES.get(name)
         if not cls:
             print(f"Unknown stage: {name}. Available: {', '.join(ALL_STAGES.keys())}")
-            sys.exit(1)
+            raise ScraperError(f"Unknown stage: {name}. Available: {', '.join(ALL_STAGES.keys())}")
         selected.append(cls())
 
     pipeline = Pipeline(selected, config)
