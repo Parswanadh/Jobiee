@@ -1,0 +1,72 @@
+====================================
+COMPANY: Ati Motors
+Target Role: Robotics Hardware & RTL Design Intern
+Addressed to: Saurabh
+Matched Projects: BitByBit – Custom LLM Silicon Accelerator, Baby Dragon Hatchling – Bio-Distilled Hebbian (BDH) Memory Model
+Subject: RTL Design Intern | Edge AI Acceleration for Ati Motors
+Body:
+Hi Saurabh,
+
+I am an ECE student at Amrita Vishwa Vidyapeetham, Bengaluru, deeply fascinated by Ati Motors' work in autonomous ground vehicles and edge hardware accelerators. I build systems where hardware meets intelligence, and I want to contribute to your robotics RTL pipeline.
+
+- Architected a custom SoC in Verilog-2005 for edge LLM inference (https://bitbybit-red.vercel.app), implementing a 6-stage pipeline with multiplier-free ternary MAC units and a virtualized MMU page table allocator to bypass the GPU memory wall.
+- Developed a bio-distilled memory model in PyTorch (https://github.com/Parswanadh) replacing O(N^2) attention with O(N) linear attention and Hebbian matrices, achieving a 24x memory retention increase via hierarchical decay metrics.
+
+Are you taking interns this season, or would you have five minutes for a quick chat about how my hardware-AI background fits Ati Motors?
+
+Name: Balcha Venkata Parswanadh
+Phone: +91 8341717162
+Email: venkataparswanadh@gmail.com
+GitHub: https://github.com/Parswanadh
+LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/
+Portfolio: https://parswanadh.netlify.app
+====================================
+
+====================================
+COMPANY: Sarvam AI
+Target Role: AI/ML Model Architecture & NLP Research Intern
+Addressed to: Vivek
+Matched Projects: Baby Dragon Hatchling – Bio-Distilled Hebbian (BDH) Memory Model, BitByBit – Custom LLM Silicon Accelerator
+Subject: AI/ML Research Intern: LLM Distillation & Silicon
+Body:
+Hi Vivek,
+
+I am an ECE B.Tech student at Amrita Vishwa Vidyapeetham, Bengaluru. I am deeply impressed by Sarvam AI’s mission to build Indic foundational models and your focus on efficient model distillation, which mirrors my own research into optimizing LLM architectures from the weights down to the silicon.
+
+- Baby Dragon Hatchling: Developed a custom PyTorch model using O(N) Linear Attention and Hebbian matrices, utilizing KL-Divergence to distill knowledge from Qwen and Gemma into high-efficiency, low-rank sparse activation models. (https://github.com/Parswanadh)
+- BitByBit: Architected a cycle-accurate SoC for edge LLM execution featuring multiplier-free ternary MAC units and a virtualized MMU to decouple tokens from physical SRAM, significantly reducing the GPU memory wall bottleneck. (https://bitbybit-red.vercel.app)
+
+Are you taking interns this season, or would you have 5 minutes for a brief chat about how my background in hardware-aware AI fits your roadmap?
+
+Name: Balcha Venkata Parswanadh
+Phone: +91 8341717162
+Email: venkataparswanadh@gmail.com
+GitHub: https://github.com/Parswanadh
+LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/
+Portfolio: https://parswanadh.netlify.app
+====================================
+
+====================================
+COMPANY: Yellow.ai
+Target Role: AI Agents & LangGraph Systems Intern
+Addressed to: Raghu
+Matched Projects: Auto-Git – Autonomous Multi-Agentic AI Engineering Pipeline, Knowledge Base RAG – Constrained Hardware-Optimized Hybrid RAG
+Subject: AI Agents Intern: LangGraph & RAG Systems
+Body:
+Hi Raghu,
+
+I am an ECE B.Tech student at Amrita Vishwa Vidyapeetham, Bengaluru. I have been following Yellow.ai's advancements in orchestrating complex multi-agent state machines and am deeply excited about the possibility of contributing to your large-scale LangGraph architectures and enterprise NLP systems.
+
+- Engineered Auto-Git, a stateful 19-node LangGraph DAG for autonomous software engineering, implementing dynamic sub-agent spawning and semantic caching via ChromaDB to significantly reduce token latency (https://autogit-pgi.vercel.app).
+- Architected a hardware-optimized hybrid RAG system integrating FAISS 8-bit quantization with sparse SQLite FTS5 search, employing Reciprocal Rank Fusion and agentic CRAG verification for precise, VRAM-constrained retrieval (https://github.com/Parswanadh).
+
+Are you taking interns this season, or would you have 5 minutes for a quick chat to discuss how my background in agentic pipelines fits your team?
+
+Name: Balcha Venkata Parswanadh
+Phone: +91 8341717162
+Email: venkataparswanadh@gmail.com
+GitHub: https://github.com/Parswanadh
+LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/
+Portfolio: https://parswanadh.netlify.app
+====================================
+
