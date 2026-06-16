@@ -1,8 +1,7 @@
 """
-SCOPE: Company team/career pages via Playwright.
-Finds senior engineers listed on specific company websites.
+SCOPE: Auto-discovers career/team pages on any company website via Playwright.
 Non-overlap: Only people listed on company career/team pages.
-Did not find via GitHub topic search or paper authorship.
+Dynamically crawls any company website -- no hardcoded URL list.
 """
 
 import re
@@ -14,71 +13,104 @@ from shared.utils import clean_email
 
 logger = logging.getLogger(__name__)
 
-TARGET_COMPANIES = [
-    {"name": "Ati Motors", "team_url": "https://www.atimotors.com/team"},
-    {"name": "Sarvam AI", "team_url": "https://www.sarvam.ai/team"},
-    {"name": "Yellow.ai", "team_url": "https://yellow.ai/company/"},
-]
+CAREER_KEYWORDS = ["career", "jobs", "join", "team", "about", "people"]
 
 
-def _find_emails_in_page(html: str) -> list[str]:
-    emails = set()
-    for match in re.findall(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,7}\b', html):
-        cleaned = clean_email(match)
-        if cleaned:
-            emails.add(cleaned)
-    return list(emails)
-
-
-def _extract_names(html: str) -> list[str]:
-    soup = BeautifulSoup(html, "lxml")
-    names = []
-    for tag in soup.select("h2, h3, h4, .name, .member-name, .team-member"):
-        text = tag.get_text(strip=True)
-        if text and len(text.split()) >= 2 and len(text) < 60:
-            names.append(text)
-    return names
-
-
-def discover_company(company: dict) -> list[dict]:
-    team_url = company.get("team_url", "")
-    if not team_url:
-        return []
-
-    devs = []
+def _find_career_page_url(base_url: str) -> str | None:
+    """Crawl one company homepage, find career/team page URL."""
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
-            page.goto(team_url, timeout=20000)
-            page.wait_for_load_state("networkidle")
+            page.goto(base_url, timeout=15000)
+            page.wait_for_load_state("domcontentloaded")
+            links = page.eval_on_selector_all(
+                "a[href]",
+                "els => els.map(e => ({href: e.href, text: e.innerText.toLowerCase()}))",
+            )
+            browser.close()
+
+        for link in links:
+            text = link.get("text", "")
+            href = link.get("href", "")
+            if any(kw in text or kw in href.lower() for kw in CAREER_KEYWORDS):
+                return href
+
+        from urllib.parse import urljoin
+
+        return urljoin(base_url, "/careers")
+    except Exception as e:
+        logger.warning(f"Failed to crawl {base_url}: {e}")
+        return None
+
+
+def _scrape_page_for_people(url: str) -> list[dict]:
+    """Scrape a career/team page for names and emails."""
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(url, timeout=15000)
+            page.wait_for_load_state("domcontentloaded")
             html = page.content()
             browser.close()
 
-        emails = _find_emails_in_page(html)
-        names = _extract_names(html)
+        soup = BeautifulSoup(html, "lxml")
+        text = soup.get_text()
 
-        for name in names[:10]:
-            devs.append({
-                "full_name": name,
-                "email": emails[0] if emails else "",
-                "company": company["name"],
-                "role": "Senior Engineer",
-                "expertise_tags": "",
-                "tier": 2,
-                "source": "career_page",
-                "profile_url": team_url,
-            })
+        emails = set()
+        for match in re.findall(
+            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,7}\b', text
+        ):
+            cleaned = clean_email(match)
+            if cleaned:
+                emails.add(cleaned)
+
+        names = []
+        for tag in soup.select(
+            "h2, h3, h4, .name, .member-name, .team-member, .employee-name"
+        ):
+            t = tag.get_text(strip=True)
+            if t and len(t.split()) >= 2 and len(t) < 60:
+                names.append(t)
+
+        return [
+            {"full_name": n, "email": list(emails)[0] if emails else ""}
+            for n in names[:10]
+        ]
     except Exception as e:
-        logger.error(f"Failed to crawl {company['name']}: {e}")
-    return devs
+        logger.warning(f"Failed to scrape {url}: {e}")
+        return []
 
 
-def discover(limit: int = 30) -> list[dict]:
+def discover(limit: int = 50) -> list[dict]:
+    """Discover senior devs from company career pages.
+
+    Reads company list from config.py KNOWN_AI_COMPANIES_BANGALORE.
+    Auto-discovers career/team page URL for each company.
+    """
+    from config import KNOWN_AI_COMPANIES_BANGALORE
+
     results = []
-    for c in TARGET_COMPANIES:
+    for company in KNOWN_AI_COMPANIES_BANGALORE:
         if len(results) >= limit:
             break
-        devs = discover_company(c)
-        results.extend(devs)
+        name = company.get("name", "")
+        website = company.get("website", "")
+        if not website:
+            continue
+        logger.info(f"[career] {name}")
+        career_url = _find_career_page_url(website)
+        if not career_url:
+            continue
+        people = _scrape_page_for_people(career_url)
+        for p in people:
+            p["company"] = name
+            p["role"] = "Senior Engineer"
+            p["expertise_tags"] = ""
+            p["tier"] = 2
+            p["source"] = "career_page"
+            p["profile_url"] = career_url
+            results.append(p)
+
     return results

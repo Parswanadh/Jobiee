@@ -1011,8 +1011,10 @@ You must return a raw JSON object with exactly these fields. Do not add markdown
         body += f"I have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\n"
         body += "Best regards,\n"
         body += "Balcha Venkata Parswanadh\n"
-        body += "Portfolio: https://parswanadh.netlify.app\n"
-        body += "LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/"
+        body += "Email: venkataparswanadh@gmail.com (for replies)\n"
+        body += "GitHub: https://github.com/Parswanadh\n"
+        body += "LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/\n"
+        body += "Portfolio: https://parswanadh.netlify.app"
         
         final_draft = {
             "subject": subject,
@@ -1026,7 +1028,7 @@ You must return a raw JSON object with exactly these fields. Do not add markdown
         tprint(Fore.RED + f"    [Mail Drafter Error] Failed: {e}. Using fallback programmatic template.")
         fallback = {
             "subject": f"AI/ML Engineering Internship - Balcha Venkata Parswanadh",
-            "body": f"Dear {founder_name},\n\nI saw {company_name}'s technical product focus on {jd_data.get('product_focus', 'advanced systems')} and wanted to connect. I am a B.Tech Electronics and Computer Engineering student at Amrita Bengaluru with a strong foundation in hardware-software co-design and Generative AI.\n\nHere are two relevant systems I have built from scratch:\n• Auto-Git (https://autogit-pgi.vercel.app): Built an autonomous 19-node LangGraph pipeline with a 5-tier LLM cascade and self-healing loops to generate production-ready code.\n• BitByBit (https://bitbybit-red.vercel.app): Designed a custom GPU RTL architecture in Verilog with multiplexer-free ternary MAC units, reducing cycle latency from 270 to 112 cycles.\n\nI have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\nBest regards,\nBalcha Venkata Parswanadh\nPortfolio: https://parswanadh.netlify.app\nLinkedIn: https://www.linkedin.com/in/parswanadh-balcha/"
+            "body": f"Dear {founder_name},\n\nI saw {company_name}'s technical product focus on {jd_data.get('product_focus', 'advanced systems')} and wanted to connect. I am a B.Tech Electronics and Computer Engineering student at Amrita Bengaluru with a strong foundation in hardware-software co-design and Generative AI.\n\nHere are two relevant systems I have built from scratch:\n• Auto-Git (https://autogit-pgi.vercel.app): Built an autonomous 19-node LangGraph pipeline with a 5-tier LLM cascade and self-healing loops to generate production-ready code.\n• BitByBit (https://bitbybit-red.vercel.app): Designed a custom GPU RTL architecture in Verilog with multiplexer-free ternary MAC units, reducing cycle latency from 270 to 112 cycles.\n\nI have attached my tailored resume for your reference. I would welcome 5 minutes to discuss how I can contribute to {company_name}'s engineering efforts.\n\nBest regards,\nBalcha Venkata Parswanadh\nEmail: venkataparswanadh@gmail.com (for replies)\nGitHub: https://github.com/Parswanadh\nLinkedIn: https://www.linkedin.com/in/parswanadh-balcha/\nPortfolio: https://parswanadh.netlify.app"
         }
         log_workflow_state(company_name, "Mail Drafter", "Fallback", f"Drafter error, fell back to template.", extra_data={"mail_draft": fallback})
         return fallback

@@ -341,7 +341,7 @@ INSTRUCTIONS & STRUCTURE:
 5. Signature: Append your professional contact details at the end of the email exactly in this format:
 Name: Balcha Venkata Parswanadh
 Phone: +91 8341717162
-Email: venkataparswanadh@gmail.com
+Email: venkataparswanadh@gmail.com (for replies)
 GitHub: https://github.com/Parswanadh
 LinkedIn: https://www.linkedin.com/in/parswanadh-balcha/
 Portfolio: https://parswanadh.netlify.app
