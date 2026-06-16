@@ -14,3 +14,5 @@ tenacity>=8.0
 playwright>=1.40
 scrapling>=0.1.0
 reportlab>=4.0
+fastapi>=0.100
+uvicorn>=0.20
