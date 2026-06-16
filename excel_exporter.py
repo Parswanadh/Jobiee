@@ -13,6 +13,7 @@ from openpyxl.utils import get_column_letter
 from datetime import datetime
 from colorama import Fore, Style
 from config import EXCEL_COLUMNS
+from shared.utils import norm
 
 # ─── Color Palette ────────────────────────────────────────────────────────────
 HEADER_BG   = "1a1a2e"   # Deep navy
@@ -106,15 +107,7 @@ def write_companies_sheet(wb: Workbook, companies: list):
             col_idx = col_map[col_name]
             cell = ws.cell(row=row_idx, column=col_idx)
             raw_value = company.get(col_name, "")
-            # Sanitize: lists/dicts -> comma-joined string; None -> ""
-            if isinstance(raw_value, list):
-                value = ", ".join(str(v) for v in raw_value)
-            elif isinstance(raw_value, dict):
-                value = str(raw_value)
-            elif raw_value is None:
-                value = ""
-            else:
-                value = str(raw_value) if not isinstance(raw_value, (str, int, float, bool)) else raw_value
+            value = norm(raw_value)
             cell.value = value
 
             # Hyperlinks for URLs

@@ -9,6 +9,7 @@ import os
 import time
 from colorama import Fore, Style, init
 from datetime import datetime
+from shared.utils import norm
 
 init(autoreset=True)
 
@@ -112,13 +113,7 @@ def main():
             seen.add(key)
             # Sanitize ALL fields — coerce lists/dicts to strings
             for field in list(c.keys()):
-                v = c[field]
-                if isinstance(v, list):
-                    c[field] = ", ".join(str(x) for x in v)
-                elif isinstance(v, dict):
-                    c[field] = str(v)
-                elif v is None:
-                    c[field] = ""
+                c[field] = norm(c[field])
             final.append(c)
 
     def sort_key(c):

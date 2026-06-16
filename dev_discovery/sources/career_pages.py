@@ -6,14 +6,11 @@ Did not find via GitHub topic search or paper authorship.
 """
 
 import re
-import os
-import sys
 import logging
 from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from scraper import clean_email
+from shared.utils import clean_email
 
 logger = logging.getLogger(__name__)
 

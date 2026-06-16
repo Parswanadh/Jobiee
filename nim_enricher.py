@@ -4,8 +4,6 @@ All 6 discovery prompts + enrichment batches + cold mail fire simultaneously.
 Uses ThreadPoolExecutor across 22 CPU cores.
 """
 
-import json
-import re
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import concurrent.futures
@@ -17,6 +15,7 @@ from config import (
     NIM_COLDMAIL_MODEL, NIM_INDIA_MODEL,
     EXCEL_COLUMNS,
 )
+from shared.utils import parse_json, norm
 
 init(autoreset=True)
 
@@ -44,28 +43,7 @@ def _call_nim(model: str, prompt: str, max_tokens: int = 4096, temperature: floa
         return ""
 
 
-def _parse_json(text: str) -> list | dict:
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text).strip()
-    for pat in [r"\[.*\]", r"\{.*\}"]:
-        m = re.search(pat, text, re.DOTALL)
-        if m:
-            try:
-                r = json.loads(m.group())
-                return r
-            except Exception:
-                pass
-    try:
-        return json.loads(text)
-    except Exception:
-        return []
 
-
-def _norm(v) -> str:
-    if isinstance(v, list): return ", ".join(str(x) for x in v)
-    if isinstance(v, dict): return str(v)
-    if v is None: return ""
-    return str(v)
 
 
 # ─── NIM Discovery Prompts ────────────────────────────────────────────────────
@@ -131,7 +109,7 @@ def _run_nim_discovery(task: dict) -> tuple[str, list]:
     if not raw:
         return focus, []
 
-    companies = _parse_json(raw)
+    companies = parse_json(raw)
     if not isinstance(companies, list):
         companies = []
 
@@ -139,12 +117,12 @@ def _run_nim_discovery(task: dict) -> tuple[str, list]:
     for c in companies:
         if isinstance(c, dict) and c.get("name"):
             normalized.append({
-                "name":        _norm(c.get("name", "")),
-                "website":     _norm(c.get("website", "")),
-                "linkedin":    _norm(c.get("linkedin", "")),
-                "description": _norm(c.get("description", "")),
-                "type":        _norm(c.get("type", "Startup")) or "Startup",
-                "ai_tags":     _norm(c.get("ai_tags", "")),
+                "name":        norm(c.get("name", "")),
+                "website":     norm(c.get("website", "")),
+                "linkedin":    norm(c.get("linkedin", "")),
+                "description": norm(c.get("description", "")),
+                "type":        norm(c.get("type", "Startup")) or "Startup",
+                "ai_tags":     norm(c.get("ai_tags", "")),
                 "source":      f"NIM {model.split('/')[-1]} ({focus})",
             })
     return focus, normalized
@@ -186,7 +164,7 @@ Companies:
     if not raw:
         return {}
 
-    items = _parse_json(raw)
+    items = parse_json(raw)
     result = {}
     if isinstance(items, list):
         for item in items:
@@ -227,14 +205,14 @@ def nim_enrich_parallel(companies: list, max_workers: int = 10, batch_size: int 
         key = c.get("Company Name", "").lower().strip()
         if key in enriched_map:
             e = enriched_map[key]
-            if not c.get("Website")          and e.get("website"):      c["Website"]           = _norm(e["website"])
-            if not c.get("LinkedIn URL")     and e.get("linkedin"):     c["LinkedIn URL"]      = _norm(e["linkedin"])
-            if not c.get("Description")      and e.get("description"):  c["Description"]       = _norm(e["description"])
-            if not c.get("AI Domain / Tags") and e.get("ai_tags"):      c["AI Domain / Tags"]  = _norm(e["ai_tags"])
-            if not c.get("Email (if found)") and e.get("email_domain"): c["Email (if found)"]  = _norm(e["email_domain"])
-            if not c.get("Internship / Jobs Link") and e.get("careers_url"): c["Internship / Jobs Link"] = _norm(e["careers_url"])
-            size     = _norm(e.get("company_size", ""))
-            friendly = _norm(e.get("internship_friendly", ""))
+            if not c.get("Website")          and e.get("website"):      c["Website"]           = norm(e["website"])
+            if not c.get("LinkedIn URL")     and e.get("linkedin"):     c["LinkedIn URL"]      = norm(e["linkedin"])
+            if not c.get("Description")      and e.get("description"):  c["Description"]       = norm(e["description"])
+            if not c.get("AI Domain / Tags") and e.get("ai_tags"):      c["AI Domain / Tags"]  = norm(e["ai_tags"])
+            if not c.get("Email (if found)") and e.get("email_domain"): c["Email (if found)"]  = norm(e["email_domain"])
+            if not c.get("Internship / Jobs Link") and e.get("careers_url"): c["Internship / Jobs Link"] = norm(e["careers_url"])
+            size     = norm(e.get("company_size", ""))
+            friendly = norm(e.get("internship_friendly", ""))
             if (size or friendly) and "Size:" not in c.get("Notes / Cold Mail Status", ""):
                 existing = c.get("Notes / Cold Mail Status", "")
                 c["Notes / Cold Mail Status"] = (

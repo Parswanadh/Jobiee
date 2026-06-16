@@ -26,6 +26,7 @@ from google import genai
 from openai import OpenAI
 from colorama import Fore, Style, init
 from env_loader import get_gemini_keys, get_nvidia_api_key, get_nvidia_base_url, get_smtp_password
+from shared.utils import parse_json
 from shared.exceptions import ScraperError
 
 init(autoreset=True)
@@ -144,7 +145,7 @@ def generate_mail_gemini(profile, company, founder_name):
                 contents=prompt,
             )
             text_out = response.text.strip()
-            parsed = parse_llm_json_response(text_out)
+            parsed = parse_json(text_out)
             if parsed and parsed.get("subject") and parsed.get("body"):
                 return parsed
             else:
@@ -162,7 +163,7 @@ def generate_mail_gemini(profile, company, founder_name):
                         model="gemini-2.5-flash",
                         contents=prompt
                     )
-                    parsed = parse_llm_json_response(response.text.strip())
+                    parsed = parse_json(response.text.strip())
                     if parsed: return parsed
                 except Exception as flash_e:
                     print(Fore.RED + f"    [-] Fallback to Gemini 2.5 Flash failed: {flash_e}")
@@ -185,7 +186,7 @@ def generate_mail_nim(profile, company, founder_name, nim_key):
             max_tokens=1024,
             temperature=0.7,
         )
-        return parse_llm_json_response(resp.choices[0].message.content.strip())
+        return parse_json(resp.choices[0].message.content.strip())
     except Exception as e:
         print(Fore.RED + f"  [NIM generation failed] {e}")
         return None
@@ -278,7 +279,7 @@ JSON:"""
                 model="gemini-2.5-flash",
                 contents=critic_prompt
             )
-            parsed_critic = parse_llm_json_response(response.text.strip())
+            parsed_critic = parse_json(response.text.strip())
             if parsed_critic and parsed_critic.get("body"):
                 body = parsed_critic.get("body")
                 print(Fore.GREEN + f"    [Cross-Validation] fact-check complete. Factual: {parsed_critic.get('is_factual')}")
@@ -362,25 +363,7 @@ Return your response in a STRICT JSON format. Do NOT wrap in markdown block. The
 JSON:"""
     return prompt
 
-def parse_llm_json_response(text):
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text).strip()
-    try:
-        return json.loads(text)
-    except Exception:
-        # Fallback regex parser
-        try:
-            subject_match = re.search(r'"subject"\s*:\s*"(.*?)"', text)
-            body_match = re.search(r'"body"\s*:\s*"(.*?)"', text, re.DOTALL)
-            projects_match = re.search(r'"selected_projects"\s*:\s*\[(.*?)\]', text)
-            if subject_match and body_match:
-                body = body_match.group(1).replace("\\n", "\n").replace('\\"', '"')
-                subject = subject_match.group(1).replace('\\"', '"')
-                projects = [p.strip().strip('"') for p in projects_match.group(1).split(",")] if projects_match else []
-                return {"selected_projects": projects, "subject": subject, "body": body}
-        except Exception:
-            pass
-    return None
+
 
 def send_email_via_smtp(settings, recipient, subject, body):
     """Sends email using native SMTP with robust timeouts"""

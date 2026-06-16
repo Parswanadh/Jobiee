@@ -16,6 +16,7 @@ from urllib.parse import quote_plus
 from fake_useragent import UserAgent
 from colorama import Fore, init
 from config import KNOWN_AI_COMPANIES_BANGALORE, REQUEST_DELAY_MIN, REQUEST_DELAY_MAX
+from shared.utils import clean_email
 
 init(autoreset=True)
 
@@ -54,42 +55,6 @@ def safe_get(url: str, timeout: int = 12) -> requests.Response | None:
 
 def normalize_name(name: str) -> str:
     return name.lower().strip().replace("  ", " ")
-
-
-def clean_email(email):
-    """Clean, sanitize, and validate scraped email addresses against honeypot checks."""
-    if not email:
-        return ""
-    email_lower = email.lower().strip().rstrip('.,;:-_()[]{}<> ')
-    
-    # Strip common sentence junk appended to email domain due to raw text scraping
-    for suffix in ['.com', '.in', '.co', '.ai', '.org', '.net', '.io', '.tech']:
-        for junk in ['or', 'and', 'to', 'for', 'at', 'is', 'the', 'with']:
-            target = suffix + junk
-            if email_lower.endswith(target):
-                email_lower = email_lower.split(target)[0] + suffix
-                break
-                
-    if not re.match(r'^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,7}$', email_lower):
-        return ""
-        
-    username_part = email_lower.split('@')[0]
-    domain_part = email_lower.split('@')[-1]
-    
-    # Filter static assets or libraries mistaken for emails
-    if any(domain_part.endswith(ext) or ext in domain_part for ext in ['.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.pdf', '.zip', '.tar', '.html', '.xml', 'min.js', 'min.css']):
-        return ""
-        
-    # Filter out known "Jane Doe" / placeholder names intentionally kept as honeypots
-    honeypots = ['jane.doe', 'john.doe', 'jane', 'john', 'j.doe', 'j-d', 'yourname', 'your.name', 'you', 'email', 'mail', 'test', 'temp', 'first.last', 'firstlast', 'placeholder', 'dummy', 'adminhead', 'academichead', 'trademarks']
-    if username_part in honeypots or any(h == username_part for h in honeypots):
-        return ""
-        
-    # Filter out placeholder domains
-    if any(k in domain_part for k in ['wix', 'sentry', 'example', 'yourcompany', 'yourdomain', 'website', 'squarespace', 'shopify', 'wpengine', 'bootstrap']):
-        return ""
-        
-    return email_lower
 
 
 def add_company(name, website="", linkedin="", description="",
