@@ -3,18 +3,25 @@ Configuration for India AI Company Scraper
 """
 
 # -- Gemini AI Config ---------------------------------------------------------
-GEMINI_API_KEY = "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg"
-GEMINI_MODEL   = "gemini-2.5-flash"
+from env_loader import (
+    get_gemini_key, get_gemini_model,
+    get_nvidia_api_key, get_nvidia_base_url,
+    get_nim_discovery_model, get_nim_enrich_model,
+    get_nim_coldmail_model, get_nim_india_model,
+)
+
+GEMINI_API_KEY = get_gemini_key()
+GEMINI_MODEL   = get_gemini_model()
 
 # -- NVIDIA NIM Config ---------------------------------------------------------
-NIM_API_KEY    = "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"
-NIM_BASE_URL   = "https://integrate.api.nvidia.com/v1"
+NIM_API_KEY    = get_nvidia_api_key()
+NIM_BASE_URL   = get_nvidia_base_url()
 
 # Best NIM models for different tasks (OpenAI-compatible API)
-NIM_DISCOVERY_MODEL  = "meta/llama-3.3-70b-instruct"          # Working model
-NIM_ENRICH_MODEL     = "mistralai/mistral-large-3-675b-instruct-2512"  # 675B - best for structured output
-NIM_COLDMAIL_MODEL   = "meta/llama-3.3-70b-instruct"          # Working model
-NIM_INDIA_MODEL      = "sarvamai/sarvam-m"                         # India-specific knowledge
+NIM_DISCOVERY_MODEL  = get_nim_discovery_model()
+NIM_ENRICH_MODEL     = get_nim_enrich_model()
+NIM_COLDMAIL_MODEL   = get_nim_coldmail_model()
+NIM_INDIA_MODEL      = get_nim_india_model()
 
 # Search queries to try across sources
 SEARCH_QUERIES = [

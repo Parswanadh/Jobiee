@@ -1,7 +1,7 @@
 from google import genai
+from env_loader import get_gemini_key
 
-key = "AIzaSyDegwv4eF07XkrBeJiiVZWYZ6NS0ZV7Pnk" # Venkata parswanadh
-client = genai.Client(api_key=key)
+client = genai.Client(api_key=get_gemini_key())
 
 try:
     print("Listing available models:")

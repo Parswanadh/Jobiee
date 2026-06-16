@@ -5,7 +5,7 @@ import argparse
 from db import DB
 from dev_discovery.dedup import dedup
 from dev_discovery.scorer import score_all
-from dev_discovery.sources import github, conferences, career_pages
+from dev_discovery.sources import github, github_orgs, conferences, career_pages
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -16,6 +16,7 @@ def run(limit_per_source: int = 50, dry_run: bool = False) -> int:
 
     all_devs = []
     all_devs.extend(github.discover(limit=limit_per_source))
+    all_devs.extend(github_orgs.discover(limit=limit_per_source))
     all_devs.extend(conferences.discover(limit=limit_per_source))
     all_devs.extend(career_pages.discover(limit=limit_per_source))
 

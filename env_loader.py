@@ -96,6 +96,10 @@ def get_nvidia_base_url() -> str:
     )
 
 
+def get_github_token() -> str:
+    return os.environ.get("GITHUB_TOKEN", "")
+
+
 def get_smtp_password() -> str:
     return os.environ.get("SMTP_PASSWORD", "")
 

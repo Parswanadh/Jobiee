@@ -2,9 +2,10 @@ import os
 import json
 from google import genai
 from openai import OpenAI
+from env_loader import get_gemini_key, get_nvidia_api_key, get_nvidia_base_url
 
-key_gemini = "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg"
-key_nim = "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"
+key_gemini = get_gemini_key()
+key_nim = get_nvidia_api_key()
 
 # 1. Test gemini-2.5-pro
 print("Testing gemini-2.5-pro...")
@@ -34,7 +35,7 @@ except Exception as e:
 
 # 3. Test NIM Llama 3.3 with rich technical instructions
 print("\nTesting NIM Llama 3.3 with structural prompt...")
-client_nim = OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=key_nim)
+client_nim = OpenAI(base_url=get_nvidia_base_url(), api_key=key_nim)
 
 prompt = """You are an enthusiastic, passionate college student.
 Write a highly detailed, technically competent, polite, and requesting cold email to Raghu (founder of Yellow.ai) applying for an 'AI Agents & LangGraph Systems Intern' role.

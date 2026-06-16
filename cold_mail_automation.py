@@ -16,6 +16,7 @@ import time
 import random
 import re
 import smtplib
+import threading
 from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -55,12 +56,14 @@ def _get_gemini_keys():
     return _GEMINI_KEYS_CACHE
 
 current_key_index = 0
+_key_lock = threading.Lock()
 
 def get_next_gemini_client():
     global current_key_index
     keys = _get_gemini_keys()
-    key = keys[current_key_index]
-    current_key_index = (current_key_index + 1) % len(keys)
+    with _key_lock:
+        key = keys[current_key_index]
+        current_key_index = (current_key_index + 1) % len(keys)
     return genai.Client(api_key=key), key
 
 def get_founder_name(company_name, nim_key=None):

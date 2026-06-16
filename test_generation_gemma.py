@@ -1,7 +1,7 @@
 from google import genai
+from env_loader import get_gemini_key
 
-key = "AIzaSyBn_4twFoS-EDdkgpqYDybtpnJtzQ_z2lM" # Venkata
-client = genai.Client(api_key=key)
+client = genai.Client(api_key=get_gemini_key())
 
 try:
     print("Testing gemma-4-31b-it generation...")

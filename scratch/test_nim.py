@@ -1,18 +1,14 @@
 import os
 import sys
 from openai import OpenAI
+from env_loader import get_nvidia_api_key, get_nvidia_base_url
 
-# Insert user_profile path relative to workspace
-sys.path.append(os.path.abspath("."))
-from agentic_outreach_pipeline import load_profile
-
-profile = load_profile()
-nim_key = profile.get("api_keys", {}).get("nvidia_api_key")
+nim_key = get_nvidia_api_key()
 print(f"Using NVIDIA NIM key: {nim_key[:10]}...")
 
 try:
     client = OpenAI(
-        base_url="https://integrate.api.nvidia.com/v1",
+        base_url=get_nvidia_base_url(),
         api_key=nim_key
     )
     print("Sending request...")

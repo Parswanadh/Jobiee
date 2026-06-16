@@ -1,8 +1,8 @@
 import os
 from openai import OpenAI
+from env_loader import get_nvidia_api_key, get_nvidia_base_url
 
-key = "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"
-client = OpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=key)
+client = OpenAI(base_url=get_nvidia_base_url(), api_key=get_nvidia_api_key())
 
 models = [
     "meta/llama-3.3-70b-instruct",

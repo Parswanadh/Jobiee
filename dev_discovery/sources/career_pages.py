@@ -1,9 +1,19 @@
-"""Crawl company career/team pages for senior dev names + emails."""
+"""
+SCOPE: Company team/career pages via Playwright.
+Finds senior engineers listed on specific company websites.
+Non-overlap: Only people listed on company career/team pages.
+Did not find via GitHub topic search or paper authorship.
+"""
 
 import re
+import os
+import sys
 import logging
 from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from scraper import clean_email
 
 logger = logging.getLogger(__name__)
 
@@ -17,9 +27,9 @@ TARGET_COMPANIES = [
 def _find_emails_in_page(html: str) -> list[str]:
     emails = set()
     for match in re.findall(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,7}\b', html):
-        if any(k in match.lower() for k in ["jane.doe", "john.doe", "example.com", "yourcompany"]):
-            continue
-        emails.add(match.lower())
+        cleaned = clean_email(match)
+        if cleaned:
+            emails.add(cleaned)
     return list(emails)
 
 

@@ -1,20 +1,12 @@
 from google import genai
+from env_loader import get_gemini_keys
 
-GEMINI_KEYS_POOL = [
-    "AIzaSyDegwv4eF07XkrBeJiiVZWYZ6NS0ZV7Pnk", # Venkata parswanadh
-    "AIzaSyBu4nmY9qjs6GxaV0Gx9dNhKEKqMDA_KlM", # balcha parshu
-    "AIzaSyCsVEQQZQDCTtDpHwxualG0UqIIk1DJLfg", # king
-    "AIzaSyCgdgMEHk51PFKQ2Qn_4yOQ_gO6LugTLTw", # orange parshu
-    "AIzaSyBEsgRnihOCQmE8bxD_oUSa-2OAuXCg8Qw", # parshu replies
-    "AIzaSyCFK8ILELiLPRrcAxrjtmwcaqjL4_Fy5p4", # thunder
-    "AIzaSyBn_4twFoS-EDdkgpqYDybtpnJtzQ_z2lM"  # Venkata
-]
+keys = get_gemini_keys()
+names = [f"key-{i}" for i in range(len(keys))]
 
-names = ["Venkata parswanadh", "balcha parshu", "king", "orange parshu", "parshu replies", "thunder", "Venkata"]
-
-for idx, (key, name) in enumerate(zip(GEMINI_KEYS_POOL, names)):
+for idx, key in enumerate(keys):
     key_masked = key[:6] + "..." + key[-6:]
-    print(f"\n[{idx}] Testing key: {name} ({key_masked})...")
+    print(f"\n[{idx}] Testing key: {names[idx]} ({key_masked})...")
     client = genai.Client(api_key=key)
     try:
         response = client.models.generate_content(

@@ -1,4 +1,9 @@
-"""Search GitHub for senior engineers / staff / principal / head / vp / cto by topic."""
+"""
+SCOPE: Independent senior engineers by tech topic on GitHub.
+Finds capable-but-not-famous devs (followers 50-500) with senior titles in bio.
+Non-overlap: Only people discoverable via GitHub repo topic search.
+Does NOT look at company org membership (handled by github_orgs.py).
+"""
 
 import re
 import requests
@@ -8,9 +13,9 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-SENIOR_TITLES = [
+SENIOR_SIGNALS = [
     "senior", "staff", "principal", "distinguished", "fellow",
-    "head of", "vp", "vice president", "director", "cto",
+    "head of", "vp ", "vice president", "director", "cto",
     "chief", "founder", "co-founder", "lead", "architect",
     "manager", "technical lead",
 ]
@@ -21,34 +26,56 @@ GITHUB_TOPICS = [
 ]
 
 
-def _is_senior_profile(data: dict) -> bool:
+def _headers() -> dict:
+    headers = {"Accept": "application/vnd.github.v3+json"}
+    token = None
+    try:
+        from env_loader import get_github_token
+        token = get_github_token()
+    except Exception:
+        pass
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def _is_senior(data: dict) -> bool:
     bio = (data.get("bio") or "").lower()
     company = (data.get("company") or "").lower()
     combined = f"{bio} {company}"
-    return any(t in combined for t in SENIOR_TITLES) or data.get("followers", 0) > 100
+    return (
+        any(t in combined for t in SENIOR_SIGNALS)
+        and data.get("followers", 0) >= 50
+        and data.get("followers", 0) <= 500
+        and data.get("public_repos", 0) >= 3
+    )
 
 
 def _extract_role(data: dict) -> str:
     bio = data.get("bio") or ""
-    for t in ["Chief ", "VP ", "Vice President ", "Director ", "Head of ",
-              "Principal ", "Distinguished ", "Staff ", "Senior ", "Founder ",
-              "CTO ", "Co-founder ", "Lead "]:
-        if t.lower() in bio.lower():
-            match = re.search(rf'{t}[^,\n.]*', bio, re.IGNORECASE)
-            if match:
-                return match.group().strip()
-    return "Senior Engineer"
+    for prefix in [
+        "Chief ", "VP ", "Vice President ", "Director ", "Head of ",
+        "Principal ", "Distinguished ", "Staff ", "Senior ", "Founder ",
+        "CTO ", "Co-founder ", "Lead ", "Architect ",
+    ]:
+        if prefix.lower() in bio.lower():
+            m = re.search(rf'{prefix}[^,\n.]*', bio, re.IGNORECASE)
+            if m:
+                return m.group().strip()
+    company = data.get("company") or ""
+    return f"Senior Engineer{' at ' + company if company else ''}"
 
 
 def search_users_by_topic(topic: str, per_page: int = 30, max_pages: int = 2) -> list[dict]:
+    """Search GitHub for users with senior signals + topic expertise. Returns detailed profiles."""
     users = []
-    qualifiers = f"followers:>100 repos:>5"
+    qualifiers = "followers:50..500 repos:>3"
     for page in range(1, max_pages + 1):
         try:
             resp = requests.get(
                 "https://api.github.com/search/users",
                 params={"q": f"{topic} {qualifiers}", "per_page": per_page, "page": page},
-                headers={"Accept": "application/vnd.github.v3+json"},
+                headers=_headers(),
                 timeout=10,
             )
             if resp.status_code != 200:
@@ -61,7 +88,7 @@ def search_users_by_topic(topic: str, per_page: int = 30, max_pages: int = 2) ->
                 detail = _fetch_user_detail(item["login"], topic)
                 if detail:
                     users.append(detail)
-            time.sleep(1)
+            time.sleep(0.5)
         except Exception as e:
             logger.error(f"GitHub search failed for topic={topic}: {e}")
             break
@@ -72,26 +99,27 @@ def _fetch_user_detail(login: str, topic: str = "") -> Optional[dict]:
     try:
         resp = requests.get(
             f"https://api.github.com/users/{login}",
-            headers={"Accept": "application/vnd.github.v3+json"},
+            headers=_headers(),
             timeout=10,
         )
         if resp.status_code != 200:
             return None
         data = resp.json()
-        if not _is_senior_profile(data):
+        if not _is_senior(data):
             return None
+        followers = data.get("followers", 0)
         return {
             "full_name": data.get("name") or login,
             "email": data.get("email") or "",
             "company": data.get("company") or "",
             "role": _extract_role(data),
-            "expertise_tags": f"{topic}",
-            "tier": 2 if data.get("followers", 0) > 500 else 3,
+            "expertise_tags": topic,
+            "tier": 3,
             "source": "github",
             "profile_url": data["html_url"],
         }
     except Exception as e:
-        logger.error(f"Failed to fetch user detail for {login}: {e}")
+        logger.error(f"Failed to fetch {login}: {e}")
         return None
 
 
@@ -101,7 +129,7 @@ def discover(limit: int = 100) -> list[dict]:
     for topic in GITHUB_TOPICS:
         if len(results) >= limit:
             break
-        logger.info(f"Searching GitHub senior profiles for topic: {topic}")
+        logger.info(f"[github] topic={topic} followers=50..500")
         for dev in search_users_by_topic(topic):
             email = dev.get("email", "")
             if email and email in seen:
