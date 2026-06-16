@@ -23,6 +23,7 @@ from fake_useragent import UserAgent
 from colorama import Fore, Style, init
 import urllib3
 from scrapling import StealthyFetcher
+from shared.utils import clean_email
 from shared.exceptions import ScraperError
 
 init(autoreset=True)
@@ -43,7 +44,6 @@ print(Fore.CYAN + Style.BRIGHT + f"=== TARGET SHEET DETECTED: {EXCEL_FILE} ===")
 ua = UserAgent()
 
 EMAIL_REGEX = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b'
-INVALID_DOMAINS = ['.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.pdf', '.zip', '.tar', '.html', '.xml', 'min.js', 'min.css']
 
 def get_headers():
     return {
@@ -53,41 +53,7 @@ def get_headers():
         "Connection": "keep-alive"
     }
 
-def clean_email(email):
-    """Clean, sanitize, and validate scraped email addresses against honeypot checks."""
-    if not email:
-        return None
-    email_lower = email.lower().strip().rstrip('.,;:-_()[]{}<> ')
-    
-    # Strip common sentence junk appended to email domain due to raw text scraping
-    # e.g., info@company.comor -> info@company.com
-    for suffix in ['.com', '.in', '.co', '.ai', '.org', '.net', '.io', '.tech']:
-        for junk in ['or', 'and', 'to', 'for', 'at', 'is', 'the', 'with']:
-            target = suffix + junk
-            if email_lower.endswith(target):
-                email_lower = email_lower.split(target)[0] + suffix
-                break
-                
-    if not re.match(r'^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,7}$', email_lower):
-        return None
-        
-    username_part = email_lower.split('@')[0]
-    domain_part = email_lower.split('@')[-1]
-    
-    # Filter static assets or libraries mistaken for emails
-    if any(domain_part.endswith(ext) or ext in domain_part for ext in INVALID_DOMAINS):
-        return None
-        
-    # Filter out known "Jane Doe" / placeholder names intentionally kept as honeypots
-    honeypots = ['jane.doe', 'john.doe', 'jane', 'john', 'j.doe', 'j-d', 'yourname', 'your.name', 'you', 'email', 'mail', 'test', 'temp', 'first.last', 'firstlast', 'placeholder', 'dummy', 'adminhead', 'academichead', 'trademarks', 'example']
-    if username_part in honeypots or any(h == username_part for h in honeypots):
-        return None
-        
-    # Filter out placeholder domains
-    if any(k in domain_part for k in ['wix', 'sentry', 'example', 'yourcompany', 'yourdomain', 'website', 'squarespace', 'shopify', 'wpengine', 'bootstrap']):
-        return None
-        
-    return email_lower
+
 
 # --- PHASE 1: Fast BeautifulSoup + Requests Crawler ---
 def crawl_company_site_requests(name, website):

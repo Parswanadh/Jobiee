@@ -28,6 +28,7 @@ from colorama import Fore, Style, init
 from google import genai
 from openai import OpenAI
 from env_loader import get_gemini_key, get_gemini_keys, get_nvidia_api_key, get_smtp_password
+from shared.utils import parse_json
 from shared.validation.verifier import generate_verified
 from shared.validation.models import InternMail
 from shared.exceptions import ScraperError
@@ -126,7 +127,7 @@ def generate_mail_gemini(profile, company, founder_name):
                 contents=prompt,
             )
             text_out = response.text.strip()
-            parsed = parse_llm_json_response(text_out)
+            parsed = parse_json(text_out)
             if parsed and parsed.get("subject") and parsed.get("body"):
                 return parsed
         except Exception as e:
@@ -139,7 +140,7 @@ def generate_mail_gemini(profile, company, founder_name):
                         model="gemini-2.5-flash",
                         contents=prompt
                     )
-                    parsed = parse_llm_json_response(response.text.strip())
+                    parsed = parse_json(response.text.strip())
                     if parsed: return parsed
                 except Exception:
                     pass
@@ -173,7 +174,7 @@ def generate_mail_nim(profile, company, founder_name, nim_key):
             verified = generate_verified(prompt, InternMail)
             return {"subject": verified.subject, "body": verified.body, "selected_projects": verified.projects_matched}
         except Exception:
-            return parse_llm_json_response(resp.choices[0].message.content.strip())
+            return parse_json(resp.choices[0].message.content.strip())
     except Exception as e:
         print(Fore.RED + f"  [NIM generation failed] {e}")
         return None
@@ -267,7 +268,7 @@ JSON:"""
                 model="gemini-2.5-flash",
                 contents=critic_prompt
             )
-            parsed_critic = parse_llm_json_response(response.text.strip())
+            parsed_critic = parse_json(response.text.strip())
             if parsed_critic and parsed_critic.get("body"):
                 body = parsed_critic.get("body")
                 print(Fore.GREEN + f"    [Cross-Validation] fact-check complete. Factual: {parsed_critic.get('is_factual')}")
@@ -355,27 +356,7 @@ Return your response in a STRICT JSON format. Do NOT wrap in markdown block. The
 JSON:"""
     return prompt
 
-def parse_llm_json_response(text):
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text).strip()
-    try:
-        data = json.loads(text)
-        if isinstance(data, dict) and "subject" in data and "body" in data:
-            return data
-    except Exception:
-        # Fallback regex parsing if JSON has formatting errors
-        try:
-            subject_match = re.search(r'"subject"\s*:\s*"(.*?)"', text)
-            body_match = re.search(r'"body"\s*:\s*"(.*?)"', text, re.DOTALL)
-            projects_match = re.search(r'"selected_projects"\s*:\s*\[(.*?)\]', text)
-            if subject_match and body_match:
-                body = body_match.group(1).replace("\\n", "\n").replace('\\"', '"')
-                subject = subject_match.group(1).replace('\\"', '"')
-                projects = [p.strip().strip('"') for p in projects_match.group(1).split(",")] if projects_match else []
-                return {"selected_projects": projects, "subject": subject, "body": body}
-        except Exception:
-            pass
-    return None
+
 
 # ─── Email Sending Engine ─────────────────────────────────────────────────────
 def send_email(profile, recipient_email, subject, body):

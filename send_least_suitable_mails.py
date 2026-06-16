@@ -20,6 +20,7 @@ from env_loader import get_gemini_keys, get_nvidia_api_key, get_nvidia_base_url,
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from shared.exceptions import ScraperError
+from shared.utils import parse_json
 
 # Set global socket timeout of 15 seconds to prevent indefinite network hangs in threads
 socket.setdefaulttimeout(15)
@@ -103,7 +104,7 @@ def generate_mail_gemini_thread(profile, company, founder_name, key):
             contents=prompt,
         )
         text_out = response.text.strip()
-        parsed = parse_llm_json_response(text_out)
+        parsed = parse_json(text_out)
         if parsed and parsed.get("subject") and parsed.get("body"):
             return parsed
     except Exception as e:
@@ -116,7 +117,7 @@ def generate_mail_gemini_thread(profile, company, founder_name, key):
                     model="gemini-2.5-flash",
                     contents=prompt
                 )
-                parsed = parse_llm_json_response(response.text.strip())
+                parsed = parse_json(response.text.strip())
                 if parsed: return parsed
             except Exception:
                 pass
@@ -206,7 +207,7 @@ JSON:"""
             model="gemini-2.5-flash",
             contents=critic_prompt
         )
-        parsed_critic = parse_llm_json_response(response.text.strip())
+        parsed_critic = parse_json(response.text.strip())
         if parsed_critic and parsed_critic.get("body"):
             body = parsed_critic.get("body")
             tprint(Fore.GREEN + f"    [Cross-Validation] Factual check completed for {mail_data.get('company_name', 'Company')}.")
@@ -290,26 +291,7 @@ Return your response in a STRICT JSON format. Do NOT wrap in markdown block. The
 JSON:"""
     return prompt
 
-def parse_llm_json_response(text):
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text).strip()
-    try:
-        data = json.loads(text)
-        if isinstance(data, dict) and "subject" in data and "body" in data:
-            return data
-    except Exception:
-        try:
-            subject_match = re.search(r'"subject"\s*:\s*"(.*?)"', text)
-            body_match = re.search(r'"body"\s*:\s*"(.*?)"', text, re.DOTALL)
-            projects_match = re.search(r'"selected_projects"\s*:\s*\[(.*?)\]', text)
-            if subject_match and body_match:
-                body = body_match.group(1).replace("\\n", "\n").replace('\\"', '"')
-                subject = subject_match.group(1).replace('\\"', '"')
-                projects = [p.strip().strip('"') for p in projects_match.group(1).split(",")] if projects_match else []
-                return {"selected_projects": projects, "subject": subject, "body": body}
-        except Exception:
-            pass
-    return None
+
 
 def send_email(profile, recipient_email, subject, body):
     settings = profile["email_settings"]

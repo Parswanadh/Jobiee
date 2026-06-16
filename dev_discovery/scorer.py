@@ -1,10 +1,9 @@
 """Score discovered devs into 3 tiers using NIM call."""
 
-import json
 import logging
-import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from shared.validation.verifier import call_nim
+from shared.utils import parse_json
 
 logger = logging.getLogger(__name__)
 
@@ -26,17 +25,7 @@ Tags: {tags}
 """
 
 
-def _parse_json(text: str) -> dict | None:
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text).strip()
-    for pat in [r"\{.*\}"]:
-        m = re.search(pat, text, re.DOTALL)
-        if m:
-            try:
-                return json.loads(m.group())
-            except Exception:
-                pass
-    return None
+
 
 
 def score_dev(dev: dict) -> dict:
@@ -50,7 +39,9 @@ def score_dev(dev: dict) -> dict:
     )
     try:
         raw = call_nim(prompt, model="meta/llama-3.3-70b-instruct")
-        data = _parse_json(raw) or {"tier": 3}
+        data = parse_json(raw)
+        if not isinstance(data, dict):
+            data = {"tier": 3}
         dev["tier"] = data.get("tier", 3)
     except Exception as e:
         logger.warning(f"Scorer failed for {dev.get('full_name')}: {e}. Default tier=3.")

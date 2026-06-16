@@ -3,14 +3,13 @@ Parallel Gemini AI enrichment — all 8 discovery prompts fire simultaneously
 using ThreadPoolExecutor across 22 CPU cores.
 """
 
-import json
 import time
-import re
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from google import genai
 from colorama import Fore, Style, init
 from config import GEMINI_API_KEY, GEMINI_MODEL, EXCEL_COLUMNS
+from shared.utils import parse_json, norm
 
 init(autoreset=True)
 
@@ -80,32 +79,7 @@ def _call_nim_fallback(prompt: str, max_tokens: int = 8192) -> str:
         return ""
 
 
-def _parse_json(text: str) -> list:
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text).strip()
-    for pattern in [r"\[.*\]", r"\{.*\}"]:
-        m = re.search(pattern, text, re.DOTALL)
-        if m:
-            try:
-                result = json.loads(m.group())
-                return result if isinstance(result, list) else [result]
-            except Exception:
-                pass
-    try:
-        return json.loads(text)
-    except Exception:
-        return []
 
-
-def _normalize(v):
-    """Coerce any value to a clean string."""
-    if isinstance(v, list):
-        return ", ".join(str(x) for x in v)
-    if isinstance(v, dict):
-        return str(v)
-    if v is None:
-        return ""
-    return str(v)
 
 
 # ─── Discovery Prompts ────────────────────────────────────────────────────────
@@ -174,7 +148,7 @@ def _run_single_discovery(task: dict) -> tuple[str, list]:
     if not raw:
         return focus, []
 
-    companies = _parse_json(raw)
+    companies = parse_json(raw)
     if not isinstance(companies, list):
         companies = []
 
@@ -182,12 +156,12 @@ def _run_single_discovery(task: dict) -> tuple[str, list]:
     for c in companies:
         if isinstance(c, dict) and c.get("name"):
             normalized.append({
-                "name":        _normalize(c.get("name", "")),
-                "website":     _normalize(c.get("website", "")),
-                "linkedin":    _normalize(c.get("linkedin", "")),
-                "description": _normalize(c.get("description", "")),
-                "type":        _normalize(c.get("type", "Startup")) or "Startup",
-                "ai_tags":     _normalize(c.get("ai_tags", "")),
+                "name":        norm(c.get("name", "")),
+                "website":     norm(c.get("website", "")),
+                "linkedin":    norm(c.get("linkedin", "")),
+                "description": norm(c.get("description", "")),
+                "type":        norm(c.get("type", "Startup")) or "Startup",
+                "ai_tags":     norm(c.get("ai_tags", "")),
                 "source":      f"Gemini AI ({focus})",
             })
     return focus, normalized
@@ -230,7 +204,7 @@ Companies:
     if not raw:
         return {}
 
-    items = _parse_json(raw)
+    items = parse_json(raw)
     result = {}
     if isinstance(items, list):
         for item in items:
@@ -271,12 +245,12 @@ def enrich_parallel(companies: list, max_workers: int = 4, batch_size: int = 12)
         key = c.get("Company Name", "").lower().strip()
         if key in enriched_map:
             e = enriched_map[key]
-            if not c.get("Website")          and e.get("website"):     c["Website"]           = _normalize(e["website"])
-            if not c.get("LinkedIn URL")     and e.get("linkedin"):    c["LinkedIn URL"]      = _normalize(e["linkedin"])
-            if not c.get("Description")      and e.get("description"): c["Description"]       = _normalize(e["description"])
-            if not c.get("AI Domain / Tags") and e.get("ai_tags"):     c["AI Domain / Tags"]  = _normalize(e["ai_tags"])
-            if not c.get("Email (if found)") and e.get("email_domain"):c["Email (if found)"]  = _normalize(e["email_domain"])
-            if not c.get("Internship / Jobs Link") and e.get("careers_url"): c["Internship / Jobs Link"] = _normalize(e["careers_url"])
+            if not c.get("Website")          and e.get("website"):     c["Website"]           = norm(e["website"])
+            if not c.get("LinkedIn URL")     and e.get("linkedin"):    c["LinkedIn URL"]      = norm(e["linkedin"])
+            if not c.get("Description")      and e.get("description"): c["Description"]       = norm(e["description"])
+            if not c.get("AI Domain / Tags") and e.get("ai_tags"):     c["AI Domain / Tags"]  = norm(e["ai_tags"])
+            if not c.get("Email (if found)") and e.get("email_domain"):c["Email (if found)"]  = norm(e["email_domain"])
+            if not c.get("Internship / Jobs Link") and e.get("careers_url"): c["Internship / Jobs Link"] = norm(e["careers_url"])
 
     tprint(Fore.GREEN + f"  [OK] Enrichment merged for {len(enriched_map)} companies")
     return companies
