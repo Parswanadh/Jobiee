@@ -1,0 +1,59 @@
+"""CLI entry point. Select pipeline stages via --stages flag.
+
+Usage:
+    python -m core.cli --stages scrape,enrich,export
+    python -m core.cli --stages discover-dev --limit 20 --dry-run
+    python -m core.cli --stages discover-incubators --dry-run
+    python -m core.cli --stages cold-mail --limit 5
+"""
+
+import argparse
+import sys
+from core.stage import Pipeline
+from core.stages import (
+    ScrapeStage, EnrichStage, ExportStage,
+    DevDiscoveryStage, IncubatorStage, ColdMailStage,
+)
+
+ALL_STAGES = {
+    "scrape": ScrapeStage,
+    "enrich": EnrichStage,
+    "export": ExportStage,
+    "discover-dev": DevDiscoveryStage,
+    "discover-incubators": IncubatorStage,
+    "cold-mail": ColdMailStage,
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="bangalore-ai")
+    parser.add_argument("--stages", default="",
+                        help="Comma-separated stage names. Empty = all stages.")
+    parser.add_argument("--limit", type=int, default=50,
+                        help="Limit per source for discovery stages")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Simulate without writing to DB/Excel")
+    parser.add_argument("--output", default="bangalore_ai_companies_enriched.xlsx",
+                        help="Output path for export stage")
+    args = parser.parse_args()
+
+    stage_names = [s.strip() for s in args.stages.split(",") if s.strip()]
+    config = {
+        "stages": stage_names, "limit": args.limit,
+        "dry_run": args.dry_run, "output": args.output,
+    }
+
+    selected = []
+    for name in (stage_names or list(ALL_STAGES.keys())):
+        cls = ALL_STAGES.get(name)
+        if not cls:
+            print(f"Unknown stage: {name}. Available: {', '.join(ALL_STAGES.keys())}")
+            sys.exit(1)
+        selected.append(cls())
+
+    pipeline = Pipeline(selected, config)
+    pipeline.run()
+
+
+if __name__ == "__main__":
+    main()

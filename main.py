@@ -156,4 +156,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--pipeline":
+        from core.cli import main as cli_main
+        sys.argv.pop(1)
+        cli_main()
+        sys.exit(0)
     main()
