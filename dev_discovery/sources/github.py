@@ -117,6 +117,8 @@ def _fetch_user_detail(login: str, topic: str = "") -> Optional[dict]:
             "tier": 3,
             "source": "github",
             "profile_url": data["html_url"],
+            "social_blog": data.get("blog") or "",
+            "social_twitter": data.get("twitter_username") or "",
         }
     except Exception as e:
         logger.error(f"Failed to fetch {login}: {e}")

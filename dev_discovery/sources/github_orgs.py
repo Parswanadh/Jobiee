@@ -104,6 +104,8 @@ def _fetch_member_detail(login: str, org: str) -> Optional[dict]:
             "tier": 3 if followers < 500 else 2,
             "source": "github_org",
             "profile_url": data["html_url"],
+            "social_blog": data.get("blog") or "",
+            "social_twitter": data.get("twitter_username") or "",
         }
     except Exception as e:
         logger.error(f"Failed to fetch member {login}@{org}: {e}")
