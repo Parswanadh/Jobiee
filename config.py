@@ -4,10 +4,14 @@ Configuration for India AI Company Scraper
 
 # -- Gemini AI Config ---------------------------------------------------------
 from env_loader import (
-    get_gemini_key, get_gemini_model,
-    get_nvidia_api_key, get_nvidia_base_url,
-    get_nim_discovery_model, get_nim_enrich_model,
-    get_nim_coldmail_model, get_nim_india_model,
+    get_gemini_key,
+    get_gemini_model,
+    get_nim_coldmail_model,
+    get_nim_discovery_model,
+    get_nim_enrich_model,
+    get_nim_india_model,
+    get_nvidia_api_key,
+    get_nvidia_base_url,
 )
 
 GEMINI_API_KEY = get_gemini_key()

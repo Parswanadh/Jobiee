@@ -3,19 +3,19 @@ Parallel web scraper for Bangalore AI companies.
 All scraping sources fire simultaneously using ThreadPoolExecutor.
 """
 
-import sys
-import time
-import random
-import traceback
-import requests
 import re
 import threading
+import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urljoin, quote_plus
+
+import requests
 from bs4 import BeautifulSoup
-from urllib.parse import quote_plus
-from fake_useragent import UserAgent
 from colorama import Fore, init
-from config import KNOWN_AI_COMPANIES_BANGALORE, REQUEST_DELAY_MIN, REQUEST_DELAY_MAX
+from fake_useragent import UserAgent
+
+from config import KNOWN_AI_COMPANIES_BANGALORE
 from shared.models import Company
 from shared.utils import clean_email
 
@@ -124,15 +124,15 @@ def _scrape_google_single(query: str) -> int:
             title = a_el.get_text(strip=True)
             snippet = snippet_el.get_text(strip=True) if snippet_el else ""
             href = a_el["href"]
-            
+
             # Resolve DuckDuckGo redirection link
             real_link = href
             if "uddg=" in href:
-                from urllib.parse import urlparse, parse_qs, unquote
+                from urllib.parse import parse_qs, unquote, urlparse
                 parsed_qs = parse_qs(urlparse(href).query)
                 real_link = parsed_qs.get("uddg", [""])[0]
                 real_link = unquote(real_link)
-                
+
             combined = (title + snippet).lower()
             if any(k in combined for k in ["ai", "artificial intelligence", "machine learning", "nlp", "computer vision", "generative ai"]):
                 name = title.split(" - ")[0].split(" | ")[0].split(" : ")[0].split("...")[0].strip()
@@ -184,13 +184,13 @@ def _scrape_internshala_single(url: str) -> int:
         if company_el:
             raw_name = company_el.get_text(strip=True)
             name = raw_name.replace("Actively hiring", "").strip()
-            
+
             role = ""
             link = ""
             if link_el:
                 role = link_el.get_text(strip=True)
                 link = "https://internshala.com" + link_el["href"]
-                
+
             if name and len(name) > 2:
                 add_company(name=name, ai_tags=role, source="Internshala")
                 key = normalize_name(name)

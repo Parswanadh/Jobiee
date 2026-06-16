@@ -2,8 +2,9 @@
 
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from shared.validation.verifier import call_nim
+
 from shared.utils import parse_json
+from shared.validation.verifier import call_nim
 
 logger = logging.getLogger(__name__)
 

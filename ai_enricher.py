@@ -3,13 +3,15 @@ Parallel Gemini AI enrichment — all 8 discovery prompts fire simultaneously
 using ThreadPoolExecutor across 22 CPU cores.
 """
 
-import time
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from colorama import Fore, Style, init
+
+from colorama import Fore, init
+
 from config import EXCEL_COLUMNS
-from shared.utils import parse_json, norm
 from llm import get_client
+from shared.utils import norm, parse_json
 
 init(autoreset=True)
 
@@ -238,13 +240,8 @@ Companies:
     raw = _call_gemini(prompt, max_tokens=2000)
     if not raw:
         return {}
-    raw = re.sub(r"```(?:json)?\s*", "", raw)
-    raw = re.sub(r"```", "", raw).strip()
-    try:
-        result = json.loads(raw)
-        return result if isinstance(result, dict) else {}
-    except Exception:
-        return {}
+    result = parse_json(raw)
+    return result if isinstance(result, dict) else {}
 
 
 def generate_subjects_parallel(companies: list, max_workers: int = 4, batch_size: int = 15) -> dict:
@@ -311,7 +308,7 @@ def run_ai_enrichment(existing_companies: list) -> tuple[list, str]:
     # Step 2 + 3: Enrichment AND subject lines in parallel using multiple threads
     all_companies = enrich_parallel(all_companies, max_workers=4, batch_size=12)
     subjects = generate_subjects_parallel(all_companies, max_workers=4, batch_size=15)
-    
+
     cold_mail = _generate_cold_mail_template()
 
     # Inject subjects into Notes column

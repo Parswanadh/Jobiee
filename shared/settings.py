@@ -13,15 +13,25 @@ Usage:
     s.known_companies  # list[dict]
 """
 
-from env_loader import (
-    get_gemini_keys, get_gemini_key, get_nvidia_api_key,
-    get_nvidia_base_url, get_smtp_password, get_github_token,
-    get_gemini_model, get_nim_discovery_model, get_nim_enrich_model,
-    get_nim_coldmail_model, get_nim_india_model,
-)
 from config import (
-    EXCEL_COLUMNS, SEARCH_QUERIES, KNOWN_AI_COMPANIES_BANGALORE,
-    REQUEST_DELAY_MIN, REQUEST_DELAY_MAX,
+    EXCEL_COLUMNS,
+    KNOWN_AI_COMPANIES_BANGALORE,
+    REQUEST_DELAY_MAX,
+    REQUEST_DELAY_MIN,
+    SEARCH_QUERIES,
+)
+from env_loader import (
+    get_gemini_key,
+    get_gemini_keys,
+    get_gemini_model,
+    get_github_token,
+    get_nim_coldmail_model,
+    get_nim_discovery_model,
+    get_nim_enrich_model,
+    get_nim_india_model,
+    get_nvidia_api_key,
+    get_nvidia_base_url,
+    get_smtp_password,
 )
 
 

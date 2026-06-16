@@ -4,8 +4,9 @@ Gemini keys are NOT tested at startup. Use tools/check_gemini_keys.py
 to test keys manually and update .env with only alive keys.
 """
 
-import os
 import logging
+import os
+
 from dotenv import load_dotenv
 
 load_dotenv()

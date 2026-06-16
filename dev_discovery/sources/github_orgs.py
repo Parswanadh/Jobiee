@@ -6,10 +6,11 @@ This finds EMPLOYEES by org membership. A person at NVIDIA who only has
 private repos won't appear in github.py but WILL appear here if org is listed.
 """
 
-import re
-import requests
 import logging
+import re
 from typing import Optional
+
+import requests
 
 logger = logging.getLogger(__name__)
 

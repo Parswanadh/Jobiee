@@ -9,13 +9,19 @@ Usage:
 
 import argparse
 import logging
+
 from core.stage import Pipeline
 from shared.exceptions import ScraperError
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 from core.stages import (
-    ScrapeStage, EnrichStage, ExportStage,
-    DevDiscoveryStage, IncubatorStage, ColdMailStage, ScholarStage,
+    ColdMailStage,
+    DevDiscoveryStage,
+    EnrichStage,
+    ExportStage,
+    IncubatorStage,
+    ScholarStage,
+    ScrapeStage,
 )
 
 ALL_STAGES = {

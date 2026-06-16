@@ -1,6 +1,6 @@
 """
 Cold Mail Automation Engine for Bangalore AI Companies
-Think like an expert automation engineer: 
+Think like an expert automation engineer:
 - Dual LLM support (Gemini + NVIDIA NIM)
 - Multiple mail providers (Resend, SendGrid, Native SMTP / Gmail App Passwords)
 - Smart Project Selection: Matches user's projects with company focus dynamically using AI
@@ -9,30 +9,32 @@ Think like an expert automation engineer:
 - Anti-Spam limits & deliverability guards
 """
 
-import os
-import sys
 import json
-import time
+import os
 import random
 import re
 import smtplib
+import sys
 import threading
+import time
 from datetime import datetime
-from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-import pandas as pd
+from email.mime.text import MIMEText
+
 import openpyxl
-from openpyxl.styles import PatternFill, Font
+import pandas as pd
 import requests
 from colorama import Fore, Style, init
 from google import genai
 from openai import OpenAI
+from openpyxl.styles import Font, PatternFill
+from shared.validation.models import InternMail
+
 from env_loader import get_gemini_key, get_gemini_keys, get_nvidia_api_key, get_smtp_password
+from excel_layout import LAYOUT
+from shared.exceptions import ScraperError
 from shared.utils import parse_json
 from shared.validation.verifier import generate_verified
-from shared.validation.models import InternMail
-from shared.exceptions import ScraperError
-from excel_layout import LAYOUT
 
 init(autoreset=True)
 
@@ -76,7 +78,7 @@ If not highly confident of a specific person, return the company name followed b
 Do not output any other text, punctuation, or explanations. Just the name.
 
 Name:"""
-    
+
     # Try rotating through Gemini keys
     keys = _get_gemini_keys()
     for i in range(len(keys)):
@@ -93,7 +95,7 @@ Name:"""
             err_str = str(ge)
             if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                 continue
-            
+
     # Fallback to NIM Llama 3.3 70B / Nemotron if NIM key is available
     from env_loader import get_nvidia_base_url
     if nim_key and "REPLACE" not in nim_key and len(nim_key) > 10:
@@ -110,14 +112,14 @@ Name:"""
                 return name
         except Exception:
             pass
-            
+
     return f"{company_name} Team"
 
 # ─── LLM Personalized Mail Generation ──────────────────────────────────────────
 def generate_mail_gemini(profile, company, founder_name):
     """Generate dynamic subject and body using Gemma-4-31b-it with round-robin Gemini keys"""
     prompt = compose_prompt(profile, company, founder_name)
-    
+
     # Try rotating through Gemini keys
     keys = _get_gemini_keys()
     for i in range(len(keys)):
@@ -145,22 +147,22 @@ def generate_mail_gemini(profile, company, founder_name):
                     if parsed: return parsed
                 except Exception:
                     pass
-                
+
     return None
 
 def generate_mail_nim(profile, company, founder_name, nim_key):
     """Generate dynamic subject and body using NVIDIA NIM Mistral Large 3"""
-    from env_loader import get_nvidia_base_url, get_nim_enrich_model
+    from env_loader import get_nim_enrich_model, get_nvidia_base_url
     client = OpenAI(
         base_url=get_nvidia_base_url(),
         api_key=nim_key
     )
-    
+
     prompt = compose_prompt(profile, company, founder_name)
     system_instruction = profile["email_settings"].get("custom_system_instruction", "")
-    
+
     model = get_nim_enrich_model()
-    
+
     try:
         resp = client.chat.completions.create(
             model=model,
@@ -184,9 +186,9 @@ def validate_and_sanitize_email(mail_data, profile):
     """Validate generated cold email against strict whitelist of allowed URLs and fact-check technical claims"""
     if not mail_data or not mail_data.get("body"):
         return mail_data
-        
+
     body = mail_data.get("body", "")
-    
+
     # Strictly whitelisted allowed URLs (main socials + verified live project links)
     whitelist = {
         "https://github.com/Parswanadh",
@@ -196,15 +198,15 @@ def validate_and_sanitize_email(mail_data, profile):
         "https://autogit-pgi.vercel.app",
         "https://kalanjali.roviks.com"
     }
-    
+
     # Find all links using a robust regex pattern
     links = re.findall(r'https?://[a-zA-Z0-9./_#-]+', body)
-    
+
     for link in links:
         clean_link = re.sub(r'[.,;:)\]\s]+$', '', link)
         if clean_link not in whitelist:
             print(Fore.YELLOW + f"    [Cross-Validation] Flagged unauthorized link: {clean_link}. Skipping.")
-            
+
     # Dynamically compile candidate actual factual details from user profile
     actual_details_list = []
     for p in profile.get("projects", []):
@@ -220,9 +222,9 @@ def validate_and_sanitize_email(mail_data, profile):
             for bullet in p["impact"]:
                 proj_str += f"\n    * {bullet}"
         actual_details_list.append(proj_str)
-        
+
     actual_factual_details = "\n\n".join(actual_details_list)
-            
+
     # 2. Fact-checking Critic Pass
     print(Fore.WHITE + "    [Cross-Validation] Executing LLM fact-checking verifier pass...")
     critic_prompt = f"""You are a strict technical verification agent.
@@ -274,14 +276,14 @@ JSON:"""
                 break
         except Exception:
             continue
-            
+
     mail_data["body"] = body
     return mail_data
 
 
 def compose_prompt(profile, company, founder_name):
     """Build the dynamic contextual prompt for email personalization"""
-    
+
     projects_str = ""
     for idx, p in enumerate(profile["projects"], 1):
         projects_str += f"\nProject {idx}: {p['title']}\n"
@@ -355,14 +357,14 @@ def send_email(profile, recipient_email, subject, body):
     """Robust email dispatcher supporting SMTP, Resend, and SendGrid"""
     settings = profile["email_settings"]
     provider = settings.get("provider", "smtp").lower()
-    
+
     sender_email = settings.get("sender_email")
     sender_name = settings.get("sender_name", profile["personal_info"]["full_name"])
-    
+
     if settings.get("dry_run", True):
         print(Fore.YELLOW + f"  [DRY RUN] Would send to: {recipient_email} | Subject: {subject}")
         return True, "Dry Run Mode"
-        
+
     if not recipient_email or "@" not in recipient_email:
         return False, "Invalid recipient email"
 
@@ -381,17 +383,17 @@ def send_via_smtp(settings, recipient, subject, body, sender_email, sender_name)
         smtp_port = int(settings.get("smtp_port", 587))
         username = settings.get("smtp_username", sender_email)
         password = settings.get("smtp_password") or get_smtp_password()
-        
+
         if not password:
             return False, "SMTP password / Gmail App Password is missing in config or .env"
-            
+
         msg = MIMEMultipart()
         msg['From'] = f"{sender_name} <{sender_email}>"
         msg['To'] = recipient
         msg['Subject'] = subject
-        
+
         msg.attach(MIMEText(body, 'plain', 'utf-8'))
-        
+
         server = smtplib.SMTP(smtp_server, smtp_port)
         server.starttls()
         server.login(username, password)
@@ -404,7 +406,7 @@ def send_via_smtp(settings, recipient, subject, body, sender_email, sender_name)
 def send_via_resend(api_key, recipient, subject, body, sender_email, sender_name):
     if not api_key or "REPLACE" in api_key:
         return False, "Resend API key is missing"
-    
+
     url = "https://api.resend.com/emails"
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -428,7 +430,7 @@ def send_via_resend(api_key, recipient, subject, body, sender_email, sender_name
 def send_via_sendgrid(api_key, recipient, subject, body, sender_email, sender_name):
     if not api_key or "REPLACE" in api_key:
         return False, "SendGrid API key is missing"
-        
+
     url = "https://api.sendgrid.com/v3/mail/send"
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -454,16 +456,16 @@ def update_excel_status(company_name, date_sent, status, notes):
     """Find company in spreadsheet tracker sheet and update in-place"""
     if not os.path.exists(EXCEL_FILE):
         return
-        
+
     try:
         wb = openpyxl.load_workbook(EXCEL_FILE)
-        
+
         # We need to update two sheets if possible: "🏢 All Companies" and "📧 Cold Mail Tracker"
         for sheet_name in [LAYOUT.all_companies.name, LAYOUT.tracker.name]:
             if sheet_name not in wb.sheetnames:
                 continue
             ws = wb[sheet_name]
-            
+
             # Find the header columns
             col_map = {}
             for col in range(1, ws.max_column + 1):
@@ -471,18 +473,18 @@ def update_excel_status(company_name, date_sent, status, notes):
                 header = ws.cell(row=header_row, column=col).value
                 if header:
                     col_map[header] = col
-            
+
             name_col = col_map.get("Company Name")
             status_col = col_map.get("Notes / Cold Mail Status") or col_map.get("Status")
             date_col = col_map.get("Date Sent")
             notes_col = col_map.get("Response / Notes")
-            email_col = col_map.get("Email (if found)")
-            
+            col_map.get("Email (if found)")
+
             if not name_col:
                 continue
-                
+
             start_row = LAYOUT.all_companies.data_start_row if sheet_name == LAYOUT.all_companies.name else LAYOUT.tracker.data_start_row
-            
+
             for row in range(start_row, ws.max_row + 1):
                 name_val = ws.cell(row=row, column=name_col).value
                 if name_val and str(name_val).strip().lower() == company_name.strip().lower():
@@ -496,15 +498,15 @@ def update_excel_status(company_name, date_sent, status, notes):
                         elif "Failed" in status:
                             cell.fill = PatternFill(start_color="f8d7da", end_color="f8d7da", fill_type="solid") # light red
                             cell.font = Font(name="Segoe UI", bold=True, color="721c24")
-                            
+
                     # Update Date Sent
                     if date_col:
                         ws.cell(row=row, column=date_col, value=date_sent)
-                        
+
                     # Update Notes
                     if notes_col and notes:
                         ws.cell(row=row, column=notes_col, value=notes)
-                        
+
         wb.save(EXCEL_FILE)
     except Exception as e:
         print(Fore.RED + f"  [Spreadsheet Update Error] Failed to update Excel: {e}")
@@ -700,31 +702,31 @@ def generate_html_preview(drafts):
     </header>
     <div class="container">
 """
-    
+
     for d in drafts:
         proj_tags = "".join(f'<span class="project-tag">🛠️ {p}</span>' for p in d.get("projects_selected", []))
-        
+
         html_content += f"""
         <div class="draft-card">
             <div class="company-info">
                 <div class="company-name">{d['company_name']}</div>
                 <span class="company-badge">{d['company_type']}</span>
-                
+
                 <div class="info-field">
                     <div class="info-label">Description</div>
                     <div class="info-value" style="font-size: 0.85rem; max-height: 120px; overflow-y: auto;">{d['company_desc']}</div>
                 </div>
-                
+
                 <div class="info-field">
                     <div class="info-label">AI tags / Focus</div>
                     <div class="info-value" style="font-size: 0.85rem; color: #a5b4fc;">{d['company_tags']}</div>
                 </div>
-                
+
                 <div class="info-field">
                     <div class="info-label">Outreach Channel</div>
                     <div class="info-value" style="font-size: 0.9rem; font-weight: 600; color: #2ec4b6;">📧 {d['email']}</div>
                 </div>
-                
+
                 <div class="info-field">
                     <div class="info-label">Matched Projects</div>
                     <div class="project-tags">
@@ -732,7 +734,7 @@ def generate_html_preview(drafts):
                     </div>
                 </div>
             </div>
-            
+
             <div class="email-preview">
                 <div class="email-subject">
                     <span class="subject-tag">Subject:</span>{d['subject']}
@@ -741,13 +743,13 @@ def generate_html_preview(drafts):
             </div>
         </div>
         """
-        
+
     html_content += """
     </div>
 </body>
 </html>
 """
-    
+
     with open("cold_mail_preview.html", "w", encoding="utf-8") as f:
         f.write(html_content)
     print(Fore.GREEN + Style.BRIGHT + "\n[HTML] Created gorgeous visual preview dashboard: cold_mail_preview.html")
@@ -755,13 +757,13 @@ def generate_html_preview(drafts):
 # ─── Core Workflow Pipeline ──────────────────────────────────────────────────
 def run_cold_mail_pipeline(limit=10):
     print(Fore.CYAN + Style.BRIGHT + "\n=== COLD MAIL OUTREACH AUTOMATION PIPELINE ===")
-    
+
     profile = load_user_profile()
-    
+
     # Extract API Keys from env (no secrets in profile.json)
     gemini_key = get_gemini_key() or (profile.get("api_keys", {}).get("gemini_api_key", ""))
     nim_key = get_nvidia_api_key() or (profile.get("api_keys", {}).get("nvidia_api_key", ""))
-    
+
     # Detect best model key
     llm_source = None
     if gemini_key and "REPLACE" not in gemini_key and len(gemini_key) > 10:
@@ -772,22 +774,22 @@ def run_cold_mail_pipeline(limit=10):
         print(Fore.GREEN + "  [OK] Using NVIDIA NIM (Nemotron 340B) for personalization.")
     else:
         raise ScraperError("[Error] No LLM API keys found! Set GEMINI_API_KEYS in .env")
-            
+
     if not os.path.exists(EXCEL_FILE):
         raise ScraperError(f"[Error] Scraped database '{EXCEL_FILE}' not found! Run scraper first.")
-        
+
     # Read the excel sheets using pandas
     try:
         df = pd.read_excel(EXCEL_FILE, sheet_name=LAYOUT.all_companies.name, header=LAYOUT.all_companies.header_row - 1)
     except Exception as e:
         raise ScraperError(f"[Error] Failed to read Excel database: {e}")
-        
+
     # Filtering companies that have email addresses
     companies_with_email = df[df["Email (if found)"].notna() & (df["Email (if found)"].str.strip() != "")]
-    
+
     total_emails_found = len(companies_with_email)
     print(Fore.CYAN + f"  Found {total_emails_found} companies with email addresses out of {len(df)} total.")
-    
+
     if total_emails_found == 0:
         print(Fore.YELLOW + "  [INFO] No companies have email addresses populated yet. Generating drafts for the top 5 startups for demonstration...")
         # Take first 5 startups
@@ -797,49 +799,49 @@ def run_cold_mail_pipeline(limit=10):
     else:
         # Take up to the specified limit
         target_list = companies_with_email.head(limit).to_dict(orient="records")
-        
+
     print(Fore.CYAN + f"  Preparing dynamic cold mail drafts for {len(target_list)} companies...\n")
-    
+
     drafts = []
     success_count = 0
     fail_count = 0
-    
+
     settings = profile["email_settings"]
     dry_run = settings.get("dry_run", True)
-    
+
     if not dry_run:
         print(Fore.RED + Style.BRIGHT + "  ⚠️  DRY RUN IS DISABLED! EMAILS WILL BE ACTIVELY SENT!  ⚠️\n")
         time.sleep(3) # safe buffer
-        
+
     for idx, company in enumerate(target_list, 1):
         c_name = company["Company Name"]
         c_email = company.get("Email (if found)", "")
         c_type = company.get("Type", "Startup")
-        
+
         print(Fore.WHITE + f"[{idx}/{len(target_list)}] Personalizing for {Fore.CYAN}{c_name}{Fore.WHITE} ({c_type})...")
-        
+
         # 1. Resolve founder name
         founder_name = get_founder_name(c_name, nim_key=nim_key)
-        
+
         # 2. Dynamic matching and generation
         mail_data = None
         if llm_source == "Gemini":
             mail_data = generate_mail_gemini(profile, company, founder_name)
         else:
             mail_data = generate_mail_nim(profile, company, founder_name, nim_key)
-            
+
         if not mail_data:
             print(Fore.RED + f"  [-] Failed to personalize email for {c_name}. Skipping.")
             fail_count += 1
             continue
-            
+
         # Cross-validation & Sanitization Layer
         mail_data = validate_and_sanitize_email(mail_data, profile)
-            
+
         subject = mail_data.get("subject")
         body = mail_data.get("body")
         selected_projects = mail_data.get("selected_projects", [])
-        
+
         # Save draft details for preview
         draft_record = {
             "company_name": c_name,
@@ -852,25 +854,25 @@ def run_cold_mail_pipeline(limit=10):
             "body": body
         }
         drafts.append(draft_record)
-        
+
         print(Fore.GREEN + f"  [+] Matched: {', '.join(selected_projects)}")
         print(Fore.GREEN + f"  [+] Subject: {subject}")
-        
+
         # 2. Email sending
         date_str = datetime.now().strftime("%d-%b-%Y")
         if not dry_run:
             print(Fore.YELLOW + f"  [~] Sending outreach email to {c_email}...")
             sent_ok, msg_or_err = send_email(profile, c_email, subject, body)
-            
+
             if sent_ok:
-                print(Fore.GREEN + Style.BRIGHT + f"  [SUCCESS] Email sent successfully!")
+                print(Fore.GREEN + Style.BRIGHT + "  [SUCCESS] Email sent successfully!")
                 update_excel_status(c_name, date_str, "Sent", f"Sent: {subject}")
                 success_count += 1
             else:
                 print(Fore.RED + f"  [FAILED] Send failed: {msg_or_err}")
                 update_excel_status(c_name, date_str, f"Failed: {msg_or_err[:30]}", f"Err: {msg_or_err}")
                 fail_count += 1
-                
+
             # Random Human-like delay between sends to prevent anti-spam
             sleep_time = random.uniform(settings.get("delay_min", 30), settings.get("delay_max", 90))
             if idx < len(target_list):
@@ -880,11 +882,11 @@ def run_cold_mail_pipeline(limit=10):
             # Dry Run mode logs draft statuses to Excel as well
             update_excel_status(c_name, date_str, "Draft Ready", f"Draft Subject: {subject}")
             success_count += 1
-            
+
     # Generate visual review panel
     if drafts:
         generate_html_preview(drafts)
-        
+
     print(Fore.CYAN + Style.BRIGHT + "\n=== OUTREACH PIPELINE RUN COMPLETE ===")
     print(Fore.GREEN + f"  Drafts/Emails Processed: {success_count}")
     print(Fore.RED + f"  Failed Processes: {fail_count}")

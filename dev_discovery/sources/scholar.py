@@ -5,8 +5,9 @@ Non-overlap: Only academics/researchers with published papers.
 Semantic Scholar free API: 1 req/s, no key required for low volume.
 """
 
-import time
 import logging
+import time
+
 import requests
 
 logger = logging.getLogger(__name__)

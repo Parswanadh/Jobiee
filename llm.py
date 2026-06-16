@@ -1,9 +1,9 @@
 """Unified LLM interface. One generate() method, pluggable adapters."""
 
 import logging
-from typing import Optional
-from tenacity import retry, stop_after_attempt, retry_if_exception_type, before_sleep_log
+
 from pydantic import BaseModel, ValidationError
+from tenacity import before_sleep_log, retry, retry_if_exception_type, stop_after_attempt
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +39,7 @@ class NIMAdapter(LLMAdapter):
     def _get_client(self):
         if self._client is None:
             from openai import OpenAI
+
             from env_loader import get_nvidia_api_key, get_nvidia_base_url
             self._client = OpenAI(
                 base_url=get_nvidia_base_url(),

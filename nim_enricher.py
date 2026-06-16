@@ -6,15 +6,19 @@ Uses ThreadPoolExecutor across 22 CPU cores.
 
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import concurrent.futures
+
 from colorama import Fore, init
+
 from config import (
-    NIM_DISCOVERY_MODEL, NIM_ENRICH_MODEL,
-    NIM_COLDMAIL_MODEL, NIM_INDIA_MODEL,
     EXCEL_COLUMNS,
+    NIM_COLDMAIL_MODEL,
+    NIM_DISCOVERY_MODEL,
+    NIM_ENRICH_MODEL,
+    NIM_INDIA_MODEL,
 )
-from shared.utils import parse_json, norm
 from llm import get_client
+from shared.utils import parse_json
+from shared.utils import norm, parse_json
 
 init(autoreset=True)
 
@@ -227,13 +231,8 @@ Companies:
     raw = _call_nim(NIM_INDIA_MODEL, prompt, max_tokens=2000, temperature=0.5)
     if not raw:
         return {}
-    raw = re.sub(r"```(?:json)?\s*", "", raw)
-    raw = re.sub(r"```", "", raw).strip()
-    try:
-        result = json.loads(raw)
-        return result if isinstance(result, dict) else {}
-    except Exception:
-        return {}
+    result = parse_json(raw)
+    return result if isinstance(result, dict) else {}
 
 
 def nim_india_insights_parallel(companies: list, max_workers: int = 4) -> dict:
@@ -261,7 +260,7 @@ def nim_india_insights_parallel(companies: list, max_workers: int = 4) -> dict:
 
 # ─── Cold Mail Pack (Nemotron 340B) ──────────────────────────────────────────
 def nim_generate_cold_mail_pack() -> str:
-    tprint(Fore.CYAN + f"\n[NIM] Writing 3-variant cold mail pack with Nemotron-340B...")
+    tprint(Fore.CYAN + "\n[NIM] Writing 3-variant cold mail pack with Nemotron-340B...")
     prompt = """Write a complete cold email pack for a B.Tech 2nd year Indian student
 seeking AI/ML internships (remote or onsite) at Indian companies.
 
