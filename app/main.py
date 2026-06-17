@@ -98,8 +98,7 @@ def trigger_pipeline():
         env = os.environ.copy()
         env["PIPELINE_PROGRESS_FILE"] = PROGRESS_FILE
         subprocess.Popen(
-            # ponytail: career_pages is slow (Playwright). Run through CLI for progress tracking.
-            [sys.executable, "-m", "core.cli", "--stages", "discover-dev", "--limit", "3"],
+            [sys.executable, "app/fast_pipeline.py"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             env=env,
