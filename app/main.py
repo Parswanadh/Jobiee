@@ -98,7 +98,8 @@ def trigger_pipeline():
         env = os.environ.copy()
         env["PIPELINE_PROGRESS_FILE"] = PROGRESS_FILE
         subprocess.Popen(
-            [sys.executable, "app/fast_pipeline.py"],
+            # ponytail: full pipeline, no limits. Progress shown via SSE.
+            [sys.executable, "-m", "core.cli", "--stages", "discover-dev,discover-incubators"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             env=env,
