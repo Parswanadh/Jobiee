@@ -3,6 +3,7 @@
 import argparse
 import logging
 
+from core.stage import write_progress
 from db import DB
 from dev_discovery.dedup import dedup
 from dev_discovery.scorer import score_all
@@ -17,10 +18,15 @@ def run(limit_per_source: int = 50, dry_run: bool = False) -> int:
     logger.info("Starting dev discovery...")
 
     all_devs = []
+    write_progress("discover-dev", "running", "github...")
     all_devs.extend(github.discover(limit=limit_per_source))
+    write_progress("discover-dev", "running", "github_orgs...")
     all_devs.extend(github_orgs.discover(limit=limit_per_source))
+    write_progress("discover-dev", "running", "arxiv...")
     all_devs.extend(conferences.discover(limit=limit_per_source))
+    write_progress("discover-dev", "running", "career_pages...")
     all_devs.extend(career_pages.discover(limit=limit_per_source))
+    write_progress("discover-dev", "running", "semantic_scholar...")
     all_devs.extend(scholar.discover(limit=limit_per_source))
 
     logger.info(f"Raw devs before dedup: {len(all_devs)}")

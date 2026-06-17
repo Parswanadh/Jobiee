@@ -54,7 +54,6 @@ def search_arxiv(keyword: str, max_results: int = 20) -> list[dict]:
                 })
                 if len(devs) >= 5:
                     break
-        time.sleep(3)
     except Exception as e:
         logger.error(f"arXiv search failed for {keyword}: {e}")
     return devs
@@ -72,4 +71,7 @@ def discover(limit: int = 50) -> list[dict]:
                 continue
             seen.add(key)
             results.append(dev)
+            if len(results) >= limit:
+                break
+        time.sleep(3)  # rate limit between keywords
     return results

@@ -219,9 +219,13 @@ def discover(limit: int = 50) -> list[dict]:
 
     logger.info(f"[career] Total unique companies: {len(deduped)} (from {len(all_companies)} raw)")
 
-    # Crawl career pages
+    # ponytail: Playwright crawl is slow — limit to 10 per run
+    import random
+    random.shuffle(deduped)
+    to_crawl = deduped[:min(10, limit)]
+
     results = []
-    for company in deduped:
+    for company in to_crawl:
         if len(results) >= limit:
             break
         name = company.get("name", "Unknown")

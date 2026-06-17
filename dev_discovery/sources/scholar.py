@@ -102,6 +102,8 @@ def discover(limit: int = 50) -> list[dict]:
         if len(results) >= limit:
             break
         logger.info(f"[scholar] keyword={kw}")
+        if len(results) >= limit:
+            break
         for author in search_papers(kw):
             email = author.get("email", "").lower()
             if email and email in seen_emails:
@@ -111,5 +113,5 @@ def discover(limit: int = 50) -> list[dict]:
             results.append(author)
             if len(results) >= limit:
                 break
-        time.sleep(3)  # inter-keyword rate limit
+        time.sleep(3)
     return results
