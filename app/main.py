@@ -1,6 +1,6 @@
 """FastAPI dashboard for bangalore_ai_scraper pipeline data."""
 
-import os
+import os, sys
 import json
 import time
 import subprocess
@@ -98,7 +98,8 @@ def trigger_pipeline():
         env = os.environ.copy()
         env["PIPELINE_PROGRESS_FILE"] = PROGRESS_FILE
         subprocess.Popen(
-            ["python", "-m", "core.cli", "--dry-run"],
+            # ponytail: career_pages is slow (Playwright). Run through CLI for progress tracking.
+            [sys.executable, "-m", "core.cli", "--stages", "discover-dev", "--limit", "3"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             env=env,
@@ -114,12 +115,14 @@ async def pipeline_events(request: Request):
 
     async def event_stream():
         last_size = 0
+        sent_idle = False
         while True:
             if await request.is_disconnected():
                 break
             try:
                 size = os.path.getsize(PROGRESS_FILE)
                 if size > last_size:
+                    sent_idle = False
                     with open(PROGRESS_FILE) as f:
                         f.seek(last_size)
                         new_data = f.read()
@@ -127,11 +130,14 @@ async def pipeline_events(request: Request):
                     for line in new_data.strip().split("\n"):
                         if line.strip():
                             yield f"data: {line}\n\n"
-                else:
-                    yield f"data: {json.dumps({'stage': 'waiting', 'status': 'idle', 'message': 'awaiting pipeline...'})}\n\n"
+                elif not sent_idle:
+                    sent_idle = True
+                    yield f"data: {json.dumps({'stage': 'pipeline', 'status': 'running', 'message': 'workers active...'})}\n\n"
             except FileNotFoundError:
-                yield f"data: {json.dumps({'stage': 'waiting', 'status': 'idle', 'message': 'awaiting pipeline...'})}\n\n"
-            await asyncio.sleep(1)
+                if not sent_idle:
+                    sent_idle = True
+                    yield f"data: {json.dumps({'stage': 'pipeline', 'status': 'running', 'message': 'starting workers...'})}\n\n"
+            await asyncio.sleep(3)
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
 

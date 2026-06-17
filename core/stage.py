@@ -20,6 +20,11 @@ def _write_progress(stage: str, status: str, message: str = ""):
         pass
 
 
+def write_progress(stage: str, status: str, message: str = ""):
+    """Public helper for non-Pipeline code to report progress."""
+    _write_progress(stage, status, message)
+
+
 @dataclass
 class Context:
     """Shared state passed between stages. Stages read/write data dict."""
