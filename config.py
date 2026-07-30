@@ -3,11 +3,11 @@ Configuration for India AI Company Scraper
 """
 
 # -- Gemini AI Config ---------------------------------------------------------
-GEMINI_API_KEY = "REDACTED_API_KEY"
+GEMINI_API_KEY = 
 GEMINI_MODEL   = "gemini-2.5-flash"
 
 # -- NVIDIA NIM Config ---------------------------------------------------------
-NIM_API_KEY    = "REDACTED_API_KEY"
+NIM_API_KEY    = 
 NIM_BASE_URL   = "https://integrate.api.nvidia.com/v1"
 
 # Best NIM models for different tasks (OpenAI-compatible API)
