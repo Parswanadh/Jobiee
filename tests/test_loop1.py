@@ -75,3 +75,33 @@ def test_tailor_caps_max_tokens(monkeypatch):
     monkeypatch.setattr("model_router.generate", fake_generate)
     res = resume_tailor.tailor_resume({"full_name": "T", "skills": ["python"], "target_roles": [], "projects": []}, "python role")
     assert seen["task"] == "tailor" and res["mode"] == "fallback"
+
+
+def test_router_codex_sub_detect_and_exec(monkeypatch):
+    import model_router
+
+    for k in ["OPENCODE_API_KEY", "DEEPSEEK_API_KEY", "GEMINI_API_KEYS", "NVIDIA_API_KEY", "OPENAI_API_KEY"]:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("DEEPSEEK_BASE_URL", "")
+    # fake codex binary only — no claude, no auth file, no keys
+    monkeypatch.setattr("shutil.which", lambda x: "/tmp/fakebin/codex" if x == "codex" else None)
+    monkeypatch.setattr("pathlib.Path.exists", lambda self: False)
+    monkeypatch.setattr("pipeline.env_loader.get_gemini_key", lambda: "")
+    monkeypatch.setattr("pipeline.env_loader.get_nvidia_api_key", lambda: "")
+    assert model_router.resolve_mode() == "codex_sub"
+
+    import subprocess
+
+    def fake_run(cmd, **kwargs):
+        assert cmd[:3] == ["codex", "exec", "--skip-git-repo-check"]
+
+        class R:
+            returncode = 0
+            stdout = "CODEX-OK"
+            stderr = ""
+
+        return R()
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    text, mode = model_router.generate("hello", task="score")
+    assert mode == "codex_sub" and text == "CODEX-OK"
