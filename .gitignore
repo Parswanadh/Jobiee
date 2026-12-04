@@ -38,3 +38,7 @@ agy_reports/
 scratch/
 docs/superpowers/
 .system_generated/
+
+# internal planning — local only
+docs/LOOP_PLAN.md
+docs/superpowers/

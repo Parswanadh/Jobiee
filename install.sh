@@ -45,7 +45,7 @@ fi
 
 echo ""
 echo "Done. Next:"
-echo "  source .venv/bin/activate"
+echo "  cd $DIR && source .venv/bin/activate"
 echo "  jobiee onboard"
 echo "  jobiee jobs --top 20     # or: jobiee tui  (OpenTUI approve screen)"
 echo "  jobiee dashboard --port 8000"
