@@ -3,111 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>bangalore_ai_scraper</title>
+<title>JobFinder — relevant Bangalore jobs, tailored resume</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0d1117;color:#c9d1d9;font-family:ui-monospace,'Cascadia Code','Fira Code','JetBrains Mono',monospace;font-size:13px;line-height:1.5}
-.wrap{max-width:1200px;margin:0 auto;padding:16px}
-h1{font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
-h1 span{color:#58a6ff}
-.stats{display:flex;gap:24px;margin:12px 0;font-size:12px;color:#8b949e}
-.stats strong{color:#58a6ff;font-weight:600}
-#log{border:1px solid #21262d;border-radius:6px;padding:8px;height:240px;overflow-y:auto;background:#0d1117;font-size:12px;line-height:1.6;margin:8px 0}
-#log div{margin:0}
-.log-wait{color:#8b949e}
-.log-run{color:#d29922}
-.log-done{color:#3fb950}
-.log-err{color:#f85149}
-.log-name{color:#58a6ff}
-.toolbar{display:flex;gap:8px;align-items:center;margin:8px 0}
-.btn{background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
-.btn:hover{background:#30363d}
-.btn:disabled{opacity:.5;cursor:default}
-.btn-run{background:#238636;border-color:#2ea043;color:#fff}
-.btn-run:hover{background:#2ea043}
-input,select{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;color:#c9d1d9;outline:none}
-input:focus{border-color:#58a6ff}
-.filters{display:flex;gap:12px;align-items:center;margin:4px 0 8px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0}
-th{text-align:left;padding:6px 8px;border-bottom:1px solid #21262d;color:#8b949e;font-weight:500}
-td{padding:4px 8px;border-bottom:1px solid #161b22}
-tr:hover td{background:#161b22}
-.badget{display:inline-block;padding:0 6px;border-radius:10px;font-size:11px;font-weight:600}
-.t1{background:#3fb95022;color:#3fb950}
-.t2{background:#58a6ff22;color:#58a6ff}
-.t3{background:#d2992222;color:#d29922}
-h2{font-size:14px;font-weight:600;color:#c9d1d9;margin:16px 0 4px}
-a{color:#58a6ff}
+body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:20px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+header h1{font-size:20px}
+header h1 span{color:#58a6ff}
+.sub{color:#8b949e;font-size:13px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tab{border:1px solid #30363d;background:#161b22;color:#e6edf3;border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab.active{background:#238636;border-color:#2ea043}
+.card{border:1px solid #21262d;border-radius:12px;padding:16px;background:#161b22;margin:10px 0}
+label{display:block;color:#8b949e;font-size:12px;margin:8px 0 4px}
+input,textarea,select{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;color:#e6edf3;font:inherit;font-size:13px}
+textarea{min-height:90px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+.btn{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+.btn.primary{background:#238636;border-color:#2ea043}
+.btn:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th{text-align:left;color:#8b949e;font-weight:500;padding:6px 8px;border-bottom:1px solid #21262d}
+td{padding:6px 8px;border-bottom:1px solid #161b22;vertical-align:top}
+.pill{display:inline-block;padding:0 8px;border-radius:12px;font-size:11px;font-weight:700;background:#1f6feb33;color:#79c0ff}
+pre{white-space:pre-wrap;background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;font-size:12px;max-height:380px;overflow:auto}
+.small{color:#8b949e;font-size:12px}
+.ok{color:#3fb950}.err{color:#f85149}
+#log{border:1px solid #21262d;border-radius:8px;padding:8px;height:160px;overflow:auto;background:#0d1117;font-size:12px;font-family:ui-monospace,monospace}
 </style>
 </head>
 <body>
 <div class=wrap>
-<h1>bangalore<span>_</span>ai<span>_</span>scraper</h1>
-<div class=stats id=stats>devs: <strong id=dc>-</strong> &middot; incubators: <strong id=ic>-</strong> &middot; last run: <strong id=lr>-</strong></div>
-
-<div class=toolbar>
-<button class="btn btn-run" id=run onclick=pipeline()>▶ run pipeline</button>
-<label style=color:#8b949e;font-size:12px><input type=checkbox id=auto onchange=autoReload() checked> auto-refresh</label>
-</div>
-<div id=log><div class=log-wait>pipeline idle — click run to start</div></div>
-
-<div class=filters>
-<input id=q placeholder="search name / company / email" oninput=d() style=width:280px>
-<select id=t onchange=d()><option value=>all tiers</option><option value=1>T1</option><option value=2>T2</option><option value=3>T3</option></select>
-<span id=dl style=color:#8b949e;font-size:12px></span>
-</div>
-<div style=overflow-x:auto><table><thead><tr><th>name<th>role<th>company<th>tier<th>email<th>source</thead>
-<tbody id=tb></tbody></table></div>
-
-<h2>incubators <span style=color:#8b949e;font-weight:400 id=icl></span></h2>
-<div style=overflow-x:auto><table><thead><tr><th>name<th>type<th>benefits<th>link</thead>
-<tbody id=ib></tbody></table></div>
+<header><h1>Job<span>Finder</span></h1><span class=small>Tell about yourself → relevant jobs → approve → tailored resume + outreach</span></header>
+<div class=sub>Single command: <code>curl -fsSL https://github.com/Parswanadh/bangalore_ai_scraper/raw/main/install.sh | bash</code> &nbsp;·&nbsp; then <code>jobfinder onboard && jobfinder dashboard</code></div>
+<div class=tabs>
+<button class=tab active data-t=profile>1 · Profile</button>
+<button class=tab data-t=jobs>2 · Jobs</button>
+<button class=tab data-t=tailor>3 · Tailor resume</button>
+<button class=tab data-t=devs>Devs / Pipeline</button>
 </div>
 
+<section id=t-profile class=card>
+<h3>Tell about yourself</h3>
+<p class=small>Upload resume PDF (auto-extracts skills) or fill manually. Stored locally in <code>~/.jobfinder/profile.json</code>.</p>
+<div class=row>
+<div><label>Full name</label><input id=p-name></div>
+<div><label>Email</label><input id=p-email></div>
+</div>
+<label>Target roles (comma separated)</label><input id=p-roles placeholder="AI/ML Intern, Backend Intern">
+<label>Skills (comma separated)</label><input id=p-skills placeholder="python, pytorch, fastapi">
+<label>Interests</label><input id=p-interests placeholder="llm, robotics">
+<div class=row>
+<div><label>Location</label><input id=p-loc value="Bengaluru"></div>
+<div><label>Resume PDF</label><input type=file id=p-file accept=".pdf"></div>
+</div>
+<div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" onclick=saveProfile()>Save profile</button><span id=p-msg class=small></span></div>
+</section>
+
+<section id=t-jobs class=card style=display:none>
+<h3>Relevant jobs for you</h3>
+<p class=small>Ranked by skill/role overlap. Tick to approve, then tailor or send.</p>
+<div><button class="btn primary" onclick=loadJobs()>Refresh matches</button> <span id=j-msg class=small></span></div>
+<table><thead><tr><th><th>Score<th>Title<th>Company<th>Location<th>Matched</thead><tbody id=j-tb></tbody></table>
+<div style=margin-top:8px><button class=btn onclick=copyApproved()>Copy approved (for tailor)</button> <span id=j-cp class=small></span></div>
+</section>
+
+<section id=t-tailor class=card style=display:none>
+<h3>Auto-tailor resume to a JD</h3>
+<p class=small>Paste job description → tailored markdown + match score + missing skills. Works offline; better with API keys.</p>
+<label>Job description</label><textarea id=t-jd placeholder="Paste JD here…"></textarea>
+<div style=margin:8px 0><button class="btn primary" onclick=doTailor()>Tailor resume</button> <button class=btn onclick=dlTailor()>Download .md</button> <span id=t-msg class=small></span></div>
+<pre id=t-out>—</pre>
+</section>
+
+<section id=t-devs class=card style=display:none>
+<h3>Dev discovery / pipeline (legacy)</h3>
+<div><button class="btn primary" id=run onclick=pipeline()>▶ run pipeline</button></div>
+<div id=log style=margin-top:8px><div>idle</div></div>
+<div class=small id=stats style=margin-top:8px></div>
+<table><thead><tr><th>name<th>role<th>company<th>tier<th>email</thead><tbody id=d-tb></tbody></table>
+</section>
+</div>
 <script>
-let evt=null
-function L(html){let e=document.getElementById('log');e.innerHTML+='<div>'+html+'</div>';e.scrollTop=e.scrollHeight}
-async function pipeline(){
-  let btn=document.getElementById('run');btn.disabled=true;btn.innerHTML='⏳ running...'
-  document.getElementById('log').innerHTML=''
-  if(evt)evt.close()
-  await fetch('/api/pipeline',{method:'POST'})
-  evt=new EventSource('/api/pipeline/events')
-  evt.onmessage=function(e){
-    let d=JSON.parse(e.data)
-    if(d.status=='running') L('<span class=log-run>▶</span> <span class=log-name>'+d.stage+'</span> '+(d.message||''))
-    else if(d.status=='done') L('<span class=log-done>✔</span> '+d.stage+' done')
-    else if(d.status=='error') L('<span class=log-err>✘</span> '+d.stage+' '+d.message)
-    if(d.stage=='pipeline'&&d.status=='done'){
-      evt.close();btn.disabled=false;btn.innerHTML='▶ run pipeline'
-      L('<div style=color:#3fb950;font-weight:600>✔ pipeline complete</div>');s()
-    }
-  }
-  evt.onerror=()=>{setTimeout(()=>{btn.disabled=false;btn.innerHTML='▶ run pipeline'},5000)}
-}
-
-async function s(){
-  let r=await fetch('/api/stats'),d=await r.json()
-  document.getElementById('dc').textContent=d.dev_count
-  document.getElementById('ic').textContent=d.incubator_count
-  document.getElementById('lr').textContent=d.last_run!='never'?new Date(d.last_run).toLocaleDateString():'never'
-}
-async function d(){
-  let q=document.getElementById('q').value,t=document.getElementById('t').value
-  let p=new URLSearchParams({limit:200});if(t)p.set('tier',t);if(q)p.set('q',q)
-  let r=await fetch('/api/devs?'+p),devs=await r.json()
-  document.getElementById('dl').textContent=devs.length+' devs'
-  document.getElementById('tb').innerHTML=devs.map(d=>'<tr><td>'+esc(d.full_name||'—')+'<td style=color:#8b949e>'+esc(d.role||'—')+'<td style=color:#8b949e>'+esc(d.company||'—')+'<td><span class="badget t'+(d.tier||3)+'">T'+(d.tier||3)+'</span><td style=color:#8b949e>'+esc(d.email||'—')+'<td style=color:#8b949e;font-size:11px>'+esc(d.source||'—')+'</tr>').join('')
-}
-async function i(){
-  let r=await fetch('/api/incubators?limit=200'),incs=await r.json()
-  document.getElementById('icl').textContent='('+incs.length+')'
-  document.getElementById('ib').innerHTML=incs.map(x=>'<tr><td>'+esc(x.name)+'<td style=color:#8b949e>'+esc(x.type||'—')+'<td style=color:#8b949e;font-size:11px>'+esc((x.benefits||'').slice(0,100))+'<td><a href="'+esc(x.application_url||'#')+'" target=_blank>→</a></tr>').join('')
-}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-let at=null
-function autoReload(){let c=document.getElementById('auto').checked;clearInterval(at);if(c)at=setInterval(()=>{s();d();i()},10000)}
-s();d();i();autoReload()
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['profile','jobs','tailor','devs'].forEach(t=>document.getElementById('t-'+t).style.display=(t===b.dataset.t?'':'none'))});
+async function loadProfile(){let r=await fetch('/api/profile');if(!r.ok)return;let p=await r.json();document.getElementById('p-name').value=p.full_name||'';document.getElementById('p-email').value=p.email||'';document.getElementById('p-roles').value=(p.target_roles||[]).join(', ');document.getElementById('p-skills').value=(p.skills||[]).join(', ');document.getElementById('p-interests').value=(p.interests||[]).join(', ');document.getElementById('p-loc').value=p.location||'Bengaluru'}
+async function saveProfile(){let body={full_name:document.getElementById('p-name').value,email:document.getElementById('p-email').value,target_roles:document.getElementById('p-roles').value.split(',').map(s=>s.trim()).filter(Boolean),skills:document.getElementById('p-skills').value.split(',').map(s=>s.trim()).filter(Boolean),interests:document.getElementById('p-interests').value.split(',').map(s=>s.trim()).filter(Boolean),location:document.getElementById('p-loc').value};let f=document.getElementById('p-file').files[0];if(f){let fd=new FormData();fd.append('file',f);let r=await fetch('/api/upload-resume',{method:'POST',body:fd});let j=await r.json();document.getElementById('p-msg').textContent=r.ok||r.status==='ok'?('Resume parsed: '+j.chars+' chars'):(j.detail||'upload failed');if(j.profile)body=j.profile}
+let r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});document.getElementById('p-msg').textContent=r.ok?'Saved ✓':"Save failed"}
+async function loadJobs(){let r=await fetch('/api/jobs/matched?top=20');let j=await r.json();document.getElementById('j-msg').textContent='for '+(j.profile.full_name||'you');document.getElementById('j-tb').innerHTML=j.jobs.map((x,i)=>'<tr><td><input type=checkbox data-i='+i+' checked><td><span class=pill>'+x.match_score+'</span><td>'+esc(x.title)+'<td>'+esc(x.company)+'<td>'+esc(x.location||'')+'<td style=color:#8b949e>'+esc((x.matched||[]).join(', '))+'</tr>').join('');window._jobs=j.jobs}
+function copyApproved(){let rows=[...document.querySelectorAll('#j-tb input:checked')].map(c=>window._jobs[+c.dataset.i]);let t=rows.map(x=>x.title+' @ '+x.company+': '+(x.description||'')).join('\n');navigator.clipboard&&navigator.clipboard.writeText(t);document.getElementById('t-jd').value=t.slice(0,3000);document.getElementById('j-cp').textContent=rows.length+' approved → pasted to Tailor tab'}
+async function doTailor(){let jd=document.getElementById('t-jd').value;document.getElementById('t-msg').textContent='working…';let r=await fetch('/api/tailor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jd})});let j=await r.json();document.getElementById('t-msg').textContent='score '+j.match_score+' ('+(j.mode||'')+') missing: '+(j.missing_skills||[]).slice(0,8).join(', ');document.getElementById('t-out').textContent=j.markdown||JSON.stringify(j)}
+function dlTailor(){let blob=new Blob([document.getElementById('t-out').textContent],{type:'text/markdown'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tailored_resume.md';a.click()}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+let evt=null;function L(h){let e=document.getElementById('log');e.innerHTML+='<div>'+h+'</div>';e.scrollTop=e.scrollHeight}
+async function pipeline(){document.getElementById('log').innerHTML='';if(evt)evt.close();await fetch('/api/pipeline',{method:'POST'});evt=new EventSource('/api/pipeline/events');evt.onmessage=e=>{let d=JSON.parse(e.data);L(d.stage+': '+d.status+' '+(d.message||''));if(d.stage==='pipeline'&&d.status==='done'){evt.close();stats()}}}
+async function stats(){let r=await fetch('/api/stats'),d=await r.json();document.getElementById('stats').textContent='devs '+d.dev_count+' · incubators '+d.incubator_count;let q=await (await fetch('/api/devs?limit=50')).json();document.getElementById('d-tb').innerHTML=q.map(x=>'<tr><td>'+esc(x.full_name)+'<td>'+esc(x.role)+'<td>'+esc(x.company)+'<td>'+x.tier+'<td>'+esc(x.email)).join('')}
+loadProfile();stats();
 </script>
 </body>
 </html>

@@ -25,6 +25,7 @@ from core.stages import (
     DevDiscoveryStage,
     EnrichStage,
     ExportStage,
+    HardwareResearchStage,
     IncubatorStage,
     ScholarStage,
     ScrapeStage,
@@ -38,6 +39,7 @@ ALL_STAGES = {
     "discover-incubators": IncubatorStage,
     "cold-mail": ColdMailStage,
     "discover-scholar": ScholarStage,
+    "discover-hardware": HardwareResearchStage,
 }
 
 

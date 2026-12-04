@@ -89,3 +89,14 @@ class ColdMailStage(Stage):
         from cold_mail_automation import run_cold_mail_pipeline
         limit = int(ctx.config.get("limit", 10))
         run_cold_mail_pipeline(limit=limit)
+
+
+class HardwareResearchStage(Stage):
+    @property
+    def name(self) -> str:
+        return "discover-hardware"
+
+    def run(self, ctx: Context) -> None:
+        from research_hardware import run_hardware_research
+        output = run_hardware_research()
+        ctx.data["hardware_research_file"] = output

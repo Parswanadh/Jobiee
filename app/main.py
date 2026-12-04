@@ -8,8 +8,8 @@ import sqlite3
 import tempfile
 import asyncio
 from pathlib import Path
-from fastapi import FastAPI, Query, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi import FastAPI, Query, Request, UploadFile, File, Form
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse, PlainTextResponse
 
 PROGRESS_FILE = os.environ.get(
     "PIPELINE_PROGRESS_FILE",
@@ -145,3 +145,79 @@ async def pipeline_events(request: Request):
 @app.get("/")
 def index():
     return FileResponse(Path(__file__).parent / "index.html")
+
+
+@app.get("/api/profile")
+def get_profile():
+    from profile_store import load_profile
+
+    return load_profile().to_dict()
+
+
+@app.post("/api/profile")
+async def save_profile_api(request: Request):
+    from profile_store import Profile, save_profile
+
+    data = await request.json()
+    p = Profile.from_dict(data)
+    save_profile(p)
+    return {"status": "saved", "profile": p.to_dict()}
+
+
+@app.post("/api/upload-resume")
+async def upload_resume(file: UploadFile = File(...)):
+    import tempfile, os
+    from profile_store import load_profile, save_profile, extract_text_from_pdf, naive_skills_from_text
+
+    suffix = Path(file.filename or "resume.pdf").suffix or ".pdf"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(await file.read())
+        tmp_path = tmp.name
+    try:
+        text = extract_text_from_pdf(tmp_path)
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except Exception:
+            pass
+    if not text:
+        return JSONResponse({"status": "error", "detail": "Could not parse PDF (install pypdf?)"}, status_code=400)
+    p = load_profile()
+    p.resume_text = text[:15000]
+    p.skills = sorted(set(p.skills) | set(naive_skills_from_text(text)))[:40]
+    save_profile(p)
+    return {"status": "ok", "chars": len(text), "skills": p.skills[:15], "profile": p.to_dict()}
+
+
+@app.get("/api/jobs/matched")
+def matched_jobs(top: int = Query(20, ge=1, le=100)):
+    from profile_store import load_profile
+    from job_matcher import rank_jobs
+    from jobfinder import _sample_jobs
+
+    profile = load_profile().to_dict()
+    return {"profile": {"full_name": profile.get("full_name", ""), "target_roles": profile.get("target_roles", [])}, "jobs": rank_jobs(profile, _sample_jobs(), top_n=top)}
+
+
+@app.post("/api/tailor")
+async def tailor_api(request: Request):
+    from profile_store import load_profile
+    from resume_tailor import tailor_resume
+
+    data = await request.json()
+    jd = str(data.get("jd", ""))
+    if not jd.strip():
+        return JSONResponse({"status": "error", "detail": "jd required"}, status_code=400)
+    res = tailor_resume(load_profile().to_dict(), jd)
+    return res
+
+
+@app.get("/api/tailor/download")
+def tailor_download(jd: str = Query("", description="JD text (URL-encoded, short)")):
+    from profile_store import load_profile
+    from resume_tailor import tailor_resume
+
+    if not jd.strip():
+        return PlainTextResponse("pass ?jd=...", status_code=400)
+    res = tailor_resume(load_profile().to_dict(), jd)
+    return PlainTextResponse(res["markdown"], media_type="text/markdown")

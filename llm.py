@@ -1,6 +1,7 @@
 """Unified LLM interface. One generate() method, pluggable adapters."""
 
 import logging
+import threading
 
 from pydantic import BaseModel, ValidationError
 from tenacity import before_sleep_log, retry, retry_if_exception_type, stop_after_attempt
@@ -44,6 +45,7 @@ class NIMAdapter(LLMAdapter):
             self._client = OpenAI(
                 base_url=get_nvidia_base_url(),
                 api_key=get_nvidia_api_key(),
+                timeout=30,
             )
         return self._client
 
@@ -59,9 +61,44 @@ class NIMAdapter(LLMAdapter):
         return resp.choices[0].message.content.strip()
 
 
+class DeepSeekAdapter(LLMAdapter):
+    _thread_local = threading.local()
+
+    def _get_client(self):
+        existing = getattr(self._thread_local, "client", None)
+        if existing is not None:
+            return existing
+        from openai import OpenAI
+
+        from env_loader import get_deepseek_api_key, get_deepseek_base_url
+        key = get_deepseek_api_key()
+        if not key:
+            raise RuntimeError("No DeepSeek API key set in .env (DEEPSEEK_API_KEY)")
+        client = OpenAI(
+            base_url=get_deepseek_base_url(),
+            api_key=key,
+            timeout=30,
+        )
+        self._thread_local.client = client
+        return client
+
+    def generate(self, prompt: str, model: str = "deepseek-v4-flash",
+                 max_tokens: int = 8192, temperature: float = 0.3) -> str:
+        client = self._get_client()
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
+        msg = resp.choices[0].message
+        content = (msg.content or "").strip()
+        return content
+
+
 class LLMClient:
     def __init__(self):
-        self._adapters = {"gemini": GeminiAdapter(), "nim": NIMAdapter()}
+        self._adapters = {"gemini": GeminiAdapter(), "nim": NIMAdapter(), "deepseek": DeepSeekAdapter()}
 
     def generate(self, prompt: str, model: str = "nim", max_tokens: int = 2048,
                  temperature: float = 0.3) -> str:

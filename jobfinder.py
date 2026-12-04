@@ -1,0 +1,290 @@
+"""jobfinder — single-command entry point for the job product.
+
+Usage:
+  jobfinder onboard        # tell about yourself (interactive + resume PDF)
+  jobfinder jobs --top 20  # fetch + rank relevant jobs
+  jobfinder tailor --jd job.txt --out tailored.md
+  jobfinder dashboard      # launch web UI (profile upload + approvals)
+  jobfinder pipeline        # legacy full pipeline (scrape/enrich/export)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+RICH_OK = False
+try:
+    from rich.console import Console
+    from rich.panel import Panel
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+    from rich.table import Table
+
+    RICH_OK = True
+    console = Console()
+except Exception:  # offline / minimal env still works
+    console = None  # type: ignore
+
+
+def _print(msg: str):
+    if RICH_OK:
+        console.print(msg)
+    else:
+        print(msg)
+
+
+def cmd_onboard(args) -> int:
+    from profile_store import (
+        extract_text_from_pdf,
+        load_profile,
+        naive_skills_from_text,
+        save_profile,
+    )
+
+    p = load_profile()
+    _print(
+        "[bold cyan]Tell about yourself[/bold cyan] (Enter to keep shown default)"
+        if RICH_OK
+        else "Tell about yourself"
+    )
+
+    def ask(label: str, default: str = "") -> str:
+        try:
+            v = input(f"{label} [{default}]: ").strip()
+        except EOFError:
+            v = ""
+        return v or default
+
+    p.full_name = ask("Full name", p.full_name)
+    p.email = ask("Email", p.email)
+    roles = ask("Target roles (comma separated)", ", ".join(p.target_roles))
+    p.target_roles = [r.strip() for r in roles.split(",") if r.strip()]
+    skills = ask("Skills (comma separated)", ", ".join(p.skills))
+    p.skills = [s.strip() for s in skills.split(",") if s.strip()]
+    interests = ask("Interests (comma separated)", ", ".join(p.interests))
+    p.interests = [s.strip() for s in interests.split(",") if s.strip()]
+    p.location = ask("Location", p.location or "Bengaluru")
+    pdf = ask("Resume PDF path (optional)", "")
+    if pdf and Path(pdf).exists():
+        text = extract_text_from_pdf(pdf)
+        if text:
+            p.resume_text = text[:15000]
+            auto = naive_skills_from_text(text)
+            merged = sorted(set(p.skills) | set(auto))[:40]
+            p.skills = merged
+            _print(
+                f"[green]Parsed resume: {len(text)} chars, skills now: {', '.join(merged[:10])}[/green]"
+                if RICH_OK
+                else f"Parsed {len(text)} chars"
+            )
+        else:
+            _print(
+                "[yellow]Could not read PDF (pypdf missing?). Skipping.[/yellow]"
+                if RICH_OK
+                else "Could not read PDF"
+            )
+    save_profile(p)
+    _print("[green]Saved profile.[/green]" if RICH_OK else "Saved profile.")
+    if RICH_OK:
+        console.print(Panel(json.dumps(p.to_dict(), indent=2)[:2000], title="profile"))
+    return 0
+
+
+def _sample_jobs() -> list[dict]:
+    # Offline-friendly sample; live scrapers plug in via --live
+    return [
+        {
+            "title": "AI/ML Intern",
+            "company": "Sarvam AI",
+            "location": "Bengaluru",
+            "description": "LLM NLP Python PyTorch internship",
+            "tags": "llm nlp python",
+            "url": "https://www.sarvam.ai",
+        },
+        {
+            "title": "Computer Vision Intern",
+            "company": "Uncanny Vision",
+            "location": "Bengaluru",
+            "description": "OpenCV Python edge-ai cameras",
+            "tags": "computer vision opencv python",
+            "url": "",
+        },
+        {
+            "title": "RTL Design Intern",
+            "company": "Ati Motors",
+            "location": "Bengaluru",
+            "description": "Verilog RTL embedded robotics",
+            "tags": "verilog rtl embedded",
+            "url": "",
+        },
+        {
+            "title": "Backend Intern (FastAPI)",
+            "company": "Postman",
+            "location": "Bengaluru / Remote",
+            "description": "Python FastAPI Docker APIs",
+            "tags": "python fastapi docker",
+            "url": "",
+        },
+        {
+            "title": "Data Science Intern",
+            "company": "Fractal",
+            "location": "Mumbai / Remote",
+            "description": "Pandas SQL ML models",
+            "tags": "pandas sql",
+            "url": "",
+        },
+    ]
+
+
+def cmd_jobs(args) -> int:
+    from job_matcher import rank_jobs
+    from profile_store import load_profile
+
+    profile = load_profile().to_dict()
+    jobs = _sample_jobs()
+    if getattr(args, "live", False):
+        # Best-effort live augmentation; never fails the command
+        try:
+            from scraper import SCRAPED_COMPANIES, run_all_scrapers
+
+            run_all_scrapers()
+            for c in list(SCRAPED_COMPANIES.values())[:100]:
+                jobs.append(
+                    {
+                        "title": "AI role",
+                        "company": c.get("Company Name", ""),
+                        "location": c.get("Location", "India"),
+                        "description": c.get("Description", ""),
+                        "tags": c.get("AI Domain / Tags", ""),
+                        "url": c.get("Website", ""),
+                    }
+                )
+        except Exception as e:
+            _print(f"Live scrape skipped: {e}")
+    ranked = rank_jobs(profile, jobs, top_n=args.top)
+    if RICH_OK:
+        table = Table(title=f"Top {len(ranked)} jobs for {profile.get('full_name') or 'you'}")
+        table.add_column("Score", justify="right")
+        table.add_column("Title")
+        table.add_column("Company")
+        table.add_column("Location")
+        table.add_column("Matched")
+        for j in ranked:
+            table.add_row(
+                str(j["match_score"]),
+                j["title"],
+                j["company"],
+                j.get("location", ""),
+                ", ".join(j.get("matched", [])[:5]),
+            )
+        console.print(table)
+    else:
+        for j in ranked:
+            print(
+                f"{j['match_score']:3d} | {j['title']} @ {j['company']} ({j.get('location', '')})"
+            )
+    out = (getattr(args, "out", "") or "").strip()
+    if out:
+        Path(out).write_text(json.dumps(ranked, indent=2, ensure_ascii=False), encoding="utf-8")
+        _print(f"Saved {len(ranked)} jobs -> {out}")
+    return 0
+
+
+def cmd_tailor(args) -> int:
+    from profile_store import load_profile
+    from resume_tailor import tailor_resume
+
+    jd = (
+        Path(args.jd).read_text(encoding="utf-8")
+        if args.jd and Path(args.jd).exists()
+        else (args.jd or "")
+    )
+    if not jd.strip():
+        # read stdin
+        if not sys.stdin.isatty():
+            jd = sys.stdin.read()
+    if not jd.strip():
+        _print("Provide --jd path-or-text or pipe JD on stdin")
+        return 2
+    profile = load_profile().to_dict()
+    with_progress = RICH_OK and sys.stdout.isatty()
+    res = None
+    if with_progress:
+        with Progress(
+            SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+        ) as prog:
+            prog.add_task("Tailoring resume…", total=None)
+            res = tailor_resume(profile, jd)
+    else:
+        res = tailor_resume(profile, jd)
+    _print(
+        f"[bold green]Match score: {res['match_score']}[/bold green] ({res.get('mode', '')})"
+        if RICH_OK
+        else f"Match score: {res['match_score']}"
+    )
+    if res.get("missing_skills"):
+        _print(f"Missing: {', '.join(res['missing_skills'][:10])}")
+    if args.out:
+        Path(args.out).write_text(res["markdown"], encoding="utf-8")
+        _print(f"Saved -> {args.out}")
+    else:
+        print(res["markdown"][:4000])
+    return 0
+
+
+def cmd_dashboard(args) -> int:
+    import uvicorn
+
+    port = int(getattr(args, "port", 8000) or 8000)
+    _print(
+        f"Starting UI at http://127.0.0.1:{port}"
+        if not RICH_OK
+        else f"[green]Starting UI at http://127.0.0.1:{port}[/green]"
+    )
+    uvicorn.run("app.main:app", host="127.0.0.1", port=port, reload=False)
+    return 0
+
+
+def cmd_pipeline(args) -> int:
+    from core.cli import main as legacy
+
+    sys.argv = ["core.cli"] + (args.rest or [])
+    legacy()
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="jobfinder", description="Find relevant jobs, tailor resume, apply with approval."
+    )
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("onboard", help="Tell about yourself (interactive)")
+    s.set_defaults(fn=cmd_onboard)
+    s = sub.add_parser("jobs", help="Fetch + rank relevant jobs")
+    s.add_argument("--top", type=int, default=20)
+    s.add_argument("--live", action="store_true", help="Also run live scrapers (slow)")
+    s.add_argument("--out", default="", help="Save ranked JSON")
+    s.set_defaults(fn=cmd_jobs)
+    s = sub.add_parser("tailor", help="Customize resume for a JD")
+    s.add_argument("--jd", default="", help="JD file path or raw text (or stdin)")
+    s.add_argument("--out", default="tailored_resume.md")
+    s.set_defaults(fn=cmd_tailor)
+    s = sub.add_parser("dashboard", help="Launch web UI")
+    s.add_argument("--port", type=int, default=8000)
+    s.set_defaults(fn=cmd_dashboard)
+    s = sub.add_parser("pipeline", help="Legacy full pipeline passthrough")
+    s.add_argument("rest", nargs=argparse.REMAINDER)
+    s.set_defaults(fn=cmd_pipeline)
+    return ap
+
+
+def main(argv=None) -> int:
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    return int(args.fn(args) or 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
