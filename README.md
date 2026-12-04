@@ -2,6 +2,8 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=110&section=header&text=Jobiee&fontSize=34&fontColor=ffffff" alt="Jobiee" />
 
+# Jobiee
+
 <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1200&color=58A6FF&center=true&vCenter=true&width=600&lines=Tell+it+who+you+are+once.;Get+ranked+Bangalore+jobs.;Approve.+Get+a+tailored+resume.;No+API+keys.+No+spam-apply." alt="typing intro" />
 
 [![ci](https://github.com/Parswanadh/Jobiee/actions/workflows/ci/badge.svg)](https://github.com/Parswanadh/Jobiee/actions)
@@ -27,7 +29,7 @@
 
 ```bash
 curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash
-source .venv/bin/activate
+cd Jobiee && source .venv/bin/activate
 jobiee onboard          # roles, skills, optional resume PDF → ~/.jobiee/profile.json
 jobiee jobs --top 20    # ranked table with scores + matched keywords
 jobiee tui               # OpenTUI approve screen (or plain `jobs` table without it)
@@ -65,6 +67,7 @@ jobiee dashboard --port 8000  # http://127.0.0.1:8000 — Profile / Jobs / Tailo
 ```
 
 `jobiee tui` keys: up/down move, space approve, enter save, q quit.
+The OpenTUI screen needs `pip install -e ".[tui]"` (Python 3.12+); without it `jobiee tui` falls back to plain `jobiee jobs`.
 Web UI in one file (`app/index.html` + `app/main.py`): upload resume → **Refresh matches** → approve → **Tailor** → download `.md`.
 No keys → full loop in fallback mode (`mode: fallback`); add keys later via `cp .env.example .env` for LLM polish.
 
