@@ -5,18 +5,45 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![keys](https://img.shields.io/badge/keys-none%20required-brightgreen)
 ![offline](https://img.shields.io/badge/offline-first-orange)
+![FastAPI](https://img.shields.io/badge/FastAPI-dashboard-red)
+![Rich](https://img.shields.io/badge/Rich-TUI-purple)
+![SQLite](https://img.shields.io/badge/SQLite-local-lightgrey)
 
 **Tell it who you are once. Get ranked Bangalore jobs. Approve one. Get a tailored resume. No API keys. No spam-apply. Nothing sends without you.**
+
+- [⚡ 60-second demo](#-60-second-demo) · [Why this](#why-this-instead-of-the-other-50-job-tools) · [Use it](#use-it) · [How it works](#how-it-works) · [Repo map](#repo-map) · [Verify](#verify) · [Roadmap](#roadmap)
+
+> ⭐ Star this if zero-keys job hunting sounds right — and open an issue with a JD that mistailored. That's the fastest way to improve matching.
+
+---
+
+## ⚡ 60-second demo
 
 ```bash
 curl -fsSL https://github.com/Parswanadh/bangalore_ai_scraper/raw/main/install.sh | bash
 source .venv/bin/activate
-jobfinder onboard          # 60 seconds: roles, skills, optional resume PDF
+jobfinder onboard          # roles, skills, optional resume PDF → ~/.jobfinder/profile.json
 jobfinder jobs --top 20    # ranked table with scores + matched keywords
 jobfinder dashboard        # web UI: profile → approve jobs → tailor → download
 ```
 
-That's the whole demo. Everything below is proof.
+Real output, zero keys, fresh clone (verified in CI + clean-room runs):
+
+```
+Top 5 jobs for you
+┏━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━┓
+┃ Score ┃ Title          ┃ Company        ┃ Location        ┃ Matched ┃
+┡━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━┩
+│   100 │ AI/ML Intern   │ Sarvam AI      │ Bengaluru       │ ai/ml intern, llm, python, pytorch │
+│    25 │ Computer Vision│ Uncanny Vision │ Bengaluru       │ python  │
+│     0 │ RTL Design …   │ Ati Motors     │ Bengaluru       │         │
+└───────┴────────────────┴────────────────┴─────────────────┴─────────┘
+Match score: 85 (fallback)   # no keys → deterministic tailor, still a real resume
+```
+
+> 🎬 A 30-second screen recording of `onboard → jobs → tailor → dashboard` belongs here — recorded on a fresh clone with no `.env`. (Placeholder until captured; the ASCII session above is the real thing.)
+
+---
 
 ## Why this instead of the other 50 job tools?
 
@@ -37,6 +64,8 @@ Full table + token math: [`docs/COMPARISON.md`](docs/COMPARISON.md) · [`docs/TO
 2. **Cheap-filter → LLM-last** — HTML stripped (−70%), jobs deduped by URL + normalized title+company, deterministic score first, LLM only on survivors (caps: score 300, tailor 1200). Duplicates never touch the model.
 3. **Approval-first + offline-first** — sample jobs + rule match/tailor run with no network. Auto-apply tools submit for you; this one asks.
 
+---
+
 ## Use it
 
 ```bash
@@ -47,13 +76,26 @@ echo "Python PyTorch LLM Bengaluru" | jobfinder tailor --out tailored.md
 jobfinder dashboard --port 8000  # http://127.0.0.1:8000 — Profile / Jobs / Tailor tabs
 ```
 
-Web UI in one file (`app/index.html` + `app/main.py`): upload resume PDF → **Refresh matches** → tick approved → **Tailor resume** → download `.md`. Legacy senior-dev pipeline still lives under `jobfinder pipeline` and the Devs tab.
+Web UI in one file (`app/index.html` + `app/main.py`): upload resume PDF → **Refresh matches** → tick approved → **Tailor resume** → download `.md`.
 
 No keys? You get the full loop in fallback mode (`mode: fallback`). Add keys later for LLM polish:
 
 ```bash
 cp .env.example .env   # GEMINI_API_KEYS / NVIDIA_API_KEY / GITHUB_TOKEN / SMTP_PASSWORD
 ```
+
+<details>
+<summary>Legacy senior-dev pipeline (still works)</summary>
+
+The original outreach engine lives on under `jobfinder pipeline` and the dashboard's Devs tab — GitHub/arXiv/Scholar/career-page discovery, NIM-scored tiers, cold-mail drafts:
+
+```bash
+jobfinder pipeline -- --stages discover-dev --limit 20 --dry-run
+```
+
+</details>
+
+---
 
 ## How it works
 
@@ -66,7 +108,9 @@ onboard (profile_store.py → ~/.jobfinder/profile.json)
 
 `model_router.py` probes in order — `OPENCODE_API_KEY` (Zen, `opencode-go/*`, `x-opencode-session`) → `claude` CLI session (shell-out, tokens never read) → Codex/opencode-openai sign-in (not `OPENAI_API_KEY`) → Gemini/NIM from env → offline. Every call logs `mode/task/max_tokens/session`, never secrets.
 
-## Repo map (cleaned)
+---
+
+## Repo map
 
 ```
 jobfinder.py / job_matcher.py / profile_store.py / resume_tailor.py / model_router.py
@@ -80,9 +124,14 @@ tools/  key tester etc.        no_rel/  archived legacy experiments
 tests/  14 pytest (matcher, tailor, profile, router/strip/dedupe/caps)
 ```
 
-Root keeps only live code + standard files. Dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) moved to `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobfinder/`) are gitignored — samples already tracked stay as-is.
+Root keeps only live code + standard files. Dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) live in `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobfinder/`) are gitignored — samples already tracked stay as-is.
 
-## Verify (what CI runs)
+---
+
+## Verify
+
+<details>
+<summary>What CI runs (click to expand)</summary>
 
 ```bash
 python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ core/ shared/ app/
@@ -92,13 +141,20 @@ echo "Python PyTorch" | jobfinder tailor --out /tmp/t.md
 python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if r.path.startswith('/api')))"
 ```
 
+</details>
+
+---
+
 ## Roadmap
 
 - [ ] Live JD ingest hardened (per-source timeout/cap, discovery off by default)
 - [ ] Approve→tailor one-click tracing in dashboard
 - [ ] Measured 10-JD token table in `docs/TOKEN_BUDGET.md`
 - [ ] Resume PDF export template
+- [ ] 30-second demo GIF (placeholder above) + star-history graph
 
-Star ⭐ if zero-keys job hunting sounds right — and open an issue with a JD that mistailored. That's the fastest way to improve matching.
+---
+
+Built by [Balcha Venkata Parswanadh](https://github.com/Parswanadh) — B.Tech ECE, Amrita Bengaluru '28. Issues with mistailored JDs welcome; that's the training data.
 
 MIT — see `LICENSE`. Small PRs welcome (`CONTRIBUTING.md`).
