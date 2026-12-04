@@ -57,3 +57,33 @@ $ python -m pytest -q
 - `test_two_stage_llm_called_only_on_survivors`: `len(calls) <= llm_top_k`, prompt has no `<`
 - `test_token_caps`: fake `generate` asserts `max_tokens <= 1200` for tailor, `<=300` for score path
 - `test_router_offline_never_requires_keys`: with clean env + no CLIs, `resolve_mode() == "offline"`, `tailor_resume` still returns markdown
+
+## Observed (live, 2026-12-04, n=10, score-only)
+
+Subscription-routed calls via `model_router.generate(prompt, task="score")`
+(mode=`claude_cli`, cap 300 enforced by router prompt-size path — this CLI has
+no `--max-tokens` flag so OUT is verbose, truncated at 12000 chars).
+`scripts/measure_tokens_live.py`, tokens estimated as chars//4. Score-task only;
+no tailor calls, no discovery.
+
+```
+cap score=300 mode=claude_cli
+jd        mode in_est out_est     ms
+ 0   claude_cli     29     435  20193
+ 1   claude_cli     25     488  47512
+ 2   claude_cli     21      89  33083
+ 3   claude_cli     22     402  41335
+ 4   claude_cli     21     372  19524
+ 5   claude_cli    295     286   9774
+ 6   claude_cli    264     475  18297
+ 7   claude_cli    233     416  22815
+ 8   claude_cli    379     510  27657
+ 9   claude_cli    379     492  25518
+
+n=10 ok=10 err=0
+mean in_est=166.8 out_est=396.5 ms=26571
+```
+
+Recompute per 100 jobs (score-only, observed means 166.8 IN + 396.5 OUT ≈
+563/job → ~56k tokens / 100 jobs). Marginal cost: $0 — subscription-routed
+`claude_cli` calls, not metered API calls.
