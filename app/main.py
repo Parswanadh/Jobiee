@@ -226,11 +226,49 @@ async def tailor_api(request: Request):
     from profile_store import load_profile
     from resume_tailor import tailor_resume
 
-    data = await request.json()
-    jd = str(data.get("jd", ""))
+    try:
+        data = await request.json()
+    except Exception:
+        return JSONResponse({"status": "error", "detail": "invalid JSON body"}, status_code=400)
+    if not isinstance(data, dict):
+        return JSONResponse({"status": "error", "detail": "invalid JSON body"}, status_code=400)
+    jd = str(data.get("jd", "") or "")
     if not jd.strip():
         return JSONResponse({"status": "error", "detail": "jd required"}, status_code=400)
-    res = tailor_resume(load_profile().to_dict(), jd)
+    try:
+        profile = load_profile().to_dict()
+    except Exception:
+        profile = {}
+    if not isinstance(profile, dict):
+        profile = {}
+    try:
+        res = tailor_resume(profile, jd)
+    except ValueError as e:
+        return JSONResponse({"status": "error", "detail": str(e) or "jd required"}, status_code=400)
+    except Exception:
+        # Missing/odd profile skills must still return fallback contract, never 500.
+        from resume_tailor import _fallback_tailor
+
+        try:
+            res = _fallback_tailor(profile, jd)
+        except Exception:
+            res = {
+                "markdown": "# Tailored Resume\n\nUnavailable — try again.",
+                "match_score": 40,
+                "missing_skills": [],
+                "mode": "fallback",
+            }
+    if not isinstance(res, dict):
+        res = {
+            "markdown": str(res),
+            "match_score": 40,
+            "missing_skills": [],
+            "mode": "fallback",
+        }
+    res.setdefault("markdown", "# Tailored Resume\n\nUnavailable — try again.")
+    res.setdefault("match_score", 40)
+    res.setdefault("missing_skills", [])
+    res.setdefault("mode", "fallback")
     return res
 
 
