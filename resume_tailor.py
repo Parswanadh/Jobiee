@@ -10,13 +10,16 @@ import re
 
 
 def compose_resume_prompt(profile: dict, jd_text: str) -> str:
+    from job_matcher import strip_html
+
+    clean_jd = strip_html(jd_text, max_chars=4000)
     skills = ", ".join(profile.get("skills", [])[:30])
     projects = "; ".join(profile.get("projects", [])[:5]) or "N/A"
     return (
         "You are an expert resume writer for Indian tech internships.\n"
         f"Candidate: {profile.get('full_name', '')} | Target: {profile.get('target_roles', [])}\n"
         f"Skills: {skills}\nProjects: {projects}\n\n"
-        f"Job description:\n{jd_text[:4000]}\n\n"
+        f"Job description:\n{clean_jd}\n\n"
         "Return STRICT JSON with keys: professional_summary (2-3 lines), "
         "tailored_projects (1-3 items with title/description), "
         "tailored_skills (list), match_score (0-100), missing_skills (list). "
@@ -67,12 +70,35 @@ def tailor_resume(profile: dict, jd_text: str, model: str = "nim") -> dict:
     """Return {markdown, match_score, missing_skills, mode}."""
     if not jd_text.strip():
         raise ValueError("JD text is empty")
+    # Route via zero-keys router first (caps: score 300, tailor 1200). Falls back offline.
+    try:
+        from model_router import cap_for_task, generate
+
+        raw, mode = generate(compose_resume_prompt(profile, jd_text), task="tailor", model=model)
+        _cap = cap_for_task("tailor")
+        from shared.utils import parse_json
+
+        data = parse_json(raw)
+        if isinstance(data, dict) and (data.get("professional_summary") or data.get("markdown")):
+            md = data.get("markdown") or (
+                f"# {profile.get('full_name', 'Candidate')}\n\n"
+                f"{data.get('professional_summary', '')}\n\n"
+                f"Skills: {', '.join(data.get('tailored_skills', []) or profile.get('skills', [])[:15])}"
+            )
+            return {
+                "markdown": str(md)[:12000],
+                "match_score": int(data.get("match_score", 60)),
+                "missing_skills": list(data.get("missing_skills", []))[:15],
+                "mode": f"llm:{mode}",
+            }
+    except Exception:
+        pass
     try:
         from llm import get_client
         from shared.utils import parse_json
 
         client = get_client()
-        raw = client.generate(compose_resume_prompt(profile, jd_text), model=model)
+        raw = client.generate(compose_resume_prompt(profile, jd_text), model=model, max_tokens=1200)
         data = parse_json(raw)
         if isinstance(data, dict) and (data.get("professional_summary") or data.get("markdown")):
             md = data.get("markdown") or (

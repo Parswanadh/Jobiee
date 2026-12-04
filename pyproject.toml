@@ -55,3 +55,6 @@ testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 include = ["core*", "shared*", "dev_discovery*", "incubator_discovery*", "app*", "tools*"]
+
+[tool.setuptools]
+py-modules = ["jobfinder", "profile_store", "job_matcher", "resume_tailor", "model_router"]

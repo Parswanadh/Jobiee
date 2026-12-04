@@ -139,11 +139,11 @@ def _sample_jobs() -> list[dict]:
 
 
 def cmd_jobs(args) -> int:
-    from job_matcher import rank_jobs
+    from job_matcher import dedupe_jobs, rank_jobs
     from profile_store import load_profile
 
     profile = load_profile().to_dict()
-    jobs = _sample_jobs()
+    jobs = dedupe_jobs(_sample_jobs())
     if getattr(args, "live", False):
         # Best-effort live augmentation; never fails the command
         try:
