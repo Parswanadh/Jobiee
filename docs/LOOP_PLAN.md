@@ -1,4 +1,4 @@
-# LOOP PLAN — bangalore_ai_scraper as standout no-extra-keys job product
+# LOOP PLAN — Jobiee as standout no-extra-keys job product
 
 Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor → dashboard works with ZERO keys; with Claude/Codex login the router uses the sub; docs/COMPARISON.md + docs/TOKEN_BUDGET.md prove standout + cheap; CI green.
 

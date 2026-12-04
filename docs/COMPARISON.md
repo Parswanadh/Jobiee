@@ -1,4 +1,4 @@
-# COMPARISON — why bangalore_ai_scraper stands out
+# COMPARISON — why Jobiee stands out
 
 > Web-verified 2026-12-04. `(unverified)` = not re-tested here; only cells below without the tag are verified.
 
@@ -6,7 +6,7 @@
 
 | Tool | Install | Sources | Matching | Tailor | Keys required | UI | Tokens/job |
 |---|---|---|---|---|---|---|---|
-| **bangalore_ai_scraper (Jobiee)** | `curl install.sh \| bash` / `pip install -e .` / docker | DDG + Internshala + career pages + GitHub/arXiv/Scholar + offline samples (Bengaluru-first) | cheap rule overlap + optional LLM polish | approval-first tailor with offline fallback | NONE (router OpenCode Zen -> Claude CLI -> Codex -> Gemini/NIM -> offline) | OpenTUI approve screen + Rich TUI + single-file dashboard | 0 offline / measured ~78 tokens per job capped (see docs/TOKEN_BUDGET.md) |
+| **Jobiee** | `curl install.sh \| bash` / `pip install -e .` / docker | DDG + Internshala + career pages + GitHub/arXiv/Scholar + offline samples (Bengaluru-first) | cheap rule overlap + optional LLM polish | approval-first tailor with offline fallback | NONE (router OpenCode Zen -> Claude CLI -> Codex -> Gemini/NIM -> offline) | OpenTUI approve screen + Rich TUI + single-file dashboard | 0 offline / measured ~78 tokens per job capped (see docs/TOKEN_BUDGET.md) |
 | JobSpy | `pip install -U python-jobspy`, Python >=3.10 | LinkedIn / Indeed / Glassdoor / ZipRecruiter verified | `(unverified)` | `(unverified)` | `(unverified)` | `(unverified)` | `(unverified)` |
 | JobFunnel | install via git URL; archived Dec 10 2025 read-only | `(unverified)` | `(unverified)` | `(unverified)` | `(unverified)` | `(unverified)` | `(unverified)` |
 | resume-matcher (srbhr) | git clone, backend uv/pip + npm frontend; needs Python 3.13+ / Node 22+ / uv | no scraper | `(unverified)` | `(unverified)` | BYOK or Ollama (e.g. gemma3:4b) | `(unverified)` | `(unverified)` |

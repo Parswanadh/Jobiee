@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=110&section=header&text=bangalore_ai_scraper&fontSize=34&fontColor=ffffff" alt="bangalore_ai_scraper" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=110&section=header&text=Jobiee&fontSize=34&fontColor=ffffff" alt="Jobiee" />
 
 <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1200&color=58A6FF&center=true&vCenter=true&width=600&lines=Tell+it+who+you+are+once.;Get+ranked+Bangalore+jobs.;Approve.+Get+a+tailored+resume.;No+API+keys.+No+spam-apply." alt="typing intro" />
 
-[![ci](https://github.com/Parswanadh/bangalore_ai_scraper/actions/workflows/ci/badge.svg)](https://github.com/Parswanadh/bangalore_ai_scraper/actions)
+[![ci](https://github.com/Parswanadh/Jobiee/actions/workflows/ci/badge.svg)](https://github.com/Parswanadh/Jobiee/actions)
 ![python](https://img.shields.io/badge/python-3.11+-blue?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![keys](https://img.shields.io/badge/keys-none%20required-brightgreen?style=flat-square)
@@ -28,7 +28,7 @@
 ## ⚡ 60-second demo
 
 ```bash
-curl -fsSL https://github.com/Parswanadh/bangalore_ai_scraper/raw/main/install.sh | bash
+curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash
 source .venv/bin/activate
 jobiee onboard          # roles, skills, optional resume PDF → ~/.jobiee/profile.json
 jobiee jobs --top 20    # ranked table with scores + matched keywords
@@ -36,7 +36,11 @@ jobiee tui               # OpenTUI approve screen (or plain `jobs` table without
 jobiee dashboard        # web UI: profile → approve jobs → tailor → download
 ```
 
-▶️ **Watch first (20s, no install): [docs/demo.mp4](docs/demo.mp4)** — onboard → ranked jobs → approved tailor, captured from real zero-keys runs.
+▶️ **Watch first (20s, no install)** — onboard → ranked jobs → approved tailor, captured from real zero-keys runs:
+
+<video src="https://raw.githubusercontent.com/Parswanadh/Jobiee/main/docs/demo.mp4" controls="controls" width="100%"></video>
+
+([docs/demo.mp4](docs/demo.mp4) if the player doesn't load)
 
 Real output, zero keys, fresh clone (verified in CI + clean-room runs):
 
@@ -56,7 +60,7 @@ Match score: 85 (fallback)   # no keys → deterministic tailor, still a real re
 
 ## Why this instead of the other 50 job tools?
 
-| | bangalore_ai_scraper | JobSpy / JobFunnel | resume-matcher | AutoJob-Finder | claude-job-hunter |
+| | Jobiee | JobSpy / JobFunnel | resume-matcher | AutoJob-Finder | claude-job-hunter |
 |---|---|---|---|---|---|
 | Install | 1 command | pip / clone | Docker / BYOK | clone + React | plugin + sub |
 | Keys required | **none** | none | BYOK / Ollama | Gemini/SMTP | Claude sub |
@@ -171,6 +175,6 @@ Built by [Balcha Venkata Parswanadh](https://github.com/Parswanadh) — B.Tech E
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Parswanadh/bangalore_ai_scraper&type=date&legend=top-left)](https://www.star-history.com/#Parswanadh/bangalore_ai_scraper&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Parswanadh/Jobiee&type=date&legend=top-left)](https://www.star-history.com/#Parswanadh/Jobiee&Date)
 
 MIT — see `LICENSE`. Small PRs welcome (`CONTRIBUTING.md`).
