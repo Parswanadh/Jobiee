@@ -1,5 +1,5 @@
 """Delegates to llm.get_client() for backward compatibility."""
-from llm import get_client
+from pipeline.llm import get_client
 
 
 def generate_verified(prompt, model_class, model="nim"):

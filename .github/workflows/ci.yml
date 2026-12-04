@@ -11,5 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install ruff pytest pypdf rich python-multipart fastapi pydantic python-dotenv tenacity beautifulsoup4 lxml
-      - run: python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ core/ shared/ app/
+      # NOTE: pipeline/ legacy engine keeps its pre-move lint scope (unlinted);
+      # product + framework stay gated.
+      - run: python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/
       - run: python -m pytest -q

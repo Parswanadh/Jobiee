@@ -50,8 +50,8 @@ def test_router_offline_no_keys(monkeypatch):
     # no opencode auth file
     monkeypatch.setattr("pathlib.Path.exists", lambda self: False)
     # simulate fresh clone: no keys in env_loader either
-    monkeypatch.setattr("env_loader.get_gemini_key", lambda: "")
-    monkeypatch.setattr("env_loader.get_nvidia_api_key", lambda: "")
+    monkeypatch.setattr("pipeline.env_loader.get_gemini_key", lambda: "")
+    monkeypatch.setattr("pipeline.env_loader.get_nvidia_api_key", lambda: "")
     assert resolve_mode() == "offline"
     # offline tailor still works
     from resume_tailor import tailor_resume

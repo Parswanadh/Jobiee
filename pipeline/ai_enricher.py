@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from colorama import Fore, init
 
-from config import EXCEL_COLUMNS
-from llm import get_client
+from pipeline.config import EXCEL_COLUMNS
+from pipeline.llm import get_client
 from shared.utils import norm, parse_json
 
 init(autoreset=True)

@@ -3,7 +3,7 @@ Configuration for India AI Company Scraper
 """
 
 # -- Gemini AI Config ---------------------------------------------------------
-from env_loader import (
+from pipeline.env_loader import (
     get_gemini_key,
     get_gemini_model,
     get_nim_coldmail_model,

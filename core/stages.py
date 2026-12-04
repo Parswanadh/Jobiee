@@ -7,7 +7,7 @@ class ScrapeStage(Stage):
         return "scrape"
 
     def run(self, ctx: Context) -> None:
-        from scraper import SCRAPED_COMPANIES, run_all_scrapers
+        from pipeline.scraper import SCRAPED_COMPANIES, run_all_scrapers
         run_all_scrapers()
         ctx.data["companies"] = list(SCRAPED_COMPANIES.values())
 
@@ -19,11 +19,11 @@ class EnrichStage(Stage):
 
     def run(self, ctx: Context) -> None:
         companies = ctx.data.get("companies", [])
-        from ai_enricher import run_ai_enrichment
+        from pipeline.ai_enricher import run_ai_enrichment
         enriched, gemini_cold_mail = run_ai_enrichment(companies)
         ctx.data["companies"] = enriched
         ctx.data["gemini_cold_mail"] = gemini_cold_mail
-        from nim_enricher import run_nim_enrichment
+        from pipeline.nim_enricher import run_nim_enrichment
         enriched2, nim_cold_mail = run_nim_enrichment(ctx.data.get("companies", []))
         ctx.data["companies"] = enriched2
         ctx.data["nim_cold_mail"] = nim_cold_mail
@@ -35,9 +35,9 @@ class ExportStage(Stage):
         return "export"
 
     def run(self, ctx: Context) -> None:
-        from excel_exporter import export_to_excel
+        from pipeline.excel_exporter import export_to_excel
         companies = ctx.data.get("companies", [])
-        output_path = ctx.config.get("output", "bangalore_ai_companies_enriched.xlsx")
+        output_path = ctx.config.get("output", "data/samples/bangalore_ai_companies_enriched.xlsx")
         export_to_excel(
             companies, output_path,
             cold_mail_template=ctx.data.get("gemini_cold_mail", ""),
@@ -86,7 +86,7 @@ class ColdMailStage(Stage):
         return "cold-mail"
 
     def run(self, ctx: Context) -> None:
-        from cold_mail_automation import run_cold_mail_pipeline
+        from pipeline.cold_mail_automation import run_cold_mail_pipeline
         limit = int(ctx.config.get("limit", 10))
         run_cold_mail_pipeline(limit=limit)
 
@@ -97,6 +97,6 @@ class HardwareResearchStage(Stage):
         return "discover-hardware"
 
     def run(self, ctx: Context) -> None:
-        from research_hardware import run_hardware_research
+        from pipeline.research_hardware import run_hardware_research
         output = run_hardware_research()
         ctx.data["hardware_research_file"] = output

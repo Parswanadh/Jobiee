@@ -10,8 +10,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from config import EXCEL_COLUMNS
-from excel_layout import LAYOUT
+from pipeline.config import EXCEL_COLUMNS
+from pipeline.excel_layout import LAYOUT
 from shared.utils import norm
 
 # ─── Color Palette ────────────────────────────────────────────────────────────

@@ -4,7 +4,7 @@ import argparse
 import logging
 
 from core.stage import write_progress
-from db import DB
+from pipeline.db import DB
 from dev_discovery.dedup import dedup
 from dev_discovery.scorer import score_all
 from dev_discovery.sources import career_pages, conferences, github, github_orgs, scholar

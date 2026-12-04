@@ -147,7 +147,7 @@ def cmd_jobs(args) -> int:
     if getattr(args, "live", False):
         # Best-effort live augmentation; never fails the command
         try:
-            from scraper import SCRAPED_COMPANIES, run_all_scrapers
+            from pipeline.scraper import SCRAPED_COMPANIES, run_all_scrapers
 
             run_all_scrapers()
             for c in list(SCRAPED_COMPANIES.values())[:100]:

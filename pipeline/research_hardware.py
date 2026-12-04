@@ -15,7 +15,12 @@ import pandas as pd
 from colorama import Fore, Style, init
 from openai import OpenAI
 
-from env_loader import get_deepseek_api_key, get_deepseek_base_url, get_nvidia_api_key, get_nvidia_base_url
+from pipeline.env_loader import (
+    get_deepseek_api_key,
+    get_deepseek_base_url,
+    get_nvidia_api_key,
+    get_nvidia_base_url,
+)
 
 init(autoreset=True)
 
@@ -279,7 +284,7 @@ def run_research(output_path=OUTPUT_FILE):
 
 
 def batch_emails(input_path=OUTPUT_FILE, dry_run=True, limit=20):
-    from cold_mail_automation import load_user_profile, send_email
+    from pipeline.cold_mail_automation import load_user_profile, send_email
 
     print(Fore.CYAN + Style.BRIGHT + "\n=== BATCH EMAILS ===")
     profile = load_user_profile()

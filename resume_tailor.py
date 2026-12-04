@@ -94,7 +94,7 @@ def tailor_resume(profile: dict, jd_text: str, model: str = "nim") -> dict:
     except Exception:
         pass
     try:
-        from llm import get_client
+        from pipeline.llm import get_client
         from shared.utils import parse_json
 
         client = get_client()
