@@ -62,14 +62,15 @@ jobiee onboard              # interactive; resume PDF auto-extracts skills
 jobiee jobs --top 20        # ranked: Score | Title | Company | Matched
 jobiee jobs --live --top 30 # + live scrapers (DDG/Internshala/careers), capped
 jobiee tui                  # OpenTUI approve screen (falls back to `jobiee jobs`)
-echo "Python PyTorch LLM Bengaluru" | jobiee tailor --out tailored.md
+echo "Python PyTorch LLM Bengaluru" | jobiee tailor --out /tmp/tailored.md
 jobiee dashboard --port 8000  # http://127.0.0.1:8000 — Profile / Jobs / Tailor tabs
 ```
 
 `jobiee tui` keys: up/down move, space approve, enter save, q quit.
 The OpenTUI screen needs `pip install -e ".[tui]"` (Python 3.12+); without it `jobiee tui` falls back to plain `jobiee jobs`.
+(Commands assume the one-command install above; on a bare checkout use `python jobiee.py …` instead.)
 Web UI in one file (`app/index.html` + `app/main.py`): upload resume → **Refresh matches** → approve → **Tailor** → download `.md`.
-No keys → full loop in fallback mode (`mode: fallback`); add keys later via `cp .env.example .env` for LLM polish.
+No keys and no AI CLIs → full loop in offline fallback (`mode: fallback`); a Claude/Codex login or keys via `cp .env.example .env` upgrades it to LLM polish.
 
 ---
 
@@ -106,8 +107,8 @@ Root keeps only the product (5 files); run outputs (`*.xlsx`, `*.db`, `.env`, `.
 <summary>What CI runs (click to expand)</summary>
 
 ```bash
-python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py jobiee_tui.py tests/ scripts/ core/ shared/ app/ pipeline/
-python -m pytest -q            # 16 passed
+python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py jobiee_tui.py tests/ scripts/ core/ shared/ app/
+python -m pytest -q            # 26 passed
 jobiee jobs --top 5
 echo "Python PyTorch" | jobiee tailor --out /tmp/t.md
 python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if r.path.startswith('/api')))"
