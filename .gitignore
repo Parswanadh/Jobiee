@@ -4,6 +4,7 @@ scratch/workflow_log.json
 .system_generated/
 .tempmediaStorage/
 *.log
+install.log
 ~$*.xlsx
 
 # Secrets — never commit API keys, passwords, or tokens
@@ -16,6 +17,23 @@ pip-log.txt
 
 # Databases (local only)
 data/*.db
+*.db
 
-# Local jobfinder state
+# Local jobfinder state + run artifacts (never public)
 .jobfinder/
+token_usage.jsonl
+tailored*.md
+ranked*.json
+top_jd.txt
+
+# Spreadsheets outputs (local runs only; already-tracked samples stay tracked)
+*.xlsx
+
+# Internal maintainer notes (product docs at root stay public:
+# README.md, COMPARISON.md, TOKEN_BUDGET.md, CONTRIBUTING.md, LICENSE)
+.planning/
+scratchpad/
+agy_reports/
+scratch/
+docs/superpowers/
+.system_generated/
