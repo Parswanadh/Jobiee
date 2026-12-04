@@ -97,6 +97,6 @@ class HardwareResearchStage(Stage):
         return "discover-hardware"
 
     def run(self, ctx: Context) -> None:
-        from pipeline.research_hardware import run_hardware_research
-        output = run_hardware_research()
+        from pipeline.research_hardware import run_research
+        output = run_research()
         ctx.data["hardware_research_file"] = output
