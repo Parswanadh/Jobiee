@@ -5,7 +5,6 @@ import os
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any
 
 PROGRESS_FILE = os.environ.get("PIPELINE_PROGRESS_FILE", "")
 
