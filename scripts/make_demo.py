@@ -36,6 +36,7 @@ DIM = (139, 148, 158)
 FONT_SIZE = 20
 PAD_X, PAD_Y = 48, 56
 LINE_H = 34
+REVEAL_S = 0.8             # seconds per revealed line
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "docs" / "demo.mp4"
@@ -152,10 +153,10 @@ def draw_end_card(font) -> Image.Image:
 
 
 def frames_for_scene(duration: float, lines) -> list[int]:
-    """Per-frame visible-line counts: reveal one line every ~0.8s, then hold."""
+    """Per-frame visible-line counts: reveal one line every REVEAL_S, then hold."""
     total = int(round(duration * FPS))
     n_lines = len(lines)
-    reveal_step = int(round(0.8 * FPS))  # 8 frames @10fps
+    reveal_step = max(1, int(round(REVEAL_S * FPS)))
     out = []
     for f in range(total):
         n_vis = min(n_lines, f // reveal_step + 1)
@@ -163,7 +164,15 @@ def frames_for_scene(duration: float, lines) -> list[int]:
     return out
 
 
-def main(out_path: Path = DEFAULT_OUT) -> None:
+def main(out_path: Path = DEFAULT_OUT, gif: bool = False) -> None:
+    global W, H, FPS, FONT_SIZE, PAD_X, PAD_Y, LINE_H, REVEAL_S
+    scenes = SCENES
+    end_card_secs = END_CARD_SECS
+    if gif:
+        W, H, FPS, FONT_SIZE = 720, 450, 5, 15
+        PAD_X, PAD_Y, LINE_H, REVEAL_S = 36, 42, 26, 0.4
+        scenes = [(d * 0.5, lines) for d, lines in SCENES]
+        end_card_secs = 2.0
     font = load_font()
     ffmpeg = find_ffmpeg()
 
@@ -178,16 +187,31 @@ def main(out_path: Path = DEFAULT_OUT) -> None:
             frame_count += 1
             img.save(str(Path(td) / f"frame_{frame_count:04d}.png"))
 
-        for duration, lines in SCENES:
+        for duration, lines in scenes:
             for n_vis in frames_for_scene(duration, lines):
                 # blink cursor ~2Hz on the active line
                 show_cursor = (frame_count % 10) < 5
                 save(draw_scene_frame(lines, n_vis, font, show_cursor))
-        for _ in range(int(round(END_CARD_SECS * FPS))):
+        for _ in range(int(round(end_card_secs * FPS))):
             save(draw_end_card(font))
 
         duration_s = frame_count / FPS
         print(f"frames: {frame_count}, duration: {duration_s:.1f}s @ {FPS}fps, size: {W}x{H}")
+
+        if gif:
+            from PIL import Image as _I  # noqa: F401 ( Pillow already imported as Image )
+
+            imgs = [ _I.open(str(Path(td) / f"frame_{i:04d}.png")).convert(
+                "P", palette=_I.ADAPTIVE, colors=64) for i in range(1, frame_count + 1) ]
+            imgs[0].save(
+                str(out_path), save_all=True, append_images=imgs[1:],
+                duration=int(1000 / FPS), loop=0, optimize=True,
+            )
+            size = out_path.stat().st_size
+            print(f"wrote {out_path} ({size / 1024:.1f} KiB, {frame_count} frames gif)")
+            if size >= 5 * 1024 * 1024:
+                print(f"WARNING: {out_path.name} is {size} bytes (>= 5MB)", file=sys.stderr)
+            return
 
         cmd = [
             ffmpeg, "-y",
@@ -209,4 +233,8 @@ def main(out_path: Path = DEFAULT_OUT) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUT)
+    args = [a for a in sys.argv[1:] if a != "--gif"]
+    if "--gif" in sys.argv:
+        main(Path(args[0]) if args else REPO_ROOT / "docs" / "demo.gif", gif=True)
+    else:
+        main(Path(args[0]) if args else DEFAULT_OUT)
