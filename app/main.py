@@ -1,15 +1,16 @@
 """FastAPI dashboard for bangalore_ai_scraper pipeline data."""
 
-import os, sys
-import json
-import time
-import subprocess
-import sqlite3
-import tempfile
 import asyncio
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
-from fastapi import FastAPI, Query, Request, UploadFile, File, Form
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse, PlainTextResponse
+
+from fastapi import FastAPI, File, Query, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 
 PROGRESS_FILE = os.environ.get(
     "PIPELINE_PROGRESS_FILE",
@@ -166,8 +167,15 @@ async def save_profile_api(request: Request):
 
 @app.post("/api/upload-resume")
 async def upload_resume(file: UploadFile = File(...)):
-    import tempfile, os
-    from profile_store import load_profile, save_profile, extract_text_from_pdf, naive_skills_from_text
+    import os
+    import tempfile
+
+    from profile_store import (
+        extract_text_from_pdf,
+        load_profile,
+        naive_skills_from_text,
+        save_profile,
+    )
 
     suffix = Path(file.filename or "resume.pdf").suffix or ".pdf"
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
@@ -191,9 +199,9 @@ async def upload_resume(file: UploadFile = File(...)):
 
 @app.get("/api/jobs/matched")
 def matched_jobs(top: int = Query(20, ge=1, le=100)):
-    from profile_store import load_profile
     from job_matcher import rank_jobs
     from jobfinder import _sample_jobs
+    from profile_store import load_profile
 
     profile = load_profile().to_dict()
     return {"profile": {"full_name": profile.get("full_name", ""), "target_roles": profile.get("target_roles", [])}, "jobs": rank_jobs(profile, _sample_jobs(), top_n=top)}
