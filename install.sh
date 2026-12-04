@@ -2,8 +2,8 @@
 # Jobiee single-command installer: curl -fsSL <repo>/install.sh | bash
 set -euo pipefail
 trap 'echo "install.sh failed at line $LINENO" >&2' ERR
-REPO_URL="${REPO_URL:-https://github.com/Parswanadh/bangalore_ai_scraper.git}"
-DIR="${DIR:-bangalore_ai_scraper}"
+REPO_URL="${REPO_URL:-https://github.com/Parswanadh/Jobiee.git}"
+DIR="${DIR:-Jobiee}"
 VENV=".venv"
 
 echo "python: $(python3 --version 2>&1)"

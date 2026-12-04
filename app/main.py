@@ -1,4 +1,4 @@
-"""FastAPI dashboard for bangalore_ai_scraper pipeline data."""
+"""Jobiee dashboard: profile, jobs, tailor, dev pipeline."""
 
 import asyncio
 import json

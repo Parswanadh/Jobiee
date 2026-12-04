@@ -41,16 +41,38 @@ def get_headers():
     }
 
 
-def safe_get(url: str, timeout: int = 12) -> requests.Response | None:
-    for attempt in range(2):
+def safe_get(url: str, timeout: int = 8, source: str = "") -> requests.Response | None:
+    """GET with timeout=8 and a single retry (2s backoff) ONLY on 429/5xx.
+
+    Logs source+status+elapsed only (no traceback/headers/URLs/keys).
+    """
+    label = source or "unknown"
+    for attempt in (1, 2):
+        start = time.monotonic()
         try:
             resp = requests.get(url, headers=get_headers(), timeout=timeout)
-            if resp.status_code == 200:
+            elapsed = time.monotonic() - start
+            status = resp.status_code
+            if status == 200:
                 return resp
-            elif resp.status_code == 429:
-                time.sleep(10)
-        except Exception:
-            tprint(Fore.RED + f"  [Scraper Error] {traceback.format_exc()}")
+            if status == 429 or 500 <= status <= 599:
+                tprint(
+                    f"  [safe_get] source={label} status={status} "
+                    f"elapsed={elapsed:.1f}s attempt={attempt}/2"
+                )
+                if attempt == 1:
+                    time.sleep(2)
+                    continue
+                return None
+            tprint(f"  [safe_get] source={label} status={status} elapsed={elapsed:.1f}s")
+            return None
+        except Exception as e:
+            elapsed = time.monotonic() - start
+            tprint(
+                f"  [safe_get] source={label} status=error "
+                f"elapsed={elapsed:.1f}s err={type(e).__name__}"
+            )
+            return None
     return None
 
 
@@ -110,7 +132,7 @@ GOOGLE_QUERIES = [
 def _scrape_google_single(query: str) -> int:
     # Use DuckDuckGo HTML search as a reliable, rate-limit-free fallback
     url = f"https://html.duckduckgo.com/html/?q={quote_plus(query)}"
-    resp = safe_get(url)
+    resp = safe_get(url, source="Google Search")
     count = 0
     if not resp:
         return 0
@@ -173,7 +195,7 @@ INTERNSHALA_URLS = [
 ]
 
 def _scrape_internshala_single(url: str) -> int:
-    resp = safe_get(url)
+    resp = safe_get(url, source="Internshala")
     count = 0
     if not resp:
         return 0
@@ -219,7 +241,7 @@ TRACXN_URLS = [
 ]
 
 def _scrape_tracxn_single(url: str) -> int:
-    resp = safe_get(url)
+    resp = safe_get(url, source="Tracxn")
     if not resp:
         return 0
     soup = BeautifulSoup(resp.text, "lxml")
@@ -251,7 +273,7 @@ WELLFOUND_URLS = [
 ]
 
 def _scrape_wellfound_single(url: str) -> int:
-    resp = safe_get(url)
+    resp = safe_get(url, source="Wellfound")
     if not resp:
         return 0
     soup = BeautifulSoup(resp.text, "lxml")
@@ -285,7 +307,7 @@ YOURSTORY_URLS = [
 ]
 
 def _scrape_yourstory_single(url: str) -> int:
-    resp = safe_get(url)
+    resp = safe_get(url, source="YourStory")
     if not resp:
         return 0
     soup = BeautifulSoup(resp.text, "lxml")
@@ -321,9 +343,36 @@ def _scrape_yourstory_parallel(max_workers: int = 3) -> int:
 
 
 # ─── Main: All sources in parallel ────────────────────────────────────────────
-def run_all_scrapers():
-    """Run ALL scraping sources simultaneously."""
+def _company_to_job(c: dict) -> dict:
+    return {
+        "title": "AI role",
+        "company": c.get("Company Name", ""),
+        "location": c.get("Location", "India"),
+        "description": c.get("Description", ""),
+        "tags": c.get("AI Domain / Tags", ""),
+        "url": c.get("Website", ""),
+    }
+
+
+def run_all_scrapers(timeout: float = 25, per_source_cap: int = 30) -> list[dict]:
+    """Run ALL scraping sources simultaneously (capped + deadline).
+
+    Fills SCRAPED_COMPANIES (backward compat) and also returns a
+    per-source-capped list[job_dict] built from entries added during
+    this call. Partial results are returned on global timeout.
+    """
     tprint(Fore.CYAN + "\n[Scraper] Firing all sources in parallel on 22-core CPU...")
+    try:
+        timeout_s = float(timeout)
+    except (TypeError, ValueError):
+        timeout_s = 25.0
+    try:
+        cap = max(0, int(per_source_cap))
+    except (TypeError, ValueError):
+        cap = 30
+
+    with _lock:
+        before = set(SCRAPED_COMPANIES.keys())
 
     sources = {
         "Curated List":  lambda: _load_curated(),
@@ -334,14 +383,44 @@ def run_all_scrapers():
         "YourStory":     lambda: _scrape_yourstory_parallel(3),
     }
 
-    with ThreadPoolExecutor(max_workers=len(sources)) as pool:
-        futures = {pool.submit(fn): name for name, fn in sources.items()}
-        for future in as_completed(futures):
-            source_name = futures[future]
+    deadline = time.monotonic() + max(0.0, timeout_s)
+    pool = ThreadPoolExecutor(max_workers=len(sources))
+    futures = {pool.submit(fn): name for name, fn in sources.items()}
+    try:
+        remaining = max(0.0, deadline - time.monotonic())
+        try:
+            for future in as_completed(list(futures), timeout=remaining):
+                source_name = futures[future]
+                try:
+                    count = future.result()
+                    tprint(Fore.GREEN + f"  [OK] {source_name:<20} -> {count} entries")
+                except Exception as e:
+                    tprint(Fore.RED + f"  [ERR] {source_name}: {type(e).__name__}")
+        except TimeoutError:
+            tprint(Fore.YELLOW + "  [Scraper] live timeout: using partial results")
+    finally:
+        for fut in futures:
+            if not fut.done():
+                fut.cancel()
+        if time.monotonic() >= deadline:
             try:
-                count = future.result()
-                tprint(Fore.GREEN + f"  [OK] {source_name:<20} -> {count} entries")
-            except Exception as e:
-                tprint(Fore.RED + f"  [ERR] {source_name}: {e}")
+                pool.shutdown(wait=False, cancel_futures=True)
+            except TypeError:
+                pool.shutdown(wait=False)
+        else:
+            pool.shutdown(wait=True)
+
+    with _lock:
+        new_items = [SCRAPED_COMPANIES[k] for k in SCRAPED_COMPANIES if k not in before]
+
+    grouped: dict[str, list[dict]] = {}
+    for c in new_items:
+        src = str(c.get("Source", "") or "unknown").split(",")[0].strip() or "unknown"
+        grouped.setdefault(src, []).append(c)
+    jobs: list[dict] = []
+    for items in grouped.values():
+        for c in items[:cap]:
+            jobs.append(_company_to_job(c))
 
     tprint(Fore.CYAN + f"\n  Scraping done: {len(SCRAPED_COMPANIES)} unique companies")
+    return jobs
