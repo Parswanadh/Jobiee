@@ -2,7 +2,15 @@
 
 import json
 import re
+import threading
 from typing import Any
+
+_print_lock = threading.Lock()
+
+
+def tprint(*args, **kwargs):
+    with _print_lock:
+        print(*args, **kwargs)
 
 
 def parse_json(text: str) -> list | dict:
@@ -64,3 +72,15 @@ def norm(v: Any) -> str:
     if v is None:
         return ""
     return str(v)
+
+
+def normalize_name(name: str) -> str:
+    """Lowercase, collapse whitespace, strip non-alphanumeric chars."""
+    name = name.lower().strip()
+    name = re.sub(r"\s+", " ", name)
+    name = re.sub(r"[^a-z0-9\s]", "", name)
+    return name
+
+
+# UK spelling alias — single implementation, keep both signatures working.
+normalise_name = normalize_name

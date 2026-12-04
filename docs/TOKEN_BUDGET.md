@@ -15,13 +15,6 @@ resume_tailor.py: raw = client.generate(..., max_tokens=1200)
 llm.py: def generate(self, prompt: str, model: str = "", max_tokens: int = 2048, ...
 ```
 
-## Token math / job (caps, worst case)
-
-- Score IN: profile ~400 + JD stripped `[:3500 chars]` ~800 → ~1200; OUT ≤300 → ≤1500
-- Tailor IN: profile+projects ~700 + JD ~800 → ~1500; OUT ≤1200 → ≤2700
-- Total / job: IN ~2700 + OUT ~1500 = **~4200 tokens**
-- x100 jobs: IN 270k + OUT 150k = **420k tokens**
-
 ## Measured (n=10, `scripts/measure_tokens.py`, offline, 2026-12-04)
 
 ```
@@ -48,7 +41,7 @@ Recomputed cost / 100 jobs from measured means (score IN 167 + OUT ~50; tailor I
 | DeepSeek-V3-Flash | $0.27 | $1.10 | ~$0.04 |
 | NIM Mistral-Large | $0.50 | $1.50 | ~$0.06 |
 
-Old ~420k-token worst case → measured ~78k tokens / 100 jobs. Offline fallback: $0. Never retry fallback with LLM.
+Measured ~78k tokens / 100 jobs. Offline fallback: $0. Never retry fallback with LLM.
 
 Savings applied: `strip_html()` before LLM (30–60k HTML → 2–3.5k text), `dedupe_jobs()` before cheap filter, cheap-filter → LLM-last (`two_stage_score`, `llm_top_k=10`), batch + frozen prompt prefix, session reuse (`get_session_id()` → `x-opencode-session`), skip tailor if `score < threshold`.
 

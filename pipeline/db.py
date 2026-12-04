@@ -119,26 +119,6 @@ class DB:
         """, (dev_id, company_name))
         self.conn.commit()
 
-    def get_pending_devs(self, tier: int = None, limit: int = 50) -> list[dict]:
-        """Fetch devs with pending outreach status, optionally filtered by tier."""
-        sql = "SELECT * FROM devs WHERE outreach_status='pending'"
-        params = []
-        if tier:
-            sql += " AND tier=?"
-            params.append(tier)
-        sql += " ORDER BY scraped_at DESC LIMIT ?"
-        params.append(limit)
-        rows = self.conn.execute(sql, params).fetchall()
-        return [dict(r) for r in rows]
-
-    def update_outreach_status(self, dev_id: int, status: str, notes: str = ""):
-        """Update outreach status and notes for a developer."""
-        self.conn.execute(
-            "UPDATE devs SET outreach_status=?, notes=? WHERE id=?",
-            (status, notes, dev_id),
-        )
-        self.conn.commit()
-
     def close(self):
         """Close the database connection."""
         self.conn.close()

@@ -17,18 +17,13 @@ from fake_useragent import UserAgent
 
 from pipeline.config import KNOWN_AI_COMPANIES_BANGALORE
 from shared.models import Company
-from shared.utils import clean_email
+from shared.utils import clean_email, normalize_name, tprint
 
 init(autoreset=True)
 
 ua = UserAgent()
 SCRAPED_COMPANIES = {}  # key = normalized name, value = company dict
 _lock = threading.Lock()
-
-_print_lock = threading.Lock()
-def tprint(*args, **kwargs):
-    with _print_lock:
-        print(*args, **kwargs)
 
 
 def get_headers():
@@ -74,10 +69,6 @@ def safe_get(url: str, timeout: int = 8, source: str = "") -> requests.Response 
             )
             return None
     return None
-
-
-def normalize_name(name: str) -> str:
-    return name.lower().strip().replace("  ", " ")
 
 
 def add_company(name, website="", linkedin="", description="",
