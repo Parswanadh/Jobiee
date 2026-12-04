@@ -21,10 +21,15 @@ SCHOLAR_KEYWORDS = [
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
 
+# Reduced 429 backoff sleeps (was 10/20/30s). Keeps 3 retries, smaller waits
+# to bound total runtime under the discover() deadline + circuit breaker.
+BACKOFF_SLEEPS = (1, 2, 3)
+
 
 def search_papers(keyword: str, limit: int = 20, retries: int = 3) -> list[dict]:
     """Search papers by keyword, return author details. Retries on 429 with backoff."""
     authors_seen = {}
+    last_status = None
     for attempt in range(retries):
         try:
             resp = requests.get(
@@ -33,12 +38,15 @@ def search_papers(keyword: str, limit: int = 20, retries: int = 3) -> list[dict]
                 timeout=15,
             )
             if resp.status_code == 429:
-                wait = 10 * (attempt + 1)
+                wait = BACKOFF_SLEEPS[attempt] if attempt < len(BACKOFF_SLEEPS) else BACKOFF_SLEEPS[-1]
                 logger.warning(f"[scholar] 429 for {keyword}, waiting {wait}s (attempt {attempt+1}/{retries})")
                 time.sleep(wait)
+                last_status = 429
                 continue
+            last_status = resp.status_code
             if resp.status_code != 200:
                 logger.warning(f"Semantic Scholar API error {resp.status_code} for {keyword}")
+                search_papers.last_was_429 = False
                 return list(authors_seen.values())
 
             papers = resp.json().get("data", [])
@@ -54,8 +62,10 @@ def search_papers(keyword: str, limit: int = 20, retries: int = 3) -> list[dict]
             break  # success, exit retry loop
         except Exception as e:
             logger.error(f"Semantic Scholar search failed for {keyword}: {e}")
+            last_status = None
             break
 
+    search_papers.last_was_429 = len(authors_seen) == 0 and last_status == 429
     return list(authors_seen.values())
 
 
@@ -94,17 +104,30 @@ def _fetch_author_detail(author_id: str, keyword: str) -> dict | None:
         return None
 
 
-def discover(limit: int = 50) -> list[dict]:
+def discover(limit: int = 50, timeout: float | None = 90) -> list[dict]:
     """Search Semantic Scholar by all keywords. 3s delay between keywords for rate limiting."""
     results = []
     seen_emails = set()
+    strikes = 0
+    deadline = time.monotonic() + timeout if timeout is not None else None
     for kw in SCHOLAR_KEYWORDS:
+        if deadline is not None and time.monotonic() >= deadline:
+            logger.info(f"[scholar] timeout exceeded ({timeout}s), stopping keyword loop")
+            break
         if len(results) >= limit:
             break
         logger.info(f"[scholar] keyword={kw}")
         if len(results) >= limit:
             break
-        for author in search_papers(kw):
+        authors = search_papers(kw)
+        if authors:
+            strikes = 0
+        elif getattr(search_papers, "last_was_429", False):
+            strikes += 1
+            if strikes >= 2:
+                logger.warning(f"[scholar] {strikes} consecutive 429 strikes, breaking keyword loop")
+                break
+        for author in authors:
             email = author.get("email", "").lower()
             if email and email in seen_emails:
                 continue
