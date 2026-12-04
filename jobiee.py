@@ -139,30 +139,59 @@ def _sample_jobs() -> list[dict]:
 
 
 def cmd_jobs(args) -> int:
-    from job_matcher import dedupe_jobs, rank_jobs
+    from job_matcher import dedupe_jobs, rank_jobs, score_job, strip_html
     from profile_store import load_profile
 
     profile = load_profile().to_dict()
-    jobs = dedupe_jobs(_sample_jobs())
-    if getattr(args, "live", False):
-        # Best-effort live augmentation; never fails the command
-        try:
-            from pipeline.scraper import SCRAPED_COMPANIES, run_all_scrapers
+    try:
+        live_timeout = float(getattr(args, "live_timeout", 25) or 25)
+    except (TypeError, ValueError):
+        live_timeout = 25.0
+    try:
+        per_source_cap = int(getattr(args, "live_per_source_cap", 30) or 30)
+    except (TypeError, ValueError):
+        per_source_cap = 30
+    cheap_min_raw = getattr(args, "cheap_min", 20)
+    try:
+        cheap_min = int(cheap_min_raw) if cheap_min_raw is not None else 20
+    except (TypeError, ValueError):
+        cheap_min = 20
 
-            run_all_scrapers()
-            for c in list(SCRAPED_COMPANIES.values())[:100]:
-                jobs.append(
-                    {
-                        "title": "AI role",
-                        "company": c.get("Company Name", ""),
-                        "location": c.get("Location", "India"),
-                        "description": c.get("Description", ""),
-                        "tags": c.get("AI Domain / Tags", ""),
-                        "url": c.get("Website", ""),
-                    }
-                )
+    samples = _sample_jobs()
+    live_jobs: list[dict] = []
+    if getattr(args, "live", False):
+        # Best-effort live augmentation with deadline; partial results used.
+        # Never fails the command: falls back to samples.
+        try:
+            from pipeline.scraper import run_all_scrapers
+
+            live_jobs = run_all_scrapers(timeout=live_timeout, per_source_cap=per_source_cap) or []
         except Exception as e:
             _print(f"Live scrape skipped: {e}")
+            live_jobs = []
+    try:
+        # Order: live+sample -> strip_html -> dedupe_jobs (-> cheap score filter on live only)
+        combined = list(live_jobs) + list(samples)
+        stripped = []
+        for j in combined:
+            jj = dict(j)
+            jj["description"] = strip_html(str(jj.get("description", "")))
+            stripped.append(jj)
+        uniq = dedupe_jobs(stripped)
+        if getattr(args, "live", False):
+            jobs = []
+            for j in uniq:
+                try:
+                    s, _m = score_job(profile, j)
+                except Exception:
+                    s = 0
+                if s >= cheap_min:
+                    jobs.append(j)
+        else:
+            jobs = uniq
+    except Exception as e:
+        _print(f"Live filter skipped: {e}")
+        jobs = dedupe_jobs(samples)
     ranked = rank_jobs(profile, jobs, top_n=args.top)
     if RICH_OK:
         table = Table(title=f"Top {len(ranked)} jobs for {profile.get('full_name') or 'you'}")
@@ -265,6 +294,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("jobs", help="Fetch + rank relevant jobs")
     s.add_argument("--top", type=int, default=20)
     s.add_argument("--live", action="store_true", help="Also run live scrapers (slow)")
+    s.add_argument("--live-timeout", type=float, default=25, help="Global live-scrape deadline in seconds")
+    s.add_argument("--live-per-source-cap", type=int, default=30, help="Max live jobs kept per source")
+    s.add_argument("--cheap-min", type=int, default=20, help="Min cheap score_job to keep")
     s.add_argument("--out", default="", help="Save ranked JSON")
     s.set_defaults(fn=cmd_jobs)
     s = sub.add_parser("tailor", help="Customize resume for a JD")
