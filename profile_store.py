@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -161,4 +162,16 @@ def naive_skills_from_text(text: str) -> list[str]:
         "raspberry pi",
     ]
     low = text.lower()
-    return sorted({k for k in known if k in low})[:30]
+    found: set[str] = set()
+    for k in known:
+        if k == "c++":
+            if "c++" in low:
+                found.add(k)
+        elif len(k) <= 3:
+            # short tokens ("c", "go", "sql", ...) must match whole words,
+            # otherwise every resume matches them as substrings
+            if re.search(r"\b" + re.escape(k) + r"\b", low):
+                found.add(k)
+        elif k in low:
+            found.add(k)
+    return sorted(found)[:30]
