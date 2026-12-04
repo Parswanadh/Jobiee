@@ -19,7 +19,8 @@ pip-log.txt
 data/*.db
 *.db
 
-# Local jobfinder state + run artifacts (never public)
+# Local jobiee state (plus legacy pre-rename dir, read-only fallback) + run artifacts (never public)
+.jobiee/
 .jobfinder/
 token_usage.jsonl
 tailored*.md
