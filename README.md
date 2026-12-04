@@ -103,7 +103,7 @@ Root keeps only the product (5 files); run outputs (`*.xlsx`, `*.db`, `.env`, `.
 <summary>What CI runs (click to expand)</summary>
 
 ```bash
-python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
+python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py jobiee_tui.py tests/ scripts/ core/ shared/ app/ pipeline/
 python -m pytest -q            # 16 passed
 jobiee jobs --top 5
 echo "Python PyTorch" | jobiee tailor --out /tmp/t.md
