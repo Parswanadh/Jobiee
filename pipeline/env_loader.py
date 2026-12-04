@@ -84,7 +84,3 @@ def get_deepseek_base_url() -> str:
     return os.environ.get(
         "DEEPSEEK_BASE_URL", "https://opencode.ai/zen/go/v1"
     )
-
-
-def get_deepseek_model() -> str:
-    return os.environ.get("DEEPSEEK_MODEL", "deepseek-v4-flash-free")

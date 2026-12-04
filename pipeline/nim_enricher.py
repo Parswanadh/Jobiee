@@ -4,7 +4,6 @@ All 6 discovery prompts + enrichment batches + cold mail fire simultaneously.
 Uses ThreadPoolExecutor across 22 CPU cores.
 """
 
-import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from colorama import Fore, init
@@ -17,15 +16,9 @@ from pipeline.config import (
     NIM_INDIA_MODEL,
 )
 from pipeline.llm import get_client
-from shared.utils import norm, parse_json
+from shared.utils import norm, parse_json, tprint
 
 init(autoreset=True)
-
-_print_lock = threading.Lock()
-
-def tprint(*args, **kwargs):
-    with _print_lock:
-        print(*args, **kwargs)
 
 
 def _call_nim(model: str, prompt: str, max_tokens: int = 4096, temperature: float = 0.3) -> str:

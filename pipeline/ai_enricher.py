@@ -3,7 +3,6 @@ Parallel Gemini AI enrichment — all 8 discovery prompts fire simultaneously
 using ThreadPoolExecutor across 22 CPU cores.
 """
 
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -11,15 +10,9 @@ from colorama import Fore, init
 
 from pipeline.config import EXCEL_COLUMNS
 from pipeline.llm import get_client
-from shared.utils import norm, parse_json
+from shared.utils import norm, parse_json, tprint
 
 init(autoreset=True)
-
-_print_lock = threading.Lock()
-
-def tprint(*args, **kwargs):
-    with _print_lock:
-        print(*args, **kwargs)
 
 
 def _call_gemini(prompt: str, max_tokens: int = 8192) -> str:

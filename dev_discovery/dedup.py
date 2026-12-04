@@ -2,6 +2,8 @@
 
 import re
 
+from shared.utils import normalize_name
+
 _NAME_BLOCKLIST = [
     "page not found", "top trending", "three routes back",
     "sign in", "sign up", "loading", "error", "404",
@@ -20,14 +22,6 @@ def _valid_name(name: str) -> bool:
     return len(parts) >= 2 and all(len(p) < 40 for p in parts)
 
 
-def normalise_name(name: str) -> str:
-    """Lowercase, collapse whitespace, strip non-alphanumeric chars."""
-    name = name.lower().strip()
-    name = re.sub(r"\s+", " ", name)
-    name = re.sub(r"[^a-z0-9\s]", "", name)
-    return name
-
-
 def dedup(devs: list[dict]) -> list[dict]:
     """Remove duplicate devs by email or normalised name+company."""
     seen_emails = set()
@@ -37,8 +31,8 @@ def dedup(devs: list[dict]) -> list[dict]:
         if not _valid_name(d.get("full_name", "")):
             continue
         email = d.get("email", "").strip().lower()
-        name_key = normalise_name(d.get("full_name", ""))
-        company_key = normalise_name(d.get("company", ""))
+        name_key = normalize_name(d.get("full_name", ""))
+        company_key = normalize_name(d.get("company", ""))
         name_company = f"{name_key}|{company_key}"
 
         if email and email in seen_emails:
