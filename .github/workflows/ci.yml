@@ -10,8 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install ruff pytest pypdf rich python-multipart fastapi==0.140.13 httpx==0.28.1 starlette==1.9.0 pydantic python-dotenv tenacity beautifulsoup4 lxml
+      - run: pip install ruff pytest python-multipart fastapi==0.140.13 httpx==0.28.1 starlette==1.9.0 pydantic tenacity
       # NOTE: pipeline/ legacy engine keeps its pre-move lint scope (unlinted);
       # product + framework stay gated.
-      - run: python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/
+      - run: python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py jobiee_tui.py tests/ scripts/ core/ shared/ app/
       - run: python -m pytest -q

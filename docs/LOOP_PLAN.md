@@ -19,10 +19,10 @@ Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor
 ## Verify + ship (every loop)
 
 ```
-python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
+python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py jobiee_tui.py tests/ scripts/ core/ shared/ app/
 python -m pytest -q
-JOBIEE_HOME=/tmp/jf-fresh jobiee jobs --top 5   # zero keys
-echo JD | JOBIEE_HOME=/tmp/jf-fresh jobiee tailor --out /tmp/t.md
+JOBIEE_HOME=/tmp/jobiee-fresh jobiee jobs --top 5   # zero keys
+echo JD | JOBIEE_HOME=/tmp/jobiee-fresh jobiee tailor --out /tmp/t.md
 python -c "import app.main"  # + /api/stats with missing DB → zeros
 git push origin main; gh run list --limit 3   # fix red immediately
 ```
