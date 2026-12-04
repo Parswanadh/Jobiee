@@ -3,10 +3,13 @@ on: [push, pull_request]
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      JOBFINDER_HOME: /tmp/jf-home
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install ruff pytest pypdf rich python-multipart fastapi pydantic
-      - run: ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py tests/ core/ shared/ app/
-      - run: pytest -q
+      - run: pip install ruff pytest pypdf rich python-multipart fastapi pydantic python-dotenv tenacity
+      - run: python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py tests/ core/ shared/ app/
+      - run: python -m pytest -q
