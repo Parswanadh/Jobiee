@@ -24,3 +24,14 @@ def test_legacy_shape():
     p = Profile.from_dict(legacy)
     assert p.full_name == "B"
     assert "Python" in p.skills
+
+
+def test_naive_skills_short_tokens_need_word_boundaries():
+    from profile_store import naive_skills_from_text
+
+    # 'c' inside 'basic'/'Chicago', 'go' inside 'Django' must NOT match
+    assert "c" not in naive_skills_from_text("Worked on basic logistics in Chicago")
+    assert "go" not in naive_skills_from_text("Built APIs with Django and MongoDB")
+    # standalone mentions must still match
+    found = naive_skills_from_text("C programming with Python and Docker")
+    assert "c" in found and "python" in found and "docker" in found
