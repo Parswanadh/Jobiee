@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
 
-from db import DB
+from pipeline.db import DB
 from shared.utils import parse_json
 
 logger = logging.getLogger(__name__)

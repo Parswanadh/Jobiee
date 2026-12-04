@@ -11,7 +11,7 @@ from datetime import datetime
 
 from colorama import Fore, Style, init
 
-from excel_layout import LAYOUT
+from pipeline.excel_layout import LAYOUT
 from shared.exceptions import ScraperError
 from shared.utils import norm
 
@@ -37,8 +37,8 @@ def main():
     try:
         import pandas as pd
 
-        from scraper import SCRAPED_COMPANIES, _lock, add_company
-        db_path = "bangalore_ai_companies_enriched.xlsx"
+        from pipeline.scraper import SCRAPED_COMPANIES, _lock, add_company
+        db_path = "data/samples/bangalore_ai_companies_enriched.xlsx"
         if os.path.exists(db_path):
             print(Fore.CYAN + f"  [Merge Setup] Loading existing companies from '{db_path}'...")
             df_existing = pd.read_excel(db_path, sheet_name=LAYOUT.all_companies.name, skiprows=LAYOUT.all_companies.header_row - 1)
@@ -74,7 +74,7 @@ def main():
     # ── PHASE 1: Web Scraping ─────────────────────────────────────────────────
     print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 1: Web Scraping (Curated + Live Sources) ==")
     try:
-        from scraper import SCRAPED_COMPANIES, run_all_scrapers
+        from pipeline.scraper import SCRAPED_COMPANIES, run_all_scrapers
         run_all_scrapers()
     except ScraperError as e:
         print(Fore.RED + f"[Scraper Error] {e}")
@@ -95,7 +95,7 @@ def main():
     print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 2: Gemini AI Discovery (gemma-4-31b-it) ==")
     gemini_cold_mail = ""
     try:
-        from ai_enricher import run_ai_enrichment
+        from pipeline.ai_enricher import run_ai_enrichment
         companies, gemini_cold_mail = run_ai_enrichment(companies)
         print(Fore.CYAN + f"  Phase 2: {len(companies)} companies after Gemini")
     except ScraperError as e:
@@ -108,7 +108,7 @@ def main():
     print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 3: NVIDIA NIM Deep Enrichment ==")
     nim_cold_mail = ""
     try:
-        from nim_enricher import run_nim_enrichment
+        from pipeline.nim_enricher import run_nim_enrichment
         companies, nim_cold_mail = run_nim_enrichment(companies)
         print(Fore.CYAN + f"  Phase 3: {len(companies)} companies after NIM")
     except ScraperError as e:
@@ -139,8 +139,8 @@ def main():
     # ── PHASE 5: Export to Excel ───────────────────────────────────────────────
     print(Fore.CYAN + Style.BRIGHT + "\n== PHASE 5: Exporting to Excel (6 Sheets) ==")
     try:
-        from excel_exporter import export_to_excel
-        output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bangalore_ai_companies_enriched.xlsx")
+        from pipeline.excel_exporter import export_to_excel
+        output_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data/samples/bangalore_ai_companies_enriched.xlsx")
         export_to_excel(
             final, output_path,
             cold_mail_template=gemini_cold_mail,

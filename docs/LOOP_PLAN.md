@@ -19,7 +19,7 @@ Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor
 ## Verify + ship (every loop)
 
 ```
-python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ core/ shared/ app/
+python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
 python -m pytest -q
 JOBFINDER_HOME=/tmp/jf-fresh jobfinder jobs --top 5   # zero keys
 echo JD | JOBFINDER_HOME=/tmp/jf-fresh jobfinder tailor --out /tmp/t.md

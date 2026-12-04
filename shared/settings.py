@@ -13,14 +13,14 @@ Usage:
     s.known_companies  # list[dict]
 """
 
-from config import (
+from pipeline.config import (
     EXCEL_COLUMNS,
     KNOWN_AI_COMPANIES_BANGALORE,
     REQUEST_DELAY_MAX,
     REQUEST_DELAY_MIN,
     SEARCH_QUERIES,
 )
-from env_loader import (
+from pipeline.env_loader import (
     get_gemini_key,
     get_gemini_keys,
     get_gemini_model,

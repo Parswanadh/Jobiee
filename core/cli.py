@@ -61,7 +61,7 @@ def main():
                         help="Limit per source for discovery stages")
     parser.add_argument("--dry-run", action="store_true",
                         help="Simulate without writing to DB/Excel")
-    parser.add_argument("--output", default="bangalore_ai_companies_enriched.xlsx",
+    parser.add_argument("--output", default="data/samples/bangalore_ai_companies_enriched.xlsx",
                         help="Output path for export stage")
     args = parser.parse_args()
 

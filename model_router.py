@@ -67,7 +67,7 @@ def detect_codex_sub() -> bool:
 
 def _has_gemini() -> bool:
     try:
-        from env_loader import get_gemini_key
+        from pipeline.env_loader import get_gemini_key
 
         return bool(get_gemini_key())
     except Exception:
@@ -76,7 +76,7 @@ def _has_gemini() -> bool:
 
 def _has_nim() -> bool:
     try:
-        from env_loader import get_nvidia_api_key
+        from pipeline.env_loader import get_nvidia_api_key
 
         return bool(get_nvidia_api_key())
     except Exception:
@@ -150,18 +150,20 @@ def _gen_claude_cli(prompt: str, max_tokens: int) -> str:
     import subprocess
 
     # Shell out to `claude` (uses `claude auth login` session). Never read tokens.
+    # NOTE: this claude version has no --max-tokens flag: cap via prompt size
+    # (callers strip/truncate JD) + truncate output below.
     proc = subprocess.run(
-        ["claude", "-p", prompt, "--max-tokens", str(max_tokens)],
+        ["claude", "-p", prompt],
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=90,
     )
     if proc.returncode != 0:
-        raise RuntimeError(f"claude CLI failed rc={proc.returncode}")
+        raise RuntimeError(f"claude CLI failed rc={proc.returncode}: {(proc.stderr or '')[:200]}")
     out = (proc.stdout or "").strip()
     if not out:
         raise RuntimeError("claude CLI empty output")
-    return out
+    return out[:12000]
 
 
 def _gen_codex_cli(prompt: str, max_tokens: int) -> str:
@@ -181,7 +183,7 @@ def _gen_codex_cli(prompt: str, max_tokens: int) -> str:
 
 
 def _gen_env_llm(prompt: str, task: str, mode: str, max_tokens: int) -> str:
-    from llm import get_client
+    from pipeline.llm import get_client
 
     client = get_client()
     # enforce caps even if caller passes larger model string

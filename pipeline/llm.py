@@ -17,7 +17,7 @@ class LLMAdapter:
 
 class GeminiAdapter(LLMAdapter):
     def _get_client(self):
-        from env_loader import get_gemini_key
+        from pipeline.env_loader import get_gemini_key
         key = get_gemini_key()
         if not key:
             return None
@@ -41,7 +41,7 @@ class NIMAdapter(LLMAdapter):
         if self._client is None:
             from openai import OpenAI
 
-            from env_loader import get_nvidia_api_key, get_nvidia_base_url
+            from pipeline.env_loader import get_nvidia_api_key, get_nvidia_base_url
             self._client = OpenAI(
                 base_url=get_nvidia_base_url(),
                 api_key=get_nvidia_api_key(),
@@ -70,7 +70,7 @@ class DeepSeekAdapter(LLMAdapter):
             return existing
         from openai import OpenAI
 
-        from env_loader import get_deepseek_api_key, get_deepseek_base_url
+        from pipeline.env_loader import get_deepseek_api_key, get_deepseek_base_url
         key = get_deepseek_api_key()
         if not key:
             raise RuntimeError("No DeepSeek API key set in .env (DEEPSEEK_API_KEY)")

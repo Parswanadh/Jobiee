@@ -30,8 +30,13 @@ from openai import OpenAI
 from openpyxl.styles import Font, PatternFill
 from shared.validation.models import InternMail
 
-from env_loader import get_gemini_key, get_gemini_keys, get_nvidia_api_key, get_smtp_password
-from excel_layout import LAYOUT
+from pipeline.env_loader import (
+    get_gemini_key,
+    get_gemini_keys,
+    get_nvidia_api_key,
+    get_smtp_password,
+)
+from pipeline.excel_layout import LAYOUT
 from shared.exceptions import ScraperError
 from shared.utils import parse_json
 from shared.validation.verifier import generate_verified
@@ -40,7 +45,7 @@ init(autoreset=True)
 
 # ─── Load Configurations ──────────────────────────────────────────────────────
 PROFILE_FILE = "user_profile.json"
-EXCEL_FILE = "bangalore_ai_companies.xlsx"
+EXCEL_FILE = "data/samples/bangalore_ai_companies.xlsx"
 
 def load_user_profile():
     if not os.path.exists(PROFILE_FILE):
@@ -97,7 +102,7 @@ Name:"""
                 continue
 
     # Fallback to NIM Llama 3.3 70B / Nemotron if NIM key is available
-    from env_loader import get_nvidia_base_url
+    from pipeline.env_loader import get_nvidia_base_url
     if nim_key and "REPLACE" not in nim_key and len(nim_key) > 10:
         try:
             client = OpenAI(base_url=get_nvidia_base_url(), api_key=nim_key)
@@ -152,7 +157,7 @@ def generate_mail_gemini(profile, company, founder_name):
 
 def generate_mail_nim(profile, company, founder_name, nim_key):
     """Generate dynamic subject and body using NVIDIA NIM Mistral Large 3"""
-    from env_loader import get_nim_enrich_model, get_nvidia_base_url
+    from pipeline.env_loader import get_nim_enrich_model, get_nvidia_base_url
     client = OpenAI(
         base_url=get_nvidia_base_url(),
         api_key=nim_key

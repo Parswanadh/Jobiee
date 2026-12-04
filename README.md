@@ -1,15 +1,23 @@
-# bangalore_ai_scraper — zero-keys job finder that tailors your resume
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=110&section=header&text=bangalore_ai_scraper&fontSize=34&fontColor=ffffff" alt="bangalore_ai_scraper" />
+
+<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1200&color=58A6FF&center=true&vCenter=true&width=600&lines=Tell+it+who+you+are+once.;Get+ranked+Bangalore+jobs.;Approve.+Get+a+tailored+resume.;No+API+keys.+No+spam-apply." alt="typing intro" />
 
 [![ci](https://github.com/Parswanadh/bangalore_ai_scraper/actions/workflows/ci/badge.svg)](https://github.com/Parswanadh/bangalore_ai_scraper/actions)
-![python](https://img.shields.io/badge/python-3.11+-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
-![keys](https://img.shields.io/badge/keys-none%20required-brightgreen)
-![offline](https://img.shields.io/badge/offline-first-orange)
-![FastAPI](https://img.shields.io/badge/FastAPI-dashboard-red)
-![Rich](https://img.shields.io/badge/Rich-TUI-purple)
-![SQLite](https://img.shields.io/badge/SQLite-local-lightgrey)
+![python](https://img.shields.io/badge/python-3.11+-blue?style=flat-square)
+![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+![keys](https://img.shields.io/badge/keys-none%20required-brightgreen?style=flat-square)
+![offline](https://img.shields.io/badge/offline-first-orange?style=flat-square)
 
-**Tell it who you are once. Get ranked Bangalore jobs. Approve one. Get a tailored resume. No API keys. No spam-apply. Nothing sends without you.**
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" width="30" alt="Python" />
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" width="30" alt="FastAPI" />
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg" width="30" alt="SQLite" />
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pandas/pandas-original.svg" width="30" alt="pandas" />
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/playwright/playwright-original.svg" width="30" alt="Playwright" />
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" width="30" alt="Docker" />
+
+</div>
 
 - [⚡ 60-second demo](#-60-second-demo) · [Why this](#why-this-instead-of-the-other-50-job-tools) · [Use it](#use-it) · [How it works](#how-it-works) · [Repo map](#repo-map) · [Verify](#verify) · [Roadmap](#roadmap)
 
@@ -30,18 +38,16 @@ jobfinder dashboard        # web UI: profile → approve jobs → tailor → dow
 Real output, zero keys, fresh clone (verified in CI + clean-room runs):
 
 ```
-Top 5 jobs for you
-┏━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━┓
-┃ Score ┃ Title          ┃ Company        ┃ Location        ┃ Matched ┃
-┡━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━┩
-│   100 │ AI/ML Intern   │ Sarvam AI      │ Bengaluru       │ ai/ml intern, llm, python, pytorch │
-│    25 │ Computer Vision│ Uncanny Vision │ Bengaluru       │ python  │
-│     0 │ RTL Design …   │ Ati Motors     │ Bengaluru       │         │
-└───────┴────────────────┴────────────────┴─────────────────┴─────────┘
+$ jobfinder jobs --top 5
+  Score │ Title           │ Company        │ Matched
+  ──────┼─────────────────┼────────────────┼──────────────────────
+    100 │ AI/ML Intern    │ Sarvam AI      │ ai/ml intern, python
+     25 │ Computer Vision │ Uncanny Vision │ python
+      0 │ RTL Design …    │ Ati Motors     │ —
+
+$ echo "Python PyTorch LLM" | jobfinder tailor --out tailored.md
 Match score: 85 (fallback)   # no keys → deterministic tailor, still a real resume
 ```
-
-> 🎬 A 30-second screen recording of `onboard → jobs → tailor → dashboard` belongs here — recorded on a fresh clone with no `.env`. (Placeholder until captured; the ASCII session above is the real thing.)
 
 ---
 
@@ -115,16 +121,17 @@ onboard (profile_store.py → ~/.jobfinder/profile.json)
 ```
 jobfinder.py / job_matcher.py / profile_store.py / resume_tailor.py / model_router.py
     ^ product: onboard → rank → approve → tailor (all offline-capable)
+pipeline/  legacy outreach engine (scraper, enrichers, cold-mail, excel, llm, config, db)
 core/  pluggable pipeline (Stage ABC, 8 stages incl. legacy scrape/enrich/export)
-scraper.py  ai_enricher.py  nim_enricher.py  cold_mail_automation.py  research_hardware.py
-config.py  db.py  env_loader.py  llm.py  excel_exporter.py  excel_layout.py  main.py
 app/  FastAPI + single-file dashboard (profile/jobs/tailor/devs)
+data/samples/  sample workbooks (tracked) — local runs write here, never commit new outputs
 docs/  COMPARISON.md  TOKEN_BUDGET.md  LOOP_PLAN.md (+ scraping notes)
+scripts/  measure_tokens.py (10-JD token harness)
 tools/  key tester etc.        no_rel/  archived legacy experiments
-tests/  14 pytest (matcher, tailor, profile, router/strip/dedupe/caps)
+tests/  16 pytest (matcher, tailor, profile, router/strip/dedupe/caps, approve-tailor e2e)
 ```
 
-Root keeps only live code + standard files. Dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) live in `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobfinder/`) are gitignored — samples already tracked stay as-is.
+Root keeps only the product (5 files) + standard files. The legacy outreach engine lives in `pipeline/`; dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) in `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobfinder/`) are gitignored — samples in `data/samples/` stay tracked as-is.
 
 ---
 
@@ -134,8 +141,8 @@ Root keeps only live code + standard files. Dead experiments (`agentic_outreach_
 <summary>What CI runs (click to expand)</summary>
 
 ```bash
-python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ core/ shared/ app/
-python -m pytest -q            # 14 passed
+python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
+python -m pytest -q            # 16 passed
 jobfinder jobs --top 5
 echo "Python PyTorch" | jobfinder tailor --out /tmp/t.md
 python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if r.path.startswith('/api')))"
@@ -151,7 +158,6 @@ python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if 
 - [ ] Approve→tailor one-click tracing in dashboard
 - [ ] Measured 10-JD token table in `docs/TOKEN_BUDGET.md`
 - [ ] Resume PDF export template
-- [ ] 30-second demo GIF (placeholder above) + star-history graph
 
 ---
 

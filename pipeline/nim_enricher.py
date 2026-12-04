@@ -9,15 +9,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from colorama import Fore, init
 
-from config import (
+from pipeline.config import (
     EXCEL_COLUMNS,
     NIM_COLDMAIL_MODEL,
     NIM_DISCOVERY_MODEL,
     NIM_ENRICH_MODEL,
     NIM_INDIA_MODEL,
 )
-from llm import get_client
-from shared.utils import parse_json
+from pipeline.llm import get_client
 from shared.utils import norm, parse_json
 
 init(autoreset=True)

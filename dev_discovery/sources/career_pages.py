@@ -105,7 +105,7 @@ def _scrape_page_for_people(url: str) -> list[dict]:
 
 def _known_companies() -> list[dict]:
     """Companies from config.py curated list."""
-    from config import KNOWN_AI_COMPANIES_BANGALORE
+    from pipeline.config import KNOWN_AI_COMPANIES_BANGALORE
     return [{"name": c["name"], "website": c.get("website", "")}
             for c in KNOWN_AI_COMPANIES_BANGALORE if c.get("website")]
 
@@ -113,7 +113,7 @@ def _known_companies() -> list[dict]:
 def _db_companies() -> list[dict]:
     """Companies from SQLite dev_company_map + incubators."""
     try:
-        from db import DB
+        from pipeline.db import DB
         db = DB()
         rows = db.conn.execute(
             "SELECT DISTINCT company_name FROM dev_company_map WHERE company_name != ''"

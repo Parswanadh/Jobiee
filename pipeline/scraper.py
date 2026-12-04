@@ -8,14 +8,14 @@ import threading
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from urllib.parse import urljoin, quote_plus
+from urllib.parse import quote_plus, urljoin
 
 import requests
 from bs4 import BeautifulSoup
 from colorama import Fore, init
 from fake_useragent import UserAgent
 
-from config import KNOWN_AI_COMPANIES_BANGALORE
+from pipeline.config import KNOWN_AI_COMPANIES_BANGALORE
 from shared.models import Company
 from shared.utils import clean_email
 

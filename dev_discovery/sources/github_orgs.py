@@ -30,7 +30,7 @@ SENIOR_ROLE_SIGNALS = [
 def _headers() -> dict:
     headers = {"Accept": "application/vnd.github.v3+json"}
     try:
-        from env_loader import get_github_token
+        from pipeline.env_loader import get_github_token
         token = get_github_token()
         if token:
             headers["Authorization"] = f"Bearer {token}"

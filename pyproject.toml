@@ -54,7 +54,7 @@ ignore = ["E501"]
 testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
-include = ["core*", "shared*", "dev_discovery*", "incubator_discovery*", "app*", "tools*"]
+include = ["core*", "shared*", "dev_discovery*", "incubator_discovery*", "app*", "tools*", "pipeline*"]
 
 [tool.setuptools]
 py-modules = ["jobfinder", "profile_store", "job_matcher", "resume_tailor", "model_router"]
