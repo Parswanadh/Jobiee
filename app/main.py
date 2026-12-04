@@ -30,16 +30,24 @@ def _db() -> sqlite3.Connection:
 
 @app.get("/api/stats")
 def stats():
-    conn = _db()
-    dev_count = conn.execute("SELECT COUNT(*) FROM devs").fetchone()[0]
-    inc_count = conn.execute("SELECT COUNT(*) FROM incubators").fetchone()[0]
-    tier_counts = dict(conn.execute(
-        "SELECT tier, COUNT(*) FROM devs WHERE outreach_status='pending' GROUP BY tier"
-    ).fetchall() or [])
-    last_scraped = conn.execute(
-        "SELECT MAX(scraped_at) FROM (SELECT scraped_at FROM devs UNION SELECT scraped_at FROM incubators)"
-    ).fetchone()[0] or "never"
-    conn.close()
+    try:
+        conn = _db()
+        dev_count = conn.execute("SELECT COUNT(*) FROM devs").fetchone()[0]
+        inc_count = conn.execute("SELECT COUNT(*) FROM incubators").fetchone()[0]
+        tier_counts = dict(conn.execute(
+            "SELECT tier, COUNT(*) FROM devs WHERE outreach_status='pending' GROUP BY tier"
+        ).fetchall() or [])
+        last_scraped = conn.execute(
+            "SELECT MAX(scraped_at) FROM (SELECT scraped_at FROM devs UNION SELECT scraped_at FROM incubators)"
+        ).fetchone()[0] or "never"
+        conn.close()
+    except sqlite3.Error:
+        return {
+            "dev_count": 0,
+            "incubator_count": 0,
+            "tier_counts": {"1": 0, "2": 0, "3": 0},
+            "last_run": "never",
+        }
     return {
         "dev_count": dev_count,
         "incubator_count": inc_count,
@@ -54,21 +62,24 @@ def list_devs(
     q: str = Query("", description="Search name, company, or email"),
     limit: int = Query(100, ge=1, le=500),
 ):
-    conn = _db()
-    sql = "SELECT * FROM devs WHERE 1=1"
-    params = []
-    if tier:
-        sql += " AND tier=?"
-        params.append(tier)
-    if q:
-        sql += " AND (full_name LIKE ? OR company LIKE ? OR email LIKE ?)"
-        like = f"%{q}%"
-        params.extend([like, like, like])
-    sql += " ORDER BY tier, full_name LIMIT ?"
-    params.append(limit)
-    rows = conn.execute(sql, params).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    try:
+        conn = _db()
+        sql = "SELECT * FROM devs WHERE 1=1"
+        params = []
+        if tier:
+            sql += " AND tier=?"
+            params.append(tier)
+        if q:
+            sql += " AND (full_name LIKE ? OR company LIKE ? OR email LIKE ?)"
+            like = f"%{q}%"
+            params.extend([like, like, like])
+        sql += " ORDER BY tier, full_name LIMIT ?"
+        params.append(limit)
+        rows = conn.execute(sql, params).fetchall()
+        conn.close()
+        return [dict(r) for r in rows]
+    except sqlite3.Error:
+        return []
 
 
 @app.get("/api/incubators")
@@ -76,17 +87,20 @@ def list_incubators(
     type: str = Query(None, alias="type"),
     limit: int = Query(100, ge=1, le=500),
 ):
-    conn = _db()
-    sql = "SELECT * FROM incubators WHERE 1=1"
-    params = []
-    if type:
-        sql += " AND type=?"
-        params.append(type)
-    sql += " ORDER BY name LIMIT ?"
-    params.append(limit)
-    rows = conn.execute(sql, params).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    try:
+        conn = _db()
+        sql = "SELECT * FROM incubators WHERE 1=1"
+        params = []
+        if type:
+            sql += " AND type=?"
+            params.append(type)
+        sql += " ORDER BY name LIMIT ?"
+        params.append(limit)
+        rows = conn.execute(sql, params).fetchall()
+        conn.close()
+        return [dict(r) for r in rows]
+    except sqlite3.Error:
+        return []
 
 
 @app.post("/api/pipeline")

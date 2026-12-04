@@ -4,6 +4,7 @@ set -e
 REPO_URL="${REPO_URL:-https://github.com/Parswanadh/bangalore_ai_scraper.git}"
 DIR="${DIR:-bangalore_ai_scraper}"
 python3 --version >/dev/null || { echo "need python3 >=3.11"; exit 1; }
+python3 -c 'import sys; sys.exit(0 if sys.version_info>=(3,11) else 1)' || { echo "need python3 >=3.11"; exit 1; }
 if [ ! -d "$DIR/.git" ]; then git clone "$REPO_URL" "$DIR"; else (cd "$DIR" && git pull --ff-only || true); fi
 cd "$DIR"
 python3 -m venv .venv 2>/dev/null || true
