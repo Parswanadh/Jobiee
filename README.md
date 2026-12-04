@@ -36,11 +36,11 @@ jobiee tui               # OpenTUI approve screen (or plain `jobs` table without
 jobiee dashboard        # web UI: profile → approve jobs → tailor → download
 ```
 
-▶️ **Watch first (20s, no install)** — onboard → ranked jobs → approved tailor, captured from real zero-keys runs:
+▶️ **Watch first (10s, no install)** — onboard → ranked jobs → approved tailor, captured from real zero-keys runs:
 
-<video src="https://raw.githubusercontent.com/Parswanadh/Jobiee/main/docs/demo.mp4" controls="controls" width="100%"></video>
+![Jobiee demo — onboard, ranked jobs, tailored resume, all offline](docs/demo.gif)
 
-([docs/demo.mp4](docs/demo.mp4) if the player doesn't load)
+([full-quality mp4](docs/demo.mp4) if the GIF is too small)
 
 Real output, zero keys, fresh clone (verified in CI + clean-room runs):
 
