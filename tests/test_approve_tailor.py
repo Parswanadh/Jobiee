@@ -8,7 +8,7 @@ KEYS = ("OPENCODE_API_KEY", "GEMINI_API_KEYS", "NVIDIA_API_KEY", "DEEPSEEK_API_K
 
 def _isolate(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("JOBFINDER_HOME", str(tmp_path / ".jobfinder"))
+    monkeypatch.setenv("JOBIEE_HOME", str(tmp_path / ".jobiee"))
     for k in KEYS:
         monkeypatch.delenv(k, raising=False)
     import model_router
@@ -45,7 +45,7 @@ def _jd_for(job):
 def test_cli_approve_tailor(tmp_path, monkeypatch):
     _isolate(tmp_path, monkeypatch)
     profile = _seed()
-    from jobfinder import cmd_jobs, cmd_tailor
+    from jobiee import cmd_jobs, cmd_tailor
 
     out = tmp_path / "ranked.json"
     assert cmd_jobs(types.SimpleNamespace(top=5, live=False, out=str(out))) == 0

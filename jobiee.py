@@ -1,11 +1,11 @@
-"""jobfinder — single-command entry point for the job product.
+"""jobiee — single-command entry point for the job product.
 
 Usage:
-  jobfinder onboard        # tell about yourself (interactive + resume PDF)
-  jobfinder jobs --top 20  # fetch + rank relevant jobs
-  jobfinder tailor --jd job.txt --out tailored.md
-  jobfinder dashboard      # launch web UI (profile upload + approvals)
-  jobfinder pipeline        # legacy full pipeline (scrape/enrich/export)
+  jobiee onboard        # tell about yourself (interactive + resume PDF)
+  jobiee jobs --top 20  # fetch + rank relevant jobs
+  jobiee tailor --jd job.txt --out tailored.md
+  jobiee dashboard      # launch web UI (profile upload + approvals)
+  jobiee pipeline        # legacy full pipeline (scrape/enrich/export)
 """
 
 from __future__ import annotations
@@ -257,7 +257,7 @@ def cmd_pipeline(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        prog="jobfinder", description="Find relevant jobs, tailor resume, apply with approval."
+        prog="jobiee", description="Find relevant jobs, tailor resume, apply with approval."
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("onboard", help="Tell about yourself (interactive)")
@@ -274,10 +274,28 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("dashboard", help="Launch web UI")
     s.add_argument("--port", type=int, default=8000)
     s.set_defaults(fn=cmd_dashboard)
+    s = sub.add_parser("tui", help="Interactive approve screen (OpenTUI; needs .[tui] + TTY)")
+    s.add_argument("--top", type=int, default=20)
+    s.add_argument("--save", default="", help="Where approved JSON goes (default ~/.jobiee/approved.json)")
+    s.set_defaults(fn=cmd_tui)
     s = sub.add_parser("pipeline", help="Legacy full pipeline passthrough")
     s.add_argument("rest", nargs=argparse.REMAINDER)
     s.set_defaults(fn=cmd_pipeline)
     return ap
+
+
+def cmd_tui(args) -> int:
+    from job_matcher import rank_jobs
+    from jobiee_tui import run_tui
+    from profile_store import load_profile
+
+    profile = load_profile().to_dict()
+    jobs = rank_jobs(profile, _sample_jobs(), top_n=args.top)
+    try:
+        return int(run_tui(profile, jobs, save_path=args.save) or 0)
+    except RuntimeError as e:
+        _print(f"[yellow]{e}. Falling back:[/yellow]" if RICH_OK else f"{e}. Falling back:")
+        return int(cmd_jobs(args) or 0)
 
 
 def main(argv=None) -> int:

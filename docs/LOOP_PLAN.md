@@ -4,11 +4,11 @@ Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor
 
 ## Slice contract (agents: hold to this)
 
-1. **onboard** (`profile_store.py`): interactive + resume PDF → `~/.jobfinder/profile.json`. Must work with no keys, no network. Never writes secrets.
-2. **jobs** (`job_matcher.py` + `jobfinder.py cmd_jobs`): `dedupe_jobs()` → `strip_html()` → cheap `score_job` filter → optional LLM-last `two_stage_score(llm_top_k<=10)`. `--live` is best-effort, capped, off by default.
+1. **onboard** (`profile_store.py`): interactive + resume PDF → `~/.jobiee/profile.json`. Must work with no keys, no network. Never writes secrets.
+2. **jobs** (`job_matcher.py` + `jobiee.py cmd_jobs`): `dedupe_jobs()` → `strip_html()` → cheap `score_job` filter → optional LLM-last `two_stage_score(llm_top_k<=10)`. `--live` is best-effort, capped, off by default.
 3. **tailor** (`resume_tailor.py` + `model_router.py`): `compose_prompt(stripped JD)` → router `generate(task="tailor", max_tokens=1200)` → fallback `_fallback_tailor` on any failure. Never invents employers/URLs.
 4. **router** (`model_router.py`): order `opencode_zen → claude_cli → codex_sub → gemini/nim (env only) → offline`. Log `mode/task/max_tokens/sid` only. Reuse `get_session_id()` for `x-opencode-session`. Never read OAuth tokens; shell out to `claude`/`codex` or use opencode `/connect` auth.
-5. **dashboard + TUI**: Rich tables/spinners with plain fallback; single-file UI tabs Profile/Jobs/Tailor; missing `data/outreach.db` must return zeros/`[]` (fresh clone); profile-save merges upload + manual fields.
+5. **dashboard + TUI**: `jobiee tui` is the interactive slice (OpenTUI approve screen); Rich tables/spinners with plain fallback; single-file UI tabs Profile/Jobs/Tailor; missing `data/outreach.db` must return zeros/`[]` (fresh clone); profile-save merges upload + manual fields.
 
 ## Token rules (measure every change)
 
@@ -19,10 +19,10 @@ Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor
 ## Verify + ship (every loop)
 
 ```
-python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
+python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
 python -m pytest -q
-JOBFINDER_HOME=/tmp/jf-fresh jobfinder jobs --top 5   # zero keys
-echo JD | JOBFINDER_HOME=/tmp/jf-fresh jobfinder tailor --out /tmp/t.md
+JOBIEE_HOME=/tmp/jf-fresh jobiee jobs --top 5   # zero keys
+echo JD | JOBIEE_HOME=/tmp/jf-fresh jobiee tailor --out /tmp/t.md
 python -c "import app.main"  # + /api/stats with missing DB → zeros
 git push origin main; gh run list --limit 3   # fix red immediately
 ```

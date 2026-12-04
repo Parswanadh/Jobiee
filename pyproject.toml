@@ -3,10 +3,10 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bangalore-ai-scraper"
-version = "0.2.0"
+name = "jobiee"
+version = "0.3.0"
 requires-python = ">=3.11"
-description = "JobFinder: tell about yourself, get relevant Bangalore jobs, auto-tailor resume, apply with approval"
+description = "Jobiee: tell about yourself, get relevant Bangalore jobs, auto-tailor resume, apply with approval"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Balcha Venkata Parswanadh" }]
@@ -33,11 +33,13 @@ dependencies = [
 ]
 
 [project.scripts]
-jobfinder = "jobfinder:main"
+jobiee = "jobiee:main"
+jobfinder = "jobiee:main"
 bangalore-ai = "core.cli:main"
 
 [project.optional-dependencies]
 dev = ["ruff", "pytest"]
+tui = ["opentui>=0.1.0"]
 
 [tool.ruff]
 line-length = 100
@@ -57,4 +59,4 @@ testpaths = ["tests"]
 include = ["core*", "shared*", "dev_discovery*", "incubator_discovery*", "app*", "tools*", "pipeline*"]
 
 [tool.setuptools]
-py-modules = ["jobfinder", "profile_store", "job_matcher", "resume_tailor", "model_router"]
+py-modules = ["jobiee", "profile_store", "job_matcher", "resume_tailor", "model_router"]

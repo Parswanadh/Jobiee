@@ -1,12 +1,12 @@
 # COMPARISON — why bangalore_ai_scraper stands out (draft, Loop 1)
 
-> `(unverified)` = inferred from public docs, not re-tested here. Zero-keys + offline claims below are verified in CI (`pytest -q`, `jobfinder jobs --top 5`).
+> `(unverified)` = inferred from public docs, not re-tested here. Zero-keys + offline claims below are verified in CI (`pytest -q`, `jobiee jobs --top 5`).
 
 ## Snapshot
 
 | Tool | Install | Sources | Matching | Tailor | Keys required | UI | Tokens/job |
 |---|---|---|---|---|---|---|---|
-| **bangalore_ai_scraper (JobFinder)** | `curl install.sh \| bash`, `pip install -e .`, `docker compose up` | DDG + Internshala + career pages + GitHub/arXiv/Scholar + offline samples (Bengaluru-first) | Cheap rule overlap → optional LLM polish; `dedupe_jobs` + `strip_html` before LLM | Approval-first: `tailor` after approve, offline fallback, no invented employers | **None** (router: OpenCode Zen → Claude CLI → Codex → Gemini/NIM → offline) | Rich TUI + single-file dashboard (`/api/profile`, `/jobs/matched`, `/tailor`) | **0 offline**; ~4.2k capped when LLM on (see TOKEN_BUDGET.md) |
+| **bangalore_ai_scraper (Jobiee)** | `curl install.sh \| bash`, `pip install -e .`, `docker compose up` | DDG + Internshala + career pages + GitHub/arXiv/Scholar + offline samples (Bengaluru-first) | Cheap rule overlap → optional LLM polish; `dedupe_jobs` + `strip_html` before LLM | Approval-first: `tailor` after approve, offline fallback, no invented employers | **None** (router: OpenCode Zen → Claude CLI → Codex → Gemini/NIM → offline) | OpenTUI approve screen + Rich TUI + single-file dashboard (`/api/profile`, `/jobs/matched`, `/tailor`) | **0 offline**; ~4.2k capped when LLM on (see TOKEN_BUDGET.md) |
 | JobSpy | `pip install -U python-jobspy` | LinkedIn/Indeed/Glassdoor/Zip/Google/SEEK/Naukri/Bayt concurrent | None (DataFrame filter yourself) | None | None (proxy optional) | Library + CLI | 0 (no LLM) `(unverified)` |
 | JobFunnel | `pip install git+...JobFunnel` (archived) | Indeed/Monster/Glassdoor/CareerJet (dated) | Dedup + block-list + `masterlist.csv` | None | None | CLI + CSV | 0 |
 | resume-matcher | Docker / pip + web app | No scraper (paste JD) | ATS score + keyword highlight (code) | Yes: per-JD tailor + cover + templates + PDF | BYOK OpenAI/Anthropic/Gemini/DeepSeek/Groq or Ollama | Web builder + Kanban | High multi-step ~2–5k `(unverified)` |

@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: ${{ github.workspace }}
-      JOBFINDER_HOME: /tmp/jf-home
+      JOBIEE_HOME: /tmp/jf-home
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,5 +13,5 @@ jobs:
       - run: pip install ruff pytest pypdf rich python-multipart fastapi pydantic python-dotenv tenacity beautifulsoup4 lxml httpx
       # NOTE: pipeline/ legacy engine keeps its pre-move lint scope (unlinted);
       # product + framework stay gated.
-      - run: python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/
+      - run: python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/
       - run: python -m pytest -q
