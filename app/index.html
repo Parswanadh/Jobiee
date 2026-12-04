@@ -6,32 +6,46 @@
 <title>Jobiee — relevant Bangalore jobs, tailored resume</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.5}
-.wrap{max-width:1080px;margin:0 auto;padding:20px}
-header{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-header h1{font-size:20px}
-header h1 span{color:#58a6ff}
-.sub{color:#8b949e;font-size:13px;margin-bottom:12px}
-.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
-.tab{border:1px solid #30363d;background:#161b22;color:#e6edf3;border-radius:8px;padding:6px 14px;cursor:pointer}
-.tab.active{background:#238636;border-color:#2ea043}
-.card{border:1px solid #21262d;border-radius:12px;padding:16px;background:#161b22;margin:10px 0}
-label{display:block;color:#8b949e;font-size:12px;margin:8px 0 4px}
-input,textarea,select{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;color:#e6edf3;font:inherit;font-size:13px}
-textarea{min-height:90px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body{background:#F4F2EB;color:#1C1B1A;font-family:-apple-system,'Segoe UI',Inter,Roboto,sans-serif;font-size:13.5px;line-height:1.6}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.01em;color:#1C1B1A}
+.wrap{max-width:980px;margin:0 auto;padding:32px 20px 48px}
+header{display:flex;gap:12px;align-items:baseline;margin-bottom:4px;flex-wrap:wrap}
+header h1{font-size:28px}
+.sub{color:#6F6A61;font-size:13px;margin-bottom:8px}
+.sub code,.card code{font-family:inherit;font-size:12.5px;background:#F1EEE6;border:1px solid #E5E0D5;border-radius:6px;padding:0 5px;color:#1C1B1A}
+a{color:#D97757;text-decoration:underline;text-underline-offset:2px}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.tab{border:1px solid #E5E0D5;background:#FDFCF9;color:#6F6A61;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-size:13.5px}
+.tab:hover{background:#F7F5F0;color:#1C1B1A}
+.tab.active,.tab[active]{background:#D97757;border-color:#D97757;color:#fff;font-weight:600}
+.card{border:1px solid #E5E0D5;border-radius:12px;padding:20px;background:#FDFCF9;margin:16px 0;box-shadow:0 1px 2px rgba(28,27,26,.04),0 4px 16px rgba(28,27,26,.05)}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p.small{margin-bottom:4px}
+label{display:block;color:#6F6A61;font-size:12px;font-weight:500;margin:12px 0 4px}
+input,textarea,select{width:100%;background:#FFFFFF;border:1px solid #E5E0D5;border-radius:8px;padding:8px 10px;color:#1C1B1A;font:inherit;font-size:13.5px}
+input:focus,textarea:focus,select:focus{outline:2px solid #D97757;outline-offset:1px;border-color:#D97757}
+input[type=checkbox]{width:auto;accent-color:#D97757}
+textarea{min-height:110px;line-height:1.55}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:700px){.row{grid-template-columns:1fr}}
-.btn{background:#21262d;color:#fff;border:1px solid #30363d;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
-.btn.primary{background:#238636;border-color:#2ea043}
-.btn:disabled{opacity:.5}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th{text-align:left;color:#8b949e;font-weight:500;padding:6px 8px;border-bottom:1px solid #21262d}
-td{padding:6px 8px;border-bottom:1px solid #161b22;vertical-align:top}
-.pill{display:inline-block;padding:0 8px;border-radius:12px;font-size:11px;font-weight:700;background:#1f6feb33;color:#79c0ff}
-pre{white-space:pre-wrap;background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;font-size:12px;max-height:380px;overflow:auto}
-.small{color:#8b949e;font-size:12px}
-.ok{color:#3fb950}.err{color:#f85149}
-#log{border:1px solid #21262d;border-radius:8px;padding:8px;height:160px;overflow:auto;background:#0d1117;font-size:12px;font-family:ui-monospace,monospace}
+.btn{background:#FDFCF9;color:#1C1B1A;border:1px solid #E5E0D5;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-size:13.5px}
+.btn:hover{background:#F7F5F0}
+.btn.primary{background:#1F1E1D;border-color:#1F1E1D;color:#fff;font-weight:600}
+.btn.primary:hover{background:#3A3836}
+.btn:disabled{opacity:.5;cursor:default}
+.toolbar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;background:#FDFCF9}
+th{text-align:left;color:#6F6A61;font-weight:600;padding:8px;border-bottom:1px solid #EAE6DC;font-size:12px}
+td{padding:10px 8px;border-bottom:1px solid #EAE6DC;vertical-align:top;color:#1C1B1A;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:#F7F5F0}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#D97757;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre{white-space:pre-wrap;background:#FFFFFF;border:1px solid #EAE6DC;border-radius:8px;padding:12px;font-size:12.5px;max-height:380px;overflow:auto;color:#1C1B1A;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.55}
+#t-out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.small{color:#6F6A61;font-size:12px}
+.ok{color:#2F7D4F}.err{color:#B3261E}
+#t-msg .pill,#j-cp .pill{margin:1px 2px}
+#log{border:1px solid #EAE6DC;border-radius:8px;padding:10px;height:160px;overflow:auto;background:#FFFFFF;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1C1B1A;line-height:1.55}
 </style>
 </head>
 <body>
@@ -39,7 +53,7 @@ pre{white-space:pre-wrap;background:#0d1117;border:1px solid #21262d;border-radi
 <header><h1>Jobiee</h1><span class=small>Tell about yourself → relevant jobs → approve → tailored resume + outreach</span></header>
 <div class=sub>Single command: <code>curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash</code> &nbsp;·&nbsp; then <code>jobiee onboard && jobiee dashboard</code></div>
 <div class=tabs>
-<button class=tab active data-t=profile>1 · Profile</button>
+<button class="tab active" data-t=profile>1 · Profile</button>
 <button class=tab data-t=jobs>2 · Jobs</button>
 <button class=tab data-t=tailor>3 · Tailor resume</button>
 <button class=tab data-t=devs>Devs / Pipeline</button>
@@ -48,6 +62,8 @@ pre{white-space:pre-wrap;background:#0d1117;border:1px solid #21262d;border-radi
 <section id=t-profile class=card>
 <h3>Tell about yourself</h3>
 <p class=small>Upload resume PDF (auto-extracts skills) or fill manually. Stored locally in <code>~/.jobiee/profile.json</code>.</p>
+<label>Dump everything here</label><textarea id=dump rows=5 placeholder="Paste anything — resume text, LinkedIn blurb, JD..."></textarea>
+<div style="margin-top:8px"><button class=btn id=parseDump onclick=parseDump()>Parse & fill</button></div>
 <div class=row>
 <div><label>Full name</label><input id=p-name></div>
 <div><label>Email</label><input id=p-email></div>
@@ -96,6 +112,7 @@ function copyApproved(){let jobs=window._jobs||[];let rows=[...document.querySel
 async function doTailor(){let jdEl=document.getElementById('t-jd'),msg=document.getElementById('t-msg'),out=document.getElementById('t-out'),btn=document.getElementById('t-go');let jd=(jdEl.value||'');if(!jd.trim()){msg.innerHTML='<span class=err>Paste a job description first (or approve jobs → Copy approved)</span>';return}if(btn)btn.disabled=true;msg.textContent='working…';try{let r=await fetch('/api/tailor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jd})});let j={};try{j=await r.json()}catch(e){j={}}if(!r.ok){msg.innerHTML='<span class=err>'+esc(j.detail||('tailor failed ('+r.status+')'))+'</span>';return}let chips=(j.missing_skills||[]).slice(0,8).map(s=>'<span class=pill>'+esc(s)+'</span>').join(' ');msg.innerHTML='score '+esc(j.match_score)+' ('+esc(j.mode||'')+')'+(chips?' missing: '+chips:'');out.textContent=j.markdown||JSON.stringify(j)}catch(e){msg.innerHTML='<span class=err>tailor failed: '+esc((e&&e.message)||e)+' — check server / try again</span>'}finally{if(btn)btn.disabled=false}}
 function dlTailor(){let blob=new Blob([document.getElementById('t-out').textContent],{type:'text/markdown'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tailored_resume.md';a.click()}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function parseDump(){var ta=document.getElementById('dump'),msg=document.getElementById('p-msg');var text=(ta.value||'');if(!text.trim()){msg.textContent='Paste something into the dump box first';return}var N=0,notes=[];var low=text.toLowerCase();function isEmpty(id){return !document.getElementById(id).value.trim()}function setIfEmpty(id,val){if(val&&isEmpty(id)){document.getElementById(id).value=val;N++;return true}return false}var em=text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)setIfEmpty('p-email',em[0]);var ph=text.match(/(\+91[\s-]?)?[6-9]\d{9}/);if(ph)notes.push('phone '+ph[0].trim());var urls=text.match(/https?:\/\/[^\s"']+/g)||[];var li=urls.filter(function(u){return u.toLowerCase().indexOf('linkedin')!==-1}),gh=urls.filter(function(u){return u.toLowerCase().indexOf('github')!==-1}),rest=urls.filter(function(u){return li.indexOf(u)===-1&&gh.indexOf(u)===-1});if(li.length)notes.push('LinkedIn: '+li[0]);if(gh.length)notes.push('GitHub: '+gh[0]);if(rest.length)notes.push('link: '+rest[0]);var KEYWORDS=['python','java','c++','c','javascript','typescript','go','rust','pytorch','tensorflow','scikit-learn','pandas','numpy','langchain','langgraph','llm','nlp','computer vision','opencv','docker','kubernetes','git','linux','sql','mongodb','react','fastapi','flask','aws','gcp','azure','verilog','rtl','cuda','embedded','arduino','raspberry pi'];function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}var scan=low.replace(/c\+\+/g,'  ');var found=[];KEYWORDS.forEach(function(k){var pat=k==='c++'?/c\+\+/:k==='c'?new RegExp('\\bc\\b'):new RegExp('\\b'+escRe(k)+'s?\\b');var hay=(k==='c'||k==='c++')?(k==='c++'?low:scan):low;if(pat.test(hay)&&found.indexOf(k)===-1)found.push(k)});if(found.length){var cur=document.getElementById('p-skills').value.split(',').map(function(s){return s.trim()}).filter(Boolean);var have={};cur.forEach(function(s){have[s.toLowerCase()]=1});var added=0;found.forEach(function(k){if(!have[k.toLowerCase()]){cur.push(k);have[k.toLowerCase()]=1;added++}});if(added){document.getElementById('p-skills').value=cur.join(', ');N++}}var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);var roles=lines.filter(function(l){return /(intern|engineer|developer|scientist|analyst)/i.test(l)}).slice(0,3).map(function(l){return l.length>80?l.slice(0,80):l});if(roles.length)setIfEmpty('p-roles',roles.join(', '));var CITIES=['bengaluru','bangalore','mumbai','delhi','hyderabad','chennai','pune','gurgaon','noida','kolkata','ahmedabad','remote','india'];var best=null,bestIdx=-1;CITIES.forEach(function(c){var i=low.indexOf(c);if(i!==-1&&(bestIdx===-1||i<bestIdx)){bestIdx=i;best=c}});if(best)setIfEmpty('p-loc',best.charAt(0).toUpperCase()+best.slice(1));var emlRe=/[\w.+-]+@[\w-]+\.[\w.]+/,phRe=/(\+91[\s-]?)?[6-9]\d{9}/,urlRe=/https?:\/\//;for(var i=0;i<lines.length;i++){var l=lines[i];if(!l||l.length>=60||emlRe.test(l)||urlRe.test(l)||phRe.test(l))continue;setIfEmpty('p-name',l);break}var note=notes.length?(' · noted: '+notes.join('; ')):'';msg.textContent=N>0?('Filled '+N+' field'+(N>1?'s':'')+' from your dump — check and Save'+note):('No empty fields matched — clear a field to refill'+note)}
 let evt=null;function L(h){let e=document.getElementById('log');e.innerHTML+='<div>'+h+'</div>';e.scrollTop=e.scrollHeight}
 async function pipeline(){document.getElementById('log').innerHTML='';if(evt)evt.close();await fetch('/api/pipeline',{method:'POST'});evt=new EventSource('/api/pipeline/events');evt.onmessage=e=>{let d=JSON.parse(e.data);L(d.stage+': '+d.status+' '+(d.message||''));if(d.stage==='pipeline'&&d.status==='done'){evt.close();stats()}}}
 async function stats(){let r=await fetch('/api/stats'),d=await r.json();document.getElementById('stats').textContent='devs '+d.dev_count+' · incubators '+d.incubator_count;let q=await (await fetch('/api/devs?limit=50')).json();document.getElementById('d-tb').innerHTML=q.map(x=>'<tr><td>'+esc(x.full_name)+'<td>'+esc(x.role)+'<td>'+esc(x.company)+'<td>'+x.tier+'<td>'+esc(x.email)).join('')}
