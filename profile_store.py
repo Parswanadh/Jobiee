@@ -1,6 +1,6 @@
 """Local profile store. Single source of truth for 'tell about yourself'.
 
-Stores ~/.jobfinder/profile.json (or $JOBFINDER_HOME/profile.json).
+Stores ~/.jobiee/profile.json (or $JOBIEE_HOME/profile.json).
 No secrets here — only skills, interests, target roles, resume text.
 """
 
@@ -13,9 +13,23 @@ from pathlib import Path
 
 
 def home_dir() -> Path:
-    base = os.environ.get("JOBFINDER_HOME", str(Path.home() / ".jobfinder"))
+    base = (
+        os.environ.get("JOBIEE_HOME")
+        or os.environ.get("JOBFINDER_HOME")  # legacy, pre-rename
+        or str(Path.home() / ".jobiee")
+    )
     p = Path(base)
     p.mkdir(parents=True, exist_ok=True)
+    # one-time migration from pre-rename location
+    try:
+        old = Path.home() / ".jobiee"
+        legacy = Path.home() / ".jobfinder"
+        if p == old and not (old / "profile.json").exists() and (legacy / "profile.json").exists():
+            (old / "profile.json").write_text(
+                (legacy / "profile.json").read_text(encoding="utf-8"), encoding="utf-8"
+            )
+    except Exception:
+        pass
     return p
 
 

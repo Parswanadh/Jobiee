@@ -2,7 +2,7 @@ from profile_store import Profile
 
 
 def test_profile_roundtrip(tmp_path, monkeypatch):
-    monkeypatch.setenv("JOBFINDER_HOME", str(tmp_path))
+    monkeypatch.setenv("JOBIEE_HOME", str(tmp_path))
     from profile_store import load_profile, save_profile
 
     p = Profile(full_name="Ada", email="a@x.com", target_roles=["AI Intern"], skills=["python"])

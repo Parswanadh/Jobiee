@@ -30,22 +30,22 @@
 ```bash
 curl -fsSL https://github.com/Parswanadh/bangalore_ai_scraper/raw/main/install.sh | bash
 source .venv/bin/activate
-jobfinder onboard          # roles, skills, optional resume PDF → ~/.jobfinder/profile.json
-jobfinder jobs --top 20    # ranked table with scores + matched keywords
-jobfinder dashboard        # web UI: profile → approve jobs → tailor → download
+jobiee onboard          # roles, skills, optional resume PDF → ~/.jobiee/profile.json
+jobiee jobs --top 20    # ranked table with scores + matched keywords
+jobiee dashboard        # web UI: profile → approve jobs → tailor → download
 ```
 
 Real output, zero keys, fresh clone (verified in CI + clean-room runs):
 
 ```
-$ jobfinder jobs --top 5
+$ jobiee jobs --top 5
   Score │ Title           │ Company        │ Matched
   ──────┼─────────────────┼────────────────┼──────────────────────
     100 │ AI/ML Intern    │ Sarvam AI      │ ai/ml intern, python
      25 │ Computer Vision │ Uncanny Vision │ python
       0 │ RTL Design …    │ Ati Motors     │ —
 
-$ echo "Python PyTorch LLM" | jobfinder tailor --out tailored.md
+$ echo "Python PyTorch LLM" | jobiee tailor --out tailored.md
 Match score: 85 (fallback)   # no keys → deterministic tailor, still a real resume
 ```
 
@@ -75,12 +75,15 @@ Full table + token math: [`docs/COMPARISON.md`](docs/COMPARISON.md) · [`docs/TO
 ## Use it
 
 ```bash
-jobfinder onboard              # interactive; resume PDF auto-extracts skills
-jobfinder jobs --top 20        # ranked: Score | Title | Company | Matched
-jobfinder jobs --live --top 30 # + live scrapers (DDG/Internshala/careers), capped
-echo "Python PyTorch LLM Bengaluru" | jobfinder tailor --out tailored.md
-jobfinder dashboard --port 8000  # http://127.0.0.1:8000 — Profile / Jobs / Tailor tabs
+jobiee onboard              # interactive; resume PDF auto-extracts skills
+jobiee jobs --top 20        # ranked: Score | Title | Company | Matched
+jobiee jobs --live --top 30 # + live scrapers (DDG/Internshala/careers), capped
+jobiee tui                  # OpenTUI approve screen (needs `pip install -e ".[tui]"` on Python 3.12+; falls back to `jobiee jobs`)
+echo "Python PyTorch LLM Bengaluru" | jobiee tailor --out tailored.md
+jobiee dashboard --port 8000  # http://127.0.0.1:8000 — Profile / Jobs / Tailor tabs
 ```
+
+`jobiee tui` keys: up/down move, space approve, enter save, q quit.
 
 Web UI in one file (`app/index.html` + `app/main.py`): upload resume PDF → **Refresh matches** → tick approved → **Tailor resume** → download `.md`.
 
@@ -93,10 +96,10 @@ cp .env.example .env   # GEMINI_API_KEYS / NVIDIA_API_KEY / GITHUB_TOKEN / SMTP_
 <details>
 <summary>Legacy senior-dev pipeline (still works)</summary>
 
-The original outreach engine lives on under `jobfinder pipeline` and the dashboard's Devs tab — GitHub/arXiv/Scholar/career-page discovery, NIM-scored tiers, cold-mail drafts:
+The original outreach engine lives on under `jobiee pipeline` and the dashboard's Devs tab — GitHub/arXiv/Scholar/career-page discovery, NIM-scored tiers, cold-mail drafts:
 
 ```bash
-jobfinder pipeline -- --stages discover-dev --limit 20 --dry-run
+jobiee pipeline -- --stages discover-dev --limit 20 --dry-run
 ```
 
 </details>
@@ -106,7 +109,7 @@ jobfinder pipeline -- --stages discover-dev --limit 20 --dry-run
 ## How it works
 
 ```
-onboard (profile_store.py → ~/.jobfinder/profile.json)
+onboard (profile_store.py → ~/.jobiee/profile.json)
   └─► rank (job_matcher.py: dedupe → strip_html → score_job)
         └─► approve (TUI table / dashboard checkboxes)
               └─► tailor (resume_tailor.py via model_router.py, caps enforced)
@@ -119,7 +122,7 @@ onboard (profile_store.py → ~/.jobfinder/profile.json)
 ## Repo map
 
 ```
-jobfinder.py / job_matcher.py / profile_store.py / resume_tailor.py / model_router.py
+jobiee.py / job_matcher.py / profile_store.py / resume_tailor.py / model_router.py
     ^ product: onboard → rank → approve → tailor (all offline-capable)
 pipeline/  legacy outreach engine (scraper, enrichers, cold-mail, excel, llm, config, db)
 core/  pluggable pipeline (Stage ABC, 8 stages incl. legacy scrape/enrich/export)
@@ -131,7 +134,7 @@ tools/  key tester etc.        no_rel/  archived legacy experiments
 tests/  16 pytest (matcher, tailor, profile, router/strip/dedupe/caps, approve-tailor e2e)
 ```
 
-Root keeps only the product (5 files) + standard files. The legacy outreach engine lives in `pipeline/`; dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) in `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobfinder/`) are gitignored — samples in `data/samples/` stay tracked as-is.
+Root keeps only the product (5 files) + standard files. The legacy outreach engine lives in `pipeline/`; dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) in `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobiee/`) are gitignored — samples in `data/samples/` stay tracked as-is.
 
 ---
 
@@ -141,10 +144,10 @@ Root keeps only the product (5 files) + standard files. The legacy outreach engi
 <summary>What CI runs (click to expand)</summary>
 
 ```bash
-python -m ruff check jobfinder.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
+python -m ruff check jobiee.py job_matcher.py resume_tailor.py profile_store.py model_router.py tests/ scripts/ core/ shared/ app/ pipeline/
 python -m pytest -q            # 16 passed
-jobfinder jobs --top 5
-echo "Python PyTorch" | jobfinder tailor --out /tmp/t.md
+jobiee jobs --top 5
+echo "Python PyTorch" | jobiee tailor --out /tmp/t.md
 python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if r.path.startswith('/api')))"
 ```
 

@@ -19,7 +19,7 @@ PROGRESS_FILE = os.environ.get(
 
 DB_PATH = Path(__file__).parent.parent / "data" / "outreach.db"
 
-app = FastAPI(title="Bangalore AI Scraper Dashboard")
+app = FastAPI(title="Jobiee")
 
 
 def _db() -> sqlite3.Connection:
@@ -214,7 +214,7 @@ async def upload_resume(file: UploadFile = File(...)):
 @app.get("/api/jobs/matched")
 def matched_jobs(top: int = Query(20, ge=1, le=100)):
     from job_matcher import rank_jobs
-    from jobfinder import _sample_jobs
+    from jobiee import _sample_jobs
     from profile_store import load_profile
 
     profile = load_profile().to_dict()
