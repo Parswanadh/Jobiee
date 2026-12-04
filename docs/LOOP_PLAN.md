@@ -1,6 +1,6 @@
 # LOOP PLAN — bangalore_ai_scraper as standout no-extra-keys job product
 
-Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor → dashboard works with ZERO keys; with Claude/Codex login the router uses the sub; COMPARISON.md + TOKEN_BUDGET.md prove standout + cheap; CI green.
+Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor → dashboard works with ZERO keys; with Claude/Codex login the router uses the sub; docs/COMPARISON.md + docs/TOKEN_BUDGET.md prove standout + cheap; CI green.
 
 ## Slice contract (agents: hold to this)
 
@@ -14,7 +14,7 @@ Goal: fresh clone + `install.sh` → onboard → ranked jobs → approved tailor
 
 - Caps: `score 300`, `tailor 1200`, `discovery OFF` in apply loop.
 - `strip_html → dedupe → cheap filter → LLM-last`; batch + frozen prefix; session reuse.
-- Report in `TOKEN_BUDGET.md`: `grep max_tokens` output + pytest evidence + tokens/job + $/100 jobs.
+- Report in `docs/TOKEN_BUDGET.md`: `grep max_tokens` output + pytest evidence + tokens/job + $/100 jobs.
 
 ## Verify + ship (every loop)
 
@@ -33,4 +33,4 @@ Never commit `.env` / `*.db` / `*.xlsx` outputs. Small commits.
 
 - Live JD ingest: per-source timeout/cap, strip+dedupe before filter, `cheap_min` + `llm_top_k` bounds.
 - Dashboard approve→tailor wiring: checkbox set → `POST /api/tailor` → render + download, preserve manual fields.
-- Real token measurement: 10-JD harness, measured IN/OUT in TOKEN_BUDGET.md, pytest cap asserts.
+- Real token measurement: 10-JD harness, measured IN/OUT in docs/TOKEN_BUDGET.md, pytest cap asserts.
