@@ -66,6 +66,20 @@ def _fallback_tailor(profile: dict, jd_text: str) -> dict:
     }
 
 
+def _has_any_key() -> bool:
+    """True if any LLM key is configured. Avoids slow doomed network calls offline."""
+    try:
+        from pipeline.env_loader import (
+            get_deepseek_api_key,
+            get_gemini_key,
+            get_nvidia_api_key,
+        )
+
+        return bool(get_gemini_key() or get_nvidia_api_key() or get_deepseek_api_key())
+    except Exception:
+        return False
+
+
 def tailor_resume(profile: dict, jd_text: str, model: str = "nim") -> dict:
     """Return {markdown, match_score, missing_skills, mode}."""
     if not jd_text.strip():
@@ -93,6 +107,9 @@ def tailor_resume(profile: dict, jd_text: str, model: str = "nim") -> dict:
             }
     except Exception:
         pass
+    if not _has_any_key():
+        # No keys configured: skip the doomed network call (was ~8s hang), go straight to fallback.
+        return _fallback_tailor(profile, jd_text)
     try:
         from pipeline.llm import get_client
         from shared.utils import parse_json
