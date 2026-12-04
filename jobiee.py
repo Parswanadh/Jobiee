@@ -279,7 +279,14 @@ def cmd_dashboard(args) -> int:
 def cmd_pipeline(args) -> int:
     from core.cli import main as legacy
 
-    sys.argv = ["core.cli"] + (args.rest or [])
+    rest = list(args.rest or [])
+    # `jobiee pipeline -- <legacy args>`: argparse REMAINDER keeps the
+    # leading `--` separator, but legacy core/cli.py has no positionals
+    # so it would fail with `unrecognized arguments: -- ...`. Strip one
+    # leading `--` before delegating; legacy behavior unchanged.
+    if rest[:1] == ["--"]:
+        rest = rest[1:]
+    sys.argv = ["core.cli"] + rest
     legacy()
     return 0
 
