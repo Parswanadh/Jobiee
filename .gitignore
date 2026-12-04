@@ -11,6 +11,11 @@ scratch/workflow_log.json
 .env.local
 .env.production
 user_profile.json
+.venv/
+pip-log.txt
 
-# Databases
+# Databases (local only)
 data/*.db
+
+# Local jobfinder state
+.jobfinder/

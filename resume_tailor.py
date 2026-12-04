@@ -1,0 +1,91 @@
+"""Resume tailor: profile + JD -> tailored markdown + score. Works offline.
+
+Uses LLMClient when keys exist, else deterministic fallback so the
+product never bricks for a new user without API keys.
+"""
+
+from __future__ import annotations
+
+import re
+
+
+def compose_resume_prompt(profile: dict, jd_text: str) -> str:
+    skills = ", ".join(profile.get("skills", [])[:30])
+    projects = "; ".join(profile.get("projects", [])[:5]) or "N/A"
+    return (
+        "You are an expert resume writer for Indian tech internships.\n"
+        f"Candidate: {profile.get('full_name', '')} | Target: {profile.get('target_roles', [])}\n"
+        f"Skills: {skills}\nProjects: {projects}\n\n"
+        f"Job description:\n{jd_text[:4000]}\n\n"
+        "Return STRICT JSON with keys: professional_summary (2-3 lines), "
+        "tailored_projects (1-3 items with title/description), "
+        "tailored_skills (list), match_score (0-100), missing_skills (list). "
+        "Do not invent employers, degrees, or URLs. ONLY JSON."
+    )
+
+
+def _fallback_tailor(profile: dict, jd_text: str) -> dict:
+    name = profile.get("full_name", "Candidate") or "Candidate"
+    roles = ", ".join(profile.get("target_roles", [])[:3]) or "Software role"
+    skills = profile.get("skills", [])[:15]
+    projects = profile.get("projects", [])[:3]
+    jd_low = jd_text.lower()
+    matched = [s for s in skills if str(s).lower() in jd_low]
+    score = int(100 * len(matched) / max(1, len(skills))) if skills else 40
+    score = max(35, min(85, score))
+    lines = [f"# {name} — Tailored Resume", "", f"Target: {roles}", ""]
+    lines.append("## Professional Summary")
+    lines.append(
+        f"Motivated candidate targeting {roles}. "
+        f"Key strengths: {', '.join(skills[:8]) or 'core CS fundamentals'}."
+    )
+    lines.append("")
+    lines.append("## Skills")
+    lines.append(", ".join(skills) or "Python, Git, Linux")
+    lines.append("")
+    if projects:
+        lines.append("## Selected Projects (tailored to JD)")
+        for p in projects:
+            lines.append(f"- **{p}** — reframed toward: {jd_text[:120].strip()}...")
+        lines.append("")
+    # missing = JD tokens not in profile
+    prof_blob = " ".join(skills).lower()
+    tokens = sorted(
+        set(re.findall(r"[a-z0-9+#.]{2,}", jd_low)) - set(re.findall(r"[a-z0-9+#.]{2,}", prof_blob))
+    )
+    stop = {"and", "the", "for", "with", "you", "our", "will", "have", "from", "role"}
+    missing = [t for t in tokens if t not in stop][:15]
+    return {
+        "markdown": "\n".join(lines),
+        "match_score": score,
+        "missing_skills": missing,
+        "mode": "fallback",
+    }
+
+
+def tailor_resume(profile: dict, jd_text: str, model: str = "nim") -> dict:
+    """Return {markdown, match_score, missing_skills, mode}."""
+    if not jd_text.strip():
+        raise ValueError("JD text is empty")
+    try:
+        from llm import get_client
+        from shared.utils import parse_json
+
+        client = get_client()
+        raw = client.generate(compose_resume_prompt(profile, jd_text), model=model)
+        data = parse_json(raw)
+        if isinstance(data, dict) and (data.get("professional_summary") or data.get("markdown")):
+            md = data.get("markdown") or (
+                f"# {profile.get('full_name', 'Candidate')}\n\n"
+                f"{data.get('professional_summary', '')}\n\n"
+                f"Skills: {', '.join(data.get('tailored_skills', []) or profile.get('skills', [])[:15])}"
+            )
+            return {
+                "markdown": str(md)[:12000],
+                "match_score": int(data.get("match_score", 60)),
+                "missing_skills": list(data.get("missing_skills", []))[:15],
+                "mode": "llm",
+            }
+    except Exception:
+        pass
+    return _fallback_tailor(profile, jd_text)

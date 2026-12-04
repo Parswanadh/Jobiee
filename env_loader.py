@@ -74,3 +74,17 @@ def get_nim_coldmail_model() -> str:
 
 def get_nim_india_model() -> str:
     return os.environ.get("NIM_INDIA_MODEL", "sarvamai/sarvam-m")
+
+
+def get_deepseek_api_key() -> str:
+    return os.environ.get("DEEPSEEK_API_KEY", "")
+
+
+def get_deepseek_base_url() -> str:
+    return os.environ.get(
+        "DEEPSEEK_BASE_URL", "https://opencode.ai/zen/go/v1"
+    )
+
+
+def get_deepseek_model() -> str:
+    return os.environ.get("DEEPSEEK_MODEL", "deepseek-v4-flash-free")
