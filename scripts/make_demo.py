@@ -206,7 +206,7 @@ def build_terminal_frames() -> list[tuple[list, bool]]:
         period = max(2, int(round(FPS / 2)))  # ~2Hz blink
         for _ in range(n):
             show = (tick % period) < (period * 0.6)
-            frames.append(([list(l) for l in lines], show))
+            frames.append(([list(seg) for seg in lines], show))
             tick += 1
 
     def type_command(cmd: str) -> None:
@@ -216,7 +216,7 @@ def build_terminal_frames() -> list[tuple[list, bool]]:
         for j in range(total):
             n_chars = min(len(cmd), (len(cmd) * (j + 1) + total - 1) // total)
             lines[-1] = [("$ ", GREEN), (cmd[:n_chars], WHITE)]
-            frames.append(([list(l) for l in lines], True))  # solid cursor
+            frames.append(([list(seg) for seg in lines], True))  # solid cursor
             tick += 1
         lines[-1] = [("$ ", GREEN), (cmd, WHITE)]
 
