@@ -19,9 +19,7 @@
 
 </div>
 
-- [⚡ 60-second demo](#-60-second-demo) · [Why this](#why-this-instead-of-the-other-50-job-tools) · [Use it](#use-it) · [How it works](#how-it-works) · [Repo map](#repo-map) · [Verify](#verify) · [Roadmap](#roadmap)
-
-> ⭐ Star this if zero-keys job hunting sounds right — and open an issue with a JD that mistailored. That's the fastest way to improve matching.
+> ⭐ Star this if zero-keys job hunting sounds right — and open an issue with a JD that mistailored.
 
 ---
 
@@ -42,39 +40,15 @@ jobiee dashboard        # web UI: profile → approve jobs → tailor → downlo
 
 ([full-quality mp4](docs/demo.mp4) if the GIF is too small)
 
-Real output, zero keys, fresh clone (verified in CI + clean-room runs):
-
-```
-$ jobiee jobs --top 5
-  Score │ Title           │ Company        │ Matched
-  ──────┼─────────────────┼────────────────┼──────────────────────
-    100 │ AI/ML Intern    │ Sarvam AI      │ ai/ml intern, python
-     25 │ Computer Vision │ Uncanny Vision │ python
-      0 │ RTL Design …    │ Ati Motors     │ —
-
-$ echo "Python PyTorch LLM" | jobiee tailor --out tailored.md
-Match score: 85 (fallback)   # no keys → deterministic tailor, still a real resume
-```
-
----
-
 ## Why this instead of the other 50 job tools?
 
-| | Jobiee | JobSpy / JobFunnel | resume-matcher | AutoJob-Finder | claude-job-hunter |
-|---|---|---|---|---|---|
-| Install | 1 command | pip / clone | Docker / BYOK | clone + React | plugin + sub |
-| Keys required | **none** | none | BYOK / Ollama | Gemini/SMTP | Claude sub |
-| Matching | rule overlap, scored | none / CSV filter | ATS score | LLM 0–100 | 8-dim AI score |
-| Tailor | **approval-first, offline fallback** | — | per-JD + cover | auto bullets | resume + outreach |
-| Cost per 100 jobs | **$0 offline, ~$0.46 capped** | $0 | ~$2–5 | ~$1–2 | high |
-| UI | Rich TUI + 1-file dashboard | CLI / CSV | web builder | React + email | CLI + export |
-
+**Zero keys** (they need BYOK/subs) · **$0 offline** (they run ~$1–5 per 100 jobs) · **approval-first tailor** (they auto-apply).
 Full table + token math: [`docs/COMPARISON.md`](docs/COMPARISON.md) · [`docs/TOKEN_BUDGET.md`](docs/TOKEN_BUDGET.md)
 
 **Three things we own:**
 
-1. **Zero-keys router** — auto-detects OpenCode Zen → Claude CLI → Codex → Gemini/NIM → offline fallback. Logs `mode` per call, never logs secrets, reuses one session ID. Competitors crash without a key or subscription.
-2. **Cheap-filter → LLM-last** — HTML stripped (−70%), jobs deduped by URL + normalized title+company, deterministic score first, LLM only on survivors (caps: score 300, tailor 1200). Duplicates never touch the model.
+1. **Zero-keys router** — auto-detects OpenCode Zen → Claude CLI → Codex → Gemini/NIM → offline fallback. Logs `mode` per call, never secrets, reuses one session ID.
+2. **Cheap-filter → LLM-last** — HTML stripped (−70%), jobs deduped by URL + normalized title+company, deterministic score first, LLM only on survivors (caps: score 300, tailor 1200).
 3. **Approval-first + offline-first** — sample jobs + rule match/tailor run with no network. Auto-apply tools submit for you; this one asks.
 
 ---
@@ -85,31 +59,14 @@ Full table + token math: [`docs/COMPARISON.md`](docs/COMPARISON.md) · [`docs/TO
 jobiee onboard              # interactive; resume PDF auto-extracts skills
 jobiee jobs --top 20        # ranked: Score | Title | Company | Matched
 jobiee jobs --live --top 30 # + live scrapers (DDG/Internshala/careers), capped
-jobiee tui                  # OpenTUI approve screen (needs `pip install -e ".[tui]"` on Python 3.12+; falls back to `jobiee jobs`)
+jobiee tui                  # OpenTUI approve screen (falls back to `jobiee jobs`)
 echo "Python PyTorch LLM Bengaluru" | jobiee tailor --out tailored.md
 jobiee dashboard --port 8000  # http://127.0.0.1:8000 — Profile / Jobs / Tailor tabs
 ```
 
 `jobiee tui` keys: up/down move, space approve, enter save, q quit.
-
-Web UI in one file (`app/index.html` + `app/main.py`): upload resume PDF → **Refresh matches** → tick approved → **Tailor resume** → download `.md`.
-
-No keys? You get the full loop in fallback mode (`mode: fallback`). Add keys later for LLM polish:
-
-```bash
-cp .env.example .env   # GEMINI_API_KEYS / NVIDIA_API_KEY / GITHUB_TOKEN / SMTP_PASSWORD
-```
-
-<details>
-<summary>Legacy senior-dev pipeline (still works)</summary>
-
-The original outreach engine lives on under `jobiee pipeline` and the dashboard's Devs tab — GitHub/arXiv/Scholar/career-page discovery, NIM-scored tiers, cold-mail drafts:
-
-```bash
-jobiee pipeline -- --stages discover-dev --limit 20 --dry-run
-```
-
-</details>
+Web UI in one file (`app/index.html` + `app/main.py`): upload resume → **Refresh matches** → approve → **Tailor** → download `.md`.
+No keys → full loop in fallback mode (`mode: fallback`); add keys later via `cp .env.example .env` for LLM polish.
 
 ---
 
@@ -122,28 +79,23 @@ onboard (profile_store.py → ~/.jobiee/profile.json)
               └─► tailor (resume_tailor.py via model_router.py, caps enforced)
 ```
 
-`model_router.py` probes in order — `OPENCODE_API_KEY` (Zen, `opencode-go/*`, `x-opencode-session`) → `claude` CLI session (shell-out, tokens never read) → Codex/opencode-openai sign-in (not `OPENAI_API_KEY`) → Gemini/NIM from env → offline. Every call logs `mode/task/max_tokens/session`, never secrets.
+`model_router.py` probes OpenCode Zen → Claude CLI → Codex → Gemini/NIM → offline, logging `mode/task/tokens` — never secrets.
 
----
-
-## Repo map
+<details>
+<summary><strong>Repo map</strong></summary>
 
 ```
 jobiee.py / job_matcher.py / profile_store.py / resume_tailor.py / model_router.py
-    ^ product: onboard → rank → approve → tailor (all offline-capable)
 pipeline/  legacy outreach engine (scraper, enrichers, cold-mail, excel, llm, config, db)
-core/  pluggable pipeline (Stage ABC, 8 stages incl. legacy scrape/enrich/export)
-app/  FastAPI + single-file dashboard (profile/jobs/tailor/devs)
-data/samples/  sample workbooks (tracked) — local runs write here, never commit new outputs
-docs/  COMPARISON.md  TOKEN_BUDGET.md  LOOP_PLAN.md (+ scraping notes)
-scripts/  measure_tokens.py (10-JD token harness)
-tools/  key tester etc.        no_rel/  archived legacy experiments
-tests/  16 pytest (matcher, tailor, profile, router/strip/dedupe/caps, approve-tailor e2e)
+core/  pluggable pipeline (Stage ABC, 8 stages)   app/  FastAPI + single-file dashboard
+data/samples/  tracked samples — local runs write here, never commit new outputs
+docs/  COMPARISON.md  TOKEN_BUDGET.md  LOOP_PLAN.md   scripts/  measure_tokens.py
+tools/  key tester   no_rel/  archived experiments   tests/  16 pytest (matcher/tailor/router/e2e)
 ```
 
-Root keeps only the product (5 files) + standard files. The legacy outreach engine lives in `pipeline/`; dead experiments (`agentic_outreach_pipeline`, `pipeline_complete`, `run_*`, `website_enricher`, `rules.md`) in `no_rel/`. Run outputs (`*.xlsx`, `*.db`, `.env`, `.jobiee/`) are gitignored — samples in `data/samples/` stay tracked as-is.
+Root keeps only the product (5 files); run outputs (`*.xlsx`, `*.db`, `.env`, `.jobiee/`) are gitignored.
 
----
+</details>
 
 ## Verify
 
@@ -164,10 +116,7 @@ python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if 
 
 ## Roadmap
 
-- [ ] Live JD ingest hardened (per-source timeout/cap, discovery off by default)
-- [ ] Approve→tailor one-click tracing in dashboard
-- [ ] Measured 10-JD token table in `docs/TOKEN_BUDGET.md`
-- [ ] Resume PDF export template
+Live JD ingest hardening · approve→tailor one-click tracing · measured 10-JD token table · resume PDF export.
 
 ---
 

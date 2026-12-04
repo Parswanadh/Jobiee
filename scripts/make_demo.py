@@ -2,14 +2,15 @@
 """Render docs/demo.mp4 — terminal-style demo using only verified outputs.
 
 Scenes (no invented numbers):
+Title card (1.5s): Jobiee big green + zero-keys job finder dim.
   1. `$ jobiee onboard` -> Full name / Target roles / Saved profile.
   2. `$ jobiee jobs --top 5` -> compact table rows (100/25/0).
   3. `$ echo ... | jobiee tailor --out tailored.md` -> Match score 85 + Saved.
-  End card (3s): Jobiee tagline.
+  End card (3s): share copy.
 
 Style: bg #0d1117, green prompt #3fb950, white text, monospace.
-Frames: Pillow -> PNG sequence -> ffmpeg (H.264 yuv420p, 960x600, 10fps, ~20s).
-Only touches: scripts/make_demo.py (this file) and docs/demo.mp4 (output).
+Frames: Pillow -> PNG sequence -> ffmpeg (H.264 yuv420p, 960x600, 10fps, ~21.5s).
+Only touches: scripts/make_demo.py (this file) and docs/demo.mp4 / docs/demo.gif (outputs).
 """
 
 from __future__ import annotations
@@ -62,6 +63,7 @@ SCENES: list[tuple[float, list[list[tuple[str, tuple[int, int, int]]]]]] = [
     ]),
 ]
 END_CARD_SECS = 3.0
+TITLE_CARD_SECS = 1.5
 
 # NOTE: Scene 2 row 3 uses the verbatim "…" from the verified output.
 # DejaVuSansMono (present per spec) renders it; PIL fallback may show a box.
@@ -135,6 +137,24 @@ def draw_scene_frame(lines, n_visible: int, font, show_cursor: bool) -> Image.Im
     return img
 
 
+def draw_title_card(font) -> Image.Image:
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    title_size = 64 if W >= 960 else 48
+    try:
+        big = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", title_size)
+    except OSError:
+        big = font
+    l1 = "Jobiee"
+    l2 = "zero-keys job finder"
+    b1 = d.textbbox((0, 0), l1, font=big)
+    b2 = d.textbbox((0, 0), l2, font=font)
+    d.text(((W - (b1[2] - b1[0])) / 2, H / 2 - 60), l1, font=big, fill=GREEN)
+    d.text(((W - (b2[2] - b2[0])) / 2, H / 2 + 30), l2, font=font, fill=DIM)
+    return img
+
+
 def draw_end_card(font) -> Image.Image:
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
@@ -143,8 +163,8 @@ def draw_end_card(font) -> Image.Image:
     except OSError:
         big = font
     l1 = "Jobiee \u2014 zero-keys job finder"
-    l2 = "no API keys \u00b7 no spam-apply"
-    # Verbatim spec strings (em-dash, middle dot); DejaVuSansMono renders them.
+    l2 = "Star it if it finds you a job"
+    # Verbatim spec strings (em-dash in l1); DejaVuSansMono renders them.
     b1 = d.textbbox((0, 0), l1, font=big)
     b2 = d.textbbox((0, 0), l2, font=font)
     d.text(((W - (b1[2] - b1[0])) / 2, H / 2 - 50), l1, font=big, fill=GREEN)
@@ -168,10 +188,12 @@ def main(out_path: Path = DEFAULT_OUT, gif: bool = False) -> None:
     global W, H, FPS, FONT_SIZE, PAD_X, PAD_Y, LINE_H, REVEAL_S
     scenes = SCENES
     end_card_secs = END_CARD_SECS
+    title_card_secs = TITLE_CARD_SECS
     if gif:
         W, H, FPS, FONT_SIZE = 720, 450, 5, 15
         PAD_X, PAD_Y, LINE_H, REVEAL_S = 36, 42, 26, 0.4
         scenes = [(d * 0.5, lines) for d, lines in SCENES]
+        title_card_secs = 1.0
         end_card_secs = 2.0
     font = load_font()
     ffmpeg = find_ffmpeg()
@@ -187,6 +209,8 @@ def main(out_path: Path = DEFAULT_OUT, gif: bool = False) -> None:
             frame_count += 1
             img.save(str(Path(td) / f"frame_{frame_count:04d}.png"))
 
+        for _ in range(int(round(title_card_secs * FPS))):
+            save(draw_title_card(font))
         for duration, lines in scenes:
             for n_vis in frames_for_scene(duration, lines):
                 # blink cursor ~2Hz on the active line
