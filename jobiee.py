@@ -317,6 +317,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def cmd_tui(args) -> int:
+    try:
+        import opentui  # noqa: F401
+    except Exception:
+        print(
+            'TUI needs `pip install -e ".[tui]"` (requires Python >=3.12); '
+            "plain `jobiee jobs` works without it. Falling back to `jobiee jobs`:"
+        )
+        return int(cmd_jobs(args) or 0)
+    if not sys.stdout.isatty() or not sys.stdin.isatty():
+        print(
+            "TUI needs a real terminal (not a pipe/redirect); "
+            "run in a real terminal or use `jobiee jobs` instead. Falling back:"
+        )
+        return int(cmd_jobs(args) or 0)
     from job_matcher import rank_jobs
     from jobiee_tui import run_tui
     from profile_store import load_profile
@@ -326,7 +340,19 @@ def cmd_tui(args) -> int:
     try:
         return int(run_tui(profile, jobs, save_path=args.save) or 0)
     except RuntimeError as e:
-        _print(f"[yellow]{e}. Falling back:[/yellow]" if RICH_OK else f"{e}. Falling back:")
+        msg = str(e)
+        if "opentui" in msg.lower():
+            print(
+                'TUI needs `pip install -e ".[tui]"` (requires Python >=3.12); '
+                f"plain `jobiee jobs` works without it. Falling back ({msg}):"
+            )
+        elif "tty" in msg.lower():
+            print(
+                f"TUI needs a real terminal ({msg}); "
+                "run in a real terminal or use `jobiee jobs` instead. Falling back:"
+            )
+        else:
+            _print(f"[yellow]{msg}. Falling back:[/yellow]" if RICH_OK else f"{msg}. Falling back:")
         return int(cmd_jobs(args) or 0)
 
 

@@ -41,7 +41,7 @@ def stats():
             "SELECT MAX(scraped_at) FROM (SELECT scraped_at FROM devs UNION SELECT scraped_at FROM incubators)"
         ).fetchone()[0] or "never"
         conn.close()
-    except sqlite3.Error:
+    except Exception:
         return {
             "dev_count": 0,
             "incubator_count": 0,
@@ -78,7 +78,8 @@ def list_devs(
         rows = conn.execute(sql, params).fetchall()
         conn.close()
         return [dict(r) for r in rows]
-    except sqlite3.Error:
+    except Exception:
+        # Zero-keys story: missing DB / locked DB / any outage -> empty list (200), never traceback.
         return []
 
 
@@ -99,7 +100,8 @@ def list_incubators(
         rows = conn.execute(sql, params).fetchall()
         conn.close()
         return [dict(r) for r in rows]
-    except sqlite3.Error:
+    except Exception:
+        # Zero-keys story: missing DB / locked DB / any outage -> empty list (200), never traceback.
         return []
 
 
@@ -121,7 +123,18 @@ def trigger_pipeline():
         )
         return {"status": "started"}
     except Exception as e:
-        return JSONResponse({"status": "error", "detail": str(e)}, status_code=500)
+        # Zero-keys story: missing DB / rate limits / missing Playwright must
+        # never become a traceback/500 — keep 200 with the existing
+        # {"status": ..., "detail": ...} shape plus a friendly note.
+        raw = str(e) or e.__class__.__name__
+        low = raw.lower()
+        if "playwright" in low or "browser" in low:
+            msg = "Pipeline needs Playwright/network — Jobiee core (Profile/Jobs/Tailor) works fully offline."
+        elif "rate" in low or "429" in raw or "limit" in low or "quota" in low:
+            msg = "Pipeline rate-limited — try again later. Jobiee core (Profile/Jobs/Tailor) works fully offline."
+        else:
+            msg = f"Pipeline unavailable ({raw}) — Jobiee core (Profile/Jobs/Tailor) works fully offline."
+        return {"status": "error", "detail": msg, "note": msg}
 
 
 @app.get("/api/pipeline/events")
