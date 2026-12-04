@@ -32,8 +32,11 @@ curl -fsSL https://github.com/Parswanadh/bangalore_ai_scraper/raw/main/install.s
 source .venv/bin/activate
 jobiee onboard          # roles, skills, optional resume PDF → ~/.jobiee/profile.json
 jobiee jobs --top 20    # ranked table with scores + matched keywords
+jobiee tui               # OpenTUI approve screen (or plain `jobs` table without it)
 jobiee dashboard        # web UI: profile → approve jobs → tailor → download
 ```
+
+▶️ **Watch first (20s, no install): [docs/demo.mp4](docs/demo.mp4)** — onboard → ranked jobs → approved tailor, captured from real zero-keys runs.
 
 Real output, zero keys, fresh clone (verified in CI + clean-room runs):
 
@@ -165,5 +168,9 @@ python -c "import app.main; print(sorted(r.path for r in app.main.app.routes if 
 ---
 
 Built by [Balcha Venkata Parswanadh](https://github.com/Parswanadh) — B.Tech ECE, Amrita Bengaluru '28. Issues with mistailored JDs welcome; that's the training data.
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Parswanadh/bangalore_ai_scraper&type=date&legend=top-left)](https://www.star-history.com/#Parswanadh/bangalore_ai_scraper&Date)
 
 MIT — see `LICENSE`. Small PRs welcome (`CONTRIBUTING.md`).
