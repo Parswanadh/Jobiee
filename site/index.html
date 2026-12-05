@@ -1,302 +1,306 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-motion="on">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jobiee — zero-keys job finder</title>
-<meta name="description" content="Jobiee: ranked Bangalore jobs, approve, resume tailor. No API keys, offline-first, $0 fallback." />
-<link rel="canonical" href="https://jobiee.parswanadh.dev/" />
-<meta name="robots" content="index, follow" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="Jobiee — zero-keys job finder" />
-<meta property="og:description" content="Jobiee: ranked Bangalore jobs, approve, resume tailor. No API keys, offline-first, $0 fallback." />
-<meta property="og:image" content="https://jobiee.parswanadh.dev/og.png" />
-<meta property="og:url" content="https://jobiee.parswanadh.dev/" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Jobiee — zero-keys job finder" />
-<meta name="twitter:description" content="Jobiee: ranked Bangalore jobs, approve, resume tailor. No API keys, offline-first, $0 fallback." />
-<meta name="twitter:image" content="https://jobiee.parswanadh.dev/og.png" />
-<meta name="theme-color" content="#F4F2EB" />
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="/icons/favicon-32x32.png" sizes="32x32" type="image/png" />
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Jobiee",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Any",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "url": "https://jobiee.parswanadh.dev/",
-  "description": "Jobiee: ranked Bangalore jobs, approve, resume tailor. No API keys, offline-first, $0 fallback."
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Do I need API keys?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. The router works with zero keys and falls back to offline mode. Keys in .env are optional and only upgrade LLM polish."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does it work offline?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Sample jobs plus rule-based match and tailor run with zero network. Offline fallback costs $0."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What does it cost?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What stack?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What data leaves my machine?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "License?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "MIT. See LICENSE in the repo."
-      }
-    }
-  ]
-}
-</script>
+
+  <title>Jobiee — ranked Bangalore jobs, tailored resumes, no API keys</title>
+  <meta name="description" content="A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys." />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <link rel="canonical" href="https://jobiee.parswanadh.dev/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Jobiee" />
+  <meta property="og:title" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
+  <meta property="og:description" content="A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys." />
+  <meta property="og:image" content="https://jobiee.parswanadh.dev/og.png" />
+  <meta property="og:image:alt" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://jobiee.parswanadh.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
+  <meta name="twitter:description" content="A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys." />
+  <meta name="twitter:image" content="https://jobiee.parswanadh.dev/og.png" />
+  <meta name="twitter:image:alt" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
+  <meta name="theme-color" content="#EEF1F5" />
+
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icons/favicon-32x32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Jobiee",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "url": "https://jobiee.parswanadh.dev/",
+    "description": "A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Do I need API keys?", "acceptedAnswer": { "@type": "Answer", "text": "No. The router works with zero keys and falls back to offline mode. Keys in .env are optional and only upgrade LLM polish." } },
+      { "@type": "Question", "name": "Does it work offline?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sample jobs plus rule-based match and tailor run with zero network. Offline fallback costs $0." } },
+      { "@type": "Question", "name": "What does it cost?", "acceptedAnswer": { "@type": "Answer", "text": "$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs." } },
+      { "@type": "Question", "name": "What stack?", "acceptedAnswer": { "@type": "Answer", "text": "Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen." } },
+      { "@type": "Question", "name": "What data leaves my machine?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider." } },
+      { "@type": "Question", "name": "License?", "acceptedAnswer": { "@type": "Answer", "text": "MIT. See LICENSE in the repo." } }
+    ]
+  }
+  </script>
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="wordmark" href="#top" aria-label="Jobiee home">Jobiee</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">
-        <span></span><span></span><span></span>
+      <a class="brand" href="#top" aria-label="Jobiee home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M9 6h3.2v8.4c0 2.2-1.3 3.6-3.4 3.6-1.5 0-2.6-.7-3.3-1.8l1.9-1.1c.4.6.8.9 1.4.9.7 0 1-.4 1-1.2V6z" fill="#EEF1F5"/></svg>
+        <span>Jobiee</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <span></span><span></span>
       </button>
       <nav id="nav-links" class="nav-links" aria-label="Primary">
         <a href="#demo">Demo</a>
         <a href="#how">How it works</a>
         <a href="#install">Install</a>
         <a href="#faq">FAQ</a>
-        <a href="https://github.com/Parswanadh/Jobiee" rel="noopener">GitHub</a>
+        <a class="nav-gh" href="https://github.com/Parswanadh/Jobiee" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="wrap">
-        <p class="pill">No API keys required</p>
-        <h1>The job finder that works with zero API keys</h1>
-        <p class="sub">Tell it who you are once, get ranked Bangalore jobs, approve, get a tailored resume.</p>
-        <div class="install-line">
-          <pre class="code"><code id="install-cmd">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash</code></pre>
-          <button class="btn copy-btn" type="button" data-copy-target="install-cmd">Copy</button>
+  <main id="main">
+    <!-- HERO: one screen, product on the right at real size -->
+    <section class="hero" id="top" data-enter>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Rank Bangalore jobs against your skills. Then tailor the resume.</h1>
+          <p class="lede">Jobiee reads your profile once, scores open AI and software roles, and writes a resume for the one you approve. No signup, no API key, no auto-apply.</p>
+
+          <div class="install">
+            <code id="install-cmd">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash</code>
+            <button class="copy" type="button" data-copy-target="install-cmd">Copy</button>
+          </div>
+
+          <div class="actions">
+            <a class="btn btn-solid" href="#install">Install in one command</a>
+            <a class="btn btn-quiet" href="#demo">See the demo</a>
+          </div>
+
+          <p class="fact"><strong>Offline mode</strong> ranks a bundled sample set with zero network. Live postings need network, never a key.</p>
         </div>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/Parswanadh/Jobiee" rel="noopener">View on GitHub</a>
-          <a class="btn btn-secondary" href="#how">See how it works</a>
+
+        <div class="hero-app" aria-label="Jobiee ranked jobs output">
+          <div class="app-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="app-title">jobiee jobs --top 5</span>
+          </div>
+          <div class="app-body">
+            <div class="app-cmd"><span class="prompt">$</span> jobiee jobs --top 5</div>
+            <table class="jobs">
+              <thead>
+                <tr><th>Score</th><th>Role</th><th>Company</th></tr>
+              </thead>
+              <tbody>
+                <tr class="hl"><td>100</td><td>AI/ML Intern</td><td>Sarvam AI</td></tr>
+                <tr><td>33</td><td>Computer Vision Intern</td><td>Uncanny Vision</td></tr>
+                <tr><td>33</td><td>Backend Intern</td><td>Postman</td></tr>
+                <tr><td>0</td><td>RTL Design Intern</td><td>Ati Motors</td></tr>
+                <tr><td>0</td><td>Data Science Intern</td><td>Fractal</td></tr>
+              </tbody>
+            </table>
+            <div class="app-foot"><span class="prompt">$</span> echo "Python PyTorch LLM" | jobiee tailor --out tailored.md<span class="caret" aria-hidden="true"></span></div>
+            <div class="app-note">Match score: 85 (fallback) &nbsp;·&nbsp; no model called</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Demo (below the hero fold) -->
-    <section id="demo" class="section">
+    <!-- DEMO: real recording -->
+    <section class="demo" id="demo">
       <div class="wrap">
-        <h2>Demo</h2>
-        <p class="muted">Onboard to ranked jobs to approved tailor, captured from real zero-keys runs. Watch first, no install needed.</p>
-        <figure class="demo-figure">
-          <img src="assets/demo.gif" alt="Jobiee demo: onboard, ranked jobs, and tailored resume, all offline" loading="lazy" />
-          <figcaption class="muted">Full-quality video in the repo: <code>docs/demo.mp4</code>.</figcaption>
+        <h2>Onboard, rank, approve, tailor</h2>
+        <p class="sub">This recording is a real run: a fresh profile, five ranked jobs, one approved JD, one tailored resume. Nothing is typed by hand for the camera.</p>
+        <figure class="demo-frame">
+          <img src="assets/demo.gif" width="700" height="320" alt="A terminal running jobiee onboard, then jobiee jobs, then jobiee tailor" loading="lazy" decoding="async" />
         </figure>
       </div>
     </section>
 
-    <!-- Stats strip: only verified numbers -->
-    <section class="stats" aria-label="Verified numbers">
-      <div class="wrap stats-grid">
-        <div class="stat"><strong>0</strong><span>API keys required</span></div>
-        <div class="stat"><strong>~78k</strong><span>tokens per 100 jobs (measured)</span></div>
-        <div class="stat"><strong>300 / 1200</strong><span>enforced caps: score / tailor</span></div>
-        <div class="stat"><strong>Offline-first</strong><span>full loop with zero network</span></div>
+    <!-- BROWSER: the second surface, real capture -->
+    <section class="browser">
+      <div class="wrap">
+        <h2>The same shortlist, in a browser</h2>
+        <p class="sub">The local dashboard is one file and needs no account. Tick jobs to approve, paste a JD, download the tailored markdown.</p>
+        <figure class="browser-frame">
+          <div class="browser-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="browser-url">127.0.0.1:8000</span>
+          </div>
+          <img src="assets/dashboard.jpg" width="1280" height="860" alt="The Jobiee dashboard showing five ranked jobs with approve checkboxes and matched keywords" decoding="async" />
+        </figure>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section id="how" class="section">
+    <!-- HOW: a real sequence, so numbers are earned -->
+    <section class="how" id="how">
       <div class="wrap">
-        <h2>How it works</h2>
-        <p class="muted">Four steps. Cheap deterministic filtering first, LLM polish only on survivors, tailor only after you approve.</p>
+        <h2>Four commands, no configuration</h2>
         <ol class="steps">
-          <li class="card">
-            <h3>1. Onboard</h3>
-            <p>Roles, skills, and an optional resume PDF go to <code>~/.jobiee/profile.json</code>.</p>
-            <pre class="code"><code>jobiee onboard</code></pre>
+          <li>
+            <div class="step-head"><span class="step-n">01</span><h3>Onboard</h3></div>
+            <p>Answer six questions or hand it a resume PDF. It writes one local profile file.</p>
+            <code class="inline">jobiee onboard</code>
           </li>
-          <li class="card">
-            <h3>2. Rank</h3>
-            <p>Dedupe, strip HTML, and deterministic scoring produce a ranked table with matched keywords.</p>
-            <pre class="code"><code>jobiee jobs --top 20</code></pre>
+          <li>
+            <div class="step-head"><span class="step-n">02</span><h3>Rank</h3></div>
+            <p>Jobs are cleaned, deduplicated, and scored against your skills before any model sees them.</p>
+            <code class="inline">jobiee jobs --top 20</code>
           </li>
-          <li class="card">
-            <h3>3. Approve</h3>
-            <p>Review the ranked table and approve what you want. Falls back to plain jobs output without the TUI extra.</p>
-            <pre class="code"><code>jobiee tui</code></pre>
+          <li>
+            <div class="step-head"><span class="step-n">03</span><h3>Approve</h3></div>
+            <p>Tick the ones worth applying to in a terminal screen or the local dashboard. Nothing is sent for you.</p>
+            <code class="inline">jobiee tui</code>
           </li>
-          <li class="card">
-            <h3>4. Tailor</h3>
-            <p>Approved jobs go through the router with enforced token caps and return tailored resume markdown.</p>
-            <pre class="code"><code>echo "Python PyTorch LLM Bengaluru" | jobiee tailor --out /tmp/tailored.md</code></pre>
+          <li>
+            <div class="step-head"><span class="step-n">04</span><h3>Tailor</h3></div>
+            <p>The approved JD becomes a resume draft, capped and grounded in the projects you actually listed.</p>
+            <code class="inline">echo "$JD" | jobiee tailor --out tailored.md</code>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- Router -->
-    <section id="router" class="section">
+    <!-- ROUTER: dark movement, honest form -->
+    <section class="router dark">
       <div class="wrap">
-        <h2>Router</h2>
-        <p class="muted">The zero-keys router auto-detects the best available mode and degrades to offline. Each call logs its mode, never secrets, and reuses one session ID.</p>
-        <ol class="router-list">
-          <li class="card"><strong>OpenCode Zen</strong><span class="muted">Subscription-routed when available.</span></li>
-          <li class="card"><strong>Claude CLI</strong><span class="muted">Subscription-routed when logged in.</span></li>
-          <li class="card"><strong>Codex</strong><span class="muted">Subscription-routed when logged in.</span></li>
-          <li class="card"><strong>Gemini / NIM</strong><span class="muted">Optional keys via <code>.env</code>; skipped when absent.</span></li>
-          <li class="card"><strong>Offline fallback</strong><span class="muted">Rule match and tailor with zero network. Cost: $0.</span></li>
-        </ol>
+        <h2>It finds a model if you have one. It works if you don't.</h2>
+        <p class="sub">On every call the router picks the first available mode and logs it. No mode means it takes the offline path.</p>
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>Picked when</th><th>Needs</th></tr></thead>
+          <tbody>
+            <tr><td>OpenCode Zen</td><td>an OpenCode key is present</td><td class="m">OPENCODE_API_KEY</td></tr>
+            <tr><td>Claude CLI</td><td>a Claude login exists</td><td class="m">claude auth login</td></tr>
+            <tr><td>Codex</td><td>Codex is signed in</td><td class="m">codex login</td></tr>
+            <tr><td>Gemini / NIM</td><td>an API key is in <code>.env</code></td><td class="m">optional</td></tr>
+            <tr class="hl"><td>Offline</td><td>none of the above</td><td class="m">nothing</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- Token budget -->
-    <section id="tokens" class="section">
-      <div class="wrap">
-        <h2>Token budget</h2>
-        <p class="muted">Measured means from <code>scripts/measure_tokens.py</code>: about 777 tokens per job, about 78k per 100 jobs. Caps enforced: score 300, tailor 1200.</p>
-        <table class="table">
-          <caption>Measured cost per 100 jobs (about 78k tokens)</caption>
-          <thead>
-            <tr><th scope="col">Model</th><th scope="col">Per 100 jobs</th><th scope="col">Basis</th></tr>
-          </thead>
+    <!-- COST -->
+    <section class="cost">
+      <div class="wrap two-col">
+        <div>
+          <h2>What a hundred jobs cost</h2>
+          <p class="sub">Measured with the repo's own harness on ten job descriptions, not estimated from a price page. Offline runs are free.</p>
+        </div>
+        <table class="tbl tight">
+          <thead><tr><th>Model</th><th>Per 100 jobs</th></tr></thead>
           <tbody>
-            <tr><td>Gemini 2.5 Flash</td><td>~$0.07</td><td>measured</td></tr>
-            <tr><td>DeepSeek V3 Flash</td><td>~$0.04</td><td>measured</td></tr>
-            <tr><td>NIM Mistral Large</td><td>~$0.06</td><td>measured</td></tr>
+            <tr><td>Gemini 2.5 Flash</td><td>~$0.07</td></tr>
+            <tr><td>DeepSeek V3 Flash</td><td>~$0.04</td></tr>
+            <tr><td>NIM Mistral Large</td><td>~$0.06</td></tr>
+            <tr class="hl"><td>Offline fallback</td><td>$0</td></tr>
           </tbody>
         </table>
-        <p class="muted">Offline fallback costs $0. Full method and pytest evidence: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/TOKEN_BUDGET.md" rel="noopener">docs/TOKEN_BUDGET.md</a>.</p>
       </div>
     </section>
 
-    <!-- Comparison teaser -->
-    <section id="compare" class="section">
+    <!-- COMPARISON -->
+    <section class="compare">
       <div class="wrap">
-        <h2>Why this instead of the other job tools</h2>
-        <table class="table">
-          <thead>
-            <tr><th scope="col">Tool</th><th scope="col">Install</th><th scope="col">Keys required</th></tr>
-          </thead>
+        <h2>Where it differs</h2>
+        <table class="tbl">
+          <thead><tr><th>Tool</th><th>Install</th><th>Keys</th></tr></thead>
           <tbody>
-            <tr><td><strong>Jobiee</strong></td><td><code>curl install.sh | bash</code></td><td>None — router degrades to offline</td></tr>
-            <tr><td>JobSpy</td><td><code>pip install -U python-jobspy</code></td><td>Not checked</td></tr>
-            <tr><td>resume-matcher</td><td>git clone, backend via <code>uv sync</code></td><td>Provider API key via Settings</td></tr>
-            <tr><td>AutoJob-Finder</td><td>Not checked</td><td>Not checked</td></tr>
+            <tr class="hl"><td>Jobiee</td><td>one curl</td><td>none</td></tr>
+            <tr><td>JobSpy</td><td>pip</td><td>not checked</td></tr>
+            <tr><td>resume-matcher</td><td>git clone, uv</td><td>provider key</td></tr>
           </tbody>
         </table>
-        <p class="muted">Cells marked not checked were not re-verified here. Full table and token math: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md" rel="noopener">docs/COMPARISON.md</a> and <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/TOKEN_BUDGET.md" rel="noopener">docs/TOKEN_BUDGET.md</a>.</p>
+        <p class="fine">Only verified cells are shown. Full table, method and sources: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md">docs/COMPARISON.md</a>.</p>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="section">
+    <section class="faq" id="faq">
       <div class="wrap">
-        <h2>FAQ</h2>
-        <dl class="faq">
-          <div class="card">
-            <dt>Do I need API keys?</dt>
-            <dd>No. The router works with zero keys and falls back to offline mode. Keys in <code>.env</code> are optional and only upgrade LLM polish.</dd>
-          </div>
-          <div class="card">
-            <dt>Does it work offline?</dt>
-            <dd>Yes. Sample jobs plus rule-based match and tailor run with zero network. Offline fallback costs $0.</dd>
-          </div>
-          <div class="card">
-            <dt>What does it cost?</dt>
-            <dd>$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs.</dd>
-          </div>
-          <div class="card">
-            <dt>What stack?</dt>
-            <dd>Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen.</dd>
-          </div>
-          <div class="card">
-            <dt>What data leaves my machine?</dt>
-            <dd>Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider.</dd>
-          </div>
-          <div class="card">
-            <dt>License?</dt>
-            <dd>MIT. See <code>LICENSE</code> in the repo.</dd>
-          </div>
-        </dl>
+        <h2>Questions</h2>
+        <details>
+          <summary>Do I need API keys?</summary>
+          <p>No. The router works with zero keys and falls back to offline mode. Keys in <code>.env</code> are optional and only upgrade LLM polish.</p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>Yes. Sample jobs plus rule-based match and tailor run with zero network. Offline fallback costs $0.</p>
+        </details>
+        <details>
+          <summary>What does it cost?</summary>
+          <p>$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs.</p>
+        </details>
+        <details>
+          <summary>What stack?</summary>
+          <p>Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen.</p>
+        </details>
+        <details>
+          <summary>What data leaves my machine?</summary>
+          <p>Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider.</p>
+        </details>
+        <details>
+          <summary>License?</summary>
+          <p>MIT. See <a href="https://github.com/Parswanadh/Jobiee/blob/main/LICENSE">LICENSE</a> in the repo.</p>
+        </details>
       </div>
     </section>
 
-    <!-- Install -->
-    <section id="install" class="section">
+    <!-- INSTALL -->
+    <section class="install-sec" id="install">
       <div class="wrap">
         <h2>Install</h2>
-        <p class="muted">One command, or manual pip steps. Requires Python 3.11+ and git.</p>
-        <div class="install-line">
-          <pre class="code"><code id="install-cmd-2">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash</code></pre>
-          <button class="btn copy-btn" type="button" data-copy-target="install-cmd-2">Copy</button>
+        <p class="sub">Needs Python 3.11 or newer. The installer creates its own virtualenv and never touches your global Python.</p>
+        <div class="install wide">
+          <code id="install-cmd-2">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash</code>
+          <button class="copy" type="button" data-copy-target="install-cmd-2">Copy</button>
         </div>
         <ol class="manual">
-          <li><code>git clone https://github.com/Parswanadh/Jobiee.git</code> then <code>cd Jobiee</code></li>
-          <li><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate</code></li>
-          <li><code>pip install -r requirements.txt &amp;&amp; pip install -e .</code></li>
-          <li>Optional approve screen: <code>pip install -e ".[tui]"</code> (needs Python 3.12+; without it, <code>jobiee tui</code> falls back to <code>jobiee jobs</code>)</li>
-          <li><code>cp .env.example .env</code> — only if you want optional provider keys; not required</li>
+          <li><code class="inline">git clone https://github.com/Parswanadh/Jobiee.git</code></li>
+          <li><code class="inline">python -m venv .venv &amp;&amp; source .venv/bin/activate</code></li>
+          <li><code class="inline">pip install -r requirements.txt &amp;&amp; pip install -e .</code></li>
+          <li><code class="inline">jobiee onboard</code></li>
         </ol>
-        <p class="muted">Next: <code>jobiee onboard</code>, then <code>jobiee jobs --top 20</code>, then <code>jobiee dashboard --port 8000</code>.</p>
+        <p class="fine">The OpenTUI approve screen is optional: <code>pip install -e ".[tui]"</code> on Python 3.12+, otherwise <code>jobiee tui</code> falls back to the plain table.</p>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <p>MIT — <a href="https://github.com/Parswanadh/Jobiee" rel="noopener">github.com/Parswanadh/Jobiee</a></p>
-      <nav aria-label="Docs">
-        <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md" rel="noopener">Comparison</a>
-        <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/TOKEN_BUDGET.md" rel="noopener">Token budget</a>
-        <a href="https://github.com/Parswanadh/Jobiee/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>MIT licensed. Built by <a href="https://github.com/Parswanadh">Balcha Venkata Parswanadh</a>.</p>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Parswanadh/Jobiee">GitHub</a>
+        <a href="https://github.com/Parswanadh/Jobiee/blob/main/README.md">README</a>
+        <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md">Comparison</a>
+        <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/TOKEN_BUDGET.md">Token budget</a>
       </nav>
     </div>
   </footer>

@@ -1,4 +1,10 @@
 (function () {
+  // Announce copy results for screen readers.
+  var live = document.createElement("div");
+  live.setAttribute("aria-live", "polite");
+  live.className = "visually-hidden";
+  document.body.appendChild(live);
+
   // Copy buttons for install commands.
   document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -8,6 +14,7 @@
       function done() {
         var original = btn.textContent;
         btn.textContent = "Copied";
+        live.textContent = "Install command copied";
         setTimeout(function () { btn.textContent = original; }, 1500);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -30,19 +37,28 @@
   var toggle = document.querySelector(".nav-toggle");
   var links = document.getElementById("nav-links");
   if (toggle && links) {
-    toggle.addEventListener("click", function () {
-      var open = links.classList.toggle("open");
+    function setOpen(open) {
+      links.setAttribute("data-open", open ? "true" : "false");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+    setOpen(false);
+    toggle.addEventListener("click", function () {
+      setOpen(links.getAttribute("data-open") !== "true");
     });
     links.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        links.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", function () { setOpen(false); });
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && links.getAttribute("data-open") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
     });
   }
 
-  // Smooth scroll for in-page anchors.
+  // Smooth scroll respects reduced motion.
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (ev) {
       var id = a.getAttribute("href");
@@ -50,7 +66,7 @@
       var el = document.querySelector(id);
       if (!el) return;
       ev.preventDefault();
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       if (history.pushState) history.pushState(null, "", id);
     });
   });
