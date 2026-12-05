@@ -55,9 +55,9 @@
     "mainEntity": [
       { "@type": "Question", "name": "Do I need API keys?", "acceptedAnswer": { "@type": "Answer", "text": "No. The router works with zero keys and falls back to offline mode. Keys in .env are optional and only upgrade LLM polish." } },
       { "@type": "Question", "name": "Does it work offline?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sample jobs plus rule-based match and tailor run with zero network. Offline fallback costs $0." } },
-      { "@type": "Question", "name": "What does it cost?", "acceptedAnswer": { "@type": "Answer", "text": "$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs." } },
+      { "@type": "Question", "name": "What does it cost?", "acceptedAnswer": { "@type": "Answer", "text": "$0 offline. Token counts are measured on ten job descriptions (about 777 per job) and scaled to roughly 78k per 100 jobs. At public list prices that is about $0.04-0.07 per 100 jobs; offline is $0." } },
       { "@type": "Question", "name": "What stack?", "acceptedAnswer": { "@type": "Answer", "text": "Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen." } },
-      { "@type": "Question", "name": "What data leaves my machine?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing in offline mode. When you configure a model, your profile and the job description are sent to that provider. The router logs the mode and the token cap it applied — never keys or secrets." } },
+      { "@type": "Question", "name": "What data leaves my machine?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing in offline mode. When you configure a model, your profile and the job description are sent to that provider. The router logs the mode and, where the provider supports it, the token cap — never keys or secrets." } },
       { "@type": "Question", "name": "License?", "acceptedAnswer": { "@type": "Answer", "text": "MIT. See LICENSE in the repo." } }
     ]
   }
@@ -263,14 +263,14 @@ Verilog</pre>
             <li>Ranks jobs locally against your skills, before any model sees them</li>
             <li>Writes a resume for the job description you approve</li>
             <li>Runs the whole loop offline with zero API keys</li>
-            <li>Logs which model mode handled each call, and the token cap it applied</li>
+            <li>Logs which model mode handled each call, and the cap where the provider supports one</li>
             <li>Stores your profile locally at <code>~/.jobiee/profile.json</code></li>
           </ul>
           <ul class="dontlist">
             <li>The core loop never applies to a job for you</li>
             <li>It sends nothing to a model unless you configure one</li>
             <li>When you do, your profile and the JD go to that provider only</li>
-            <li>It asks the model not to invent employers, dates or degrees; output can still be wrong</li>
+            <li>It asks the model not to invent employers, degrees or URLs; output can still be wrong</li>
             <li>It never needs an account</li>
           </ul>
         </div>
@@ -292,11 +292,11 @@ Verilog</pre>
         </details>
         <details>
           <summary>What does it cost?</summary>
-          <p>$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs.</p>
+          <p>$0 offline. Token counts are measured on ten job descriptions (about 777 per job) and scaled to roughly 78k per 100 jobs. At public list prices that is about $0.04-0.07 per 100 jobs; offline is $0.</p>
         </details>
         <details>
           <summary>What data leaves my machine?</summary>
-          <p>Nothing in offline mode. When you configure a model, your profile and the job description are sent to that provider. The router logs the mode and the token cap it applied — never keys or secrets.</p>
+          <p>Nothing in offline mode. When you configure a model, your profile and the job description are sent to that provider. The router logs the mode and, where the provider supports it, the token cap — never keys or secrets.</p>
         </details>
         <details>
           <summary>What stack?</summary>

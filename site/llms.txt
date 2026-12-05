@@ -26,10 +26,10 @@
 - jobiee dashboard --port 8000 — local FastAPI dashboard
 
 ## Caps and cost
-- Score cap: 300 tokens. Tailor cap: 1200 tokens. Enforced by router.
-- Measured: ~777 tokens/job, ~78k tokens per 100 jobs (scripts/measure_tokens.py).
-- Gemini 2.5 Flash ~$0.07, DeepSeek V3 Flash ~$0.04, NIM Mistral Large ~$0.06 / 100 jobs.
-- Offline fallback: $0. Router logs mode/task/tokens, never secrets.
+- Score cap: 300 tokens. Tailor cap: 1200 tokens. Applied by the router where the provider supports a cap flag (API adapters do; the Claude/Codex CLIs do not).
+- Measured on 10 JDs: ~777 tokens/job, scaled to ~78k per 100 jobs (scripts/measure_tokens.py, scripts/measure_tokens_live.py).
+- Estimate at public list prices: Gemini 2.5 Flash ~$0.07, DeepSeek V3 ~$0.04, NIM Mistral Large ~$0.06 per 100 jobs.
+- Offline fallback: $0. Router logs mode, task and cap, never secrets.
 
 ## Links
 - Site: https://jobiee.pages.dev/
