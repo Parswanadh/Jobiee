@@ -1,0 +1,40 @@
+# Jobiee — zero-keys job finder
+
+> Tell it who you are once, get ranked Bangalore jobs, approve, get a tailored resume.
+> No API keys. Offline-first. MIT licensed.
+
+## What it is
+- CLI job finder focused on Bangalore roles: onboard, rank, approve, tailor.
+- Zero-keys router: OpenCode Zen, Claude CLI, Codex, Gemini/NIM, offline fallback.
+- Offline mode uses sample jobs plus rule-based match and tailor. Cost: $0.
+- Stack: Python 3.11+, FastAPI single-file dashboard, SQLite, pandas, Playwright.
+- Optional approve screen via OpenTUI (needs Python 3.12+).
+
+## Install
+- One-line: curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash
+- Manual: git clone https://github.com/Parswanadh/Jobiee.git && cd Jobiee
+- Manual: python3 -m venv .venv && source .venv/bin/activate
+- Manual: pip install -r requirements.txt && pip install -e .
+- Optional TUI: pip install -e ".[tui]" (Python 3.12+; else falls back to jobs output)
+- Optional keys: cp .env.example .env (not required; only upgrades LLM polish)
+
+## Commands
+- jobiee onboard — save roles, skills, optional resume PDF to ~/.jobiee/profile.json
+- jobiee jobs --top 20 — dedupe, strip HTML, deterministic scoring, ranked table
+- jobiee tui — review and approve ranked jobs (falls back to jobs without TUI extra)
+- echo "Python PyTorch LLM Bengaluru" | jobiee tailor --out /tmp/tailored.md
+- jobiee dashboard --port 8000 — local FastAPI dashboard
+
+## Caps and cost
+- Score cap: 300 tokens. Tailor cap: 1200 tokens. Enforced by router.
+- Measured: ~777 tokens/job, ~78k tokens per 100 jobs (scripts/measure_tokens.py).
+- Gemini 2.5 Flash ~$0.07, DeepSeek V3 Flash ~$0.04, NIM Mistral Large ~$0.06 / 100 jobs.
+- Offline fallback: $0. Router logs mode/task/tokens, never secrets.
+
+## Links
+- Site: https://jobiee.parswanadh.dev/
+- Repo: https://github.com/Parswanadh/Jobiee
+- Comparison: https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md
+- Token budget: https://github.com/Parswanadh/Jobiee/blob/main/docs/TOKEN_BUDGET.md
+- Contributing: https://github.com/Parswanadh/Jobiee/blob/main/CONTRIBUTING.md
+- License: MIT (see LICENSE in repo).

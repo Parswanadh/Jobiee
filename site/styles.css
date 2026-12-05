@@ -1,0 +1,259 @@
+:root {
+  --paper: #F4F2EB;
+  --card: #FDFCF9;
+  --ink: #1C1B1A;
+  --muted: #6F6A61;
+  --clay: #D97757;
+  --clay-hover: #C15F3E;
+  --border: #E5E0D5;
+  --display: Georgia, 'Times New Roman', serif;
+  --body: -apple-system, 'Segoe UI', Inter, Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin: 0.5rem 0 0.75rem; }
+h2 { font-size: 1.75rem; margin: 0 0 0.5rem; }
+
+a { color: var(--clay); }
+a:hover { color: var(--clay-hover); }
+
+code, pre { font-family: var(--mono); font-size: 0.9em; }
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.muted { color: var(--muted); }
+
+/* Nav */
+.nav {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  gap: 1rem;
+}
+
+.wordmark {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 1.25rem; align-items: center; }
+.nav-links a { color: var(--ink); text-decoration: none; }
+.nav-links a:hover { color: var(--clay-hover); text-decoration: underline; }
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  cursor: pointer;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+}
+
+/* Hero */
+.hero { padding: 4rem 0 2.5rem; }
+
+.pill {
+  display: inline-block;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sub { font-size: 1.15rem; color: var(--muted); max-width: 44rem; }
+
+.install-line {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  margin: 1.25rem 0;
+  flex-wrap: wrap;
+}
+
+.code {
+  background: var(--ink);
+  color: #F4F2EB;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0;
+  overflow-x: auto;
+  flex: 1 1 320px;
+}
+
+.cta-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+.btn {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 1.1rem;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.btn-primary { background: var(--clay); border-color: var(--clay); color: #fff; }
+.btn-primary:hover { background: var(--clay-hover); border-color: var(--clay-hover); color: #fff; }
+.btn-secondary:hover { border-color: var(--clay); color: var(--clay-hover); }
+.copy-btn:hover { border-color: var(--clay); color: var(--clay-hover); }
+
+/* Sections */
+.section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+/* Demo */
+.demo-figure { margin: 1.25rem 0 0; }
+.demo-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.demo-figure figcaption { margin-top: 0.5rem; font-size: 0.9rem; }
+
+/* Stats */
+.stats { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--card); }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+.stat { text-align: left; }
+.stat strong { display: block; font-family: var(--display); font-size: 1.6rem; }
+.stat span { color: var(--muted); font-size: 0.9rem; }
+
+/* Steps / router */
+.steps {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.steps .code { margin-top: 0.75rem; }
+.steps p { margin: 0.4rem 0; color: var(--muted); }
+
+.router-list {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.router-list .card { display: flex; flex-direction: column; gap: 0.2rem; }
+
+/* Tables */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+.table caption { text-align: left; padding: 0.75rem 0; color: var(--muted); caption-side: top; }
+.table th, .table td {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.table thead th { border-top: none; background: var(--paper); }
+
+/* FAQ */
+.faq { display: grid; gap: 0.9rem; margin: 1.25rem 0 0; }
+.faq dt { font-family: var(--display); font-size: 1.1rem; margin-bottom: 0.35rem; }
+.faq dd { margin: 0; color: var(--muted); }
+
+/* Install */
+.manual { display: grid; gap: 0.5rem; margin: 1.25rem 0; padding-left: 1.25rem; }
+
+/* Footer */
+.footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2rem; }
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.footer nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+@media (max-width: 700px) {
+  .nav-toggle { display: flex; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1.25rem 1rem;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 0.6rem 0; border-top: 1px solid var(--border); }
+  .nav-links a:first-child { border-top: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero { padding: 2.5rem 0 2rem; }
+}
