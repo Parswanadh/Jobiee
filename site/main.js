@@ -57,6 +57,23 @@
     });
   }
 
+  // Demo GIF: pausable, and paused by default under reduced motion.
+  var media = document.getElementById("demo-media");
+  var demoBtn = document.getElementById("demo-toggle");
+  if (media && demoBtn) {
+    var poster = media.getAttribute("data-poster");
+    var gif = media.getAttribute("data-gif");
+    var playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function setPlaying(next) {
+      playing = next;
+      media.src = playing ? gif : poster;
+      demoBtn.textContent = playing ? "Pause demo" : "Play demo";
+      demoBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    }
+    setPlaying(playing);
+    demoBtn.addEventListener("click", function () { setPlaying(!playing); });
+  }
+
   // Smooth scroll respects reduced motion.
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {

@@ -2,8 +2,8 @@
 """Generate Jobiee favicon set from code only (no downloads).
 
 Design:
-  - Rounded-square clay (#D97757) outer tile
-  - Paper-white (#F4F2EB) inner tile (rounded square, centered)
+  - Rounded-square emerald (#0B6B4F) outer tile
+  - Paper (#EEF1F5) inner tile (rounded square, centered)
   - Bold serif "J" in white (#FFFFFF) with a clay stroke so it stays
     visible on both clay and paper areas (contains all three brand
     colors in significant amounts).
@@ -31,9 +31,9 @@ REPO = Path(__file__).resolve().parents[1]
 ICON_DIR = REPO / "site" / "icons"
 SITE_DIR = REPO / "site"
 
-CLAY = (0xD9, 0x77, 0x57)      # #D97757
-PAPER = (0xF4, 0xF2, 0xEB)      # #F4F2EB (paper)
-CARD = (0xFD, 0xFC, 0xF9)       # #FDFCF9 (card / paper-white highlight)
+CLAY = (0x0B, 0x6B, 0x4F)      # #0B6B4F (blueprint emerald)
+PAPER = (0xEE, 0xF1, 0xF5)      # #EEF1F5 (paper)
+CARD = (0xFC, 0xFD, 0xFE)       # #FCFDFE (card / paper-white highlight)
 WHITE = (255, 255, 255)
 
 MASTER = 1024
@@ -125,9 +125,9 @@ def write_svg(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Jobiee J mark: clay tile, paper inner tile, white serif J -->
-  <rect x="0" y="0" width="512" height="512" rx="115" fill="#D97757"/>
-  <rect x="123" y="123" width="266" height="266" rx="61" fill="#F4F2EB"/>
-  <text x="256" y="352" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="300" fill="#FFFFFF" stroke="#D97757" stroke-width="10" letter-spacing="-4">J</text>
+  <rect x="0" y="0" width="512" height="512" rx="115" fill="#0B6B4F"/>
+  <rect x="123" y="123" width="266" height="266" rx="61" fill="#EEF1F5"/>
+  <text x="256" y="352" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="300" fill="#FFFFFF" stroke="#0B6B4F" stroke-width="10" letter-spacing="-4">J</text>
 </svg>
 """
     path.write_text(svg, encoding="utf-8")
@@ -142,8 +142,8 @@ def write_manifest(path: Path) -> None:
         "display": "standalone",
         "start_url": ".",
         "scope": ".",
-        "theme_color": "#F4F2EB",
-        "background_color": "#D97757",
+        "theme_color": "#EEF1F5",
+        "background_color": "#0B6B4F",
         "icons": [
             {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {

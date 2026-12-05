@@ -32,7 +32,7 @@
 - Offline fallback: $0. Router logs mode/task/tokens, never secrets.
 
 ## Links
-- Site: https://jobiee.parswanadh.dev/
+- Site: https://jobiee.pages.dev/
 - Repo: https://github.com/Parswanadh/Jobiee
 - Comparison: https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md
 - Token budget: https://github.com/Parswanadh/Jobiee/blob/main/docs/TOKEN_BUDGET.md

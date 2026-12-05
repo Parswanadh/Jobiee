@@ -8,22 +8,22 @@
   <meta name="description" content="A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys." />
   <meta name="page-type" content="software" />
   <meta name="site-kind" content="software" />
-  <link rel="canonical" href="https://jobiee.parswanadh.dev/" />
+  <link rel="canonical" href="https://jobiee.pages.dev/" />
   <meta name="robots" content="index, follow" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Jobiee" />
   <meta property="og:title" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
   <meta property="og:description" content="A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys." />
-  <meta property="og:image" content="https://jobiee.parswanadh.dev/og.png" />
+  <meta property="og:image" content="https://jobiee.pages.dev/og.png" />
   <meta property="og:image:alt" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:url" content="https://jobiee.parswanadh.dev/" />
+  <meta property="og:url" content="https://jobiee.pages.dev/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
   <meta name="twitter:description" content="A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys." />
-  <meta name="twitter:image" content="https://jobiee.parswanadh.dev/og.png" />
+  <meta name="twitter:image" content="https://jobiee.pages.dev/og.png" />
   <meta name="twitter:image:alt" content="Jobiee — ranked Bangalore jobs, tailored resumes, no API keys" />
   <meta name="theme-color" content="#EEF1F5" />
 
@@ -44,7 +44,7 @@
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Any",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "url": "https://jobiee.parswanadh.dev/",
+    "url": "https://jobiee.pages.dev/",
     "description": "A Python CLI that ranks Bangalore jobs against your profile, then tailors your resume per JD. Runs the full loop offline with zero API keys."
   }
   </script>
@@ -57,7 +57,7 @@
       { "@type": "Question", "name": "Does it work offline?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sample jobs plus rule-based match and tailor run with zero network. Offline fallback costs $0." } },
       { "@type": "Question", "name": "What does it cost?", "acceptedAnswer": { "@type": "Answer", "text": "$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs." } },
       { "@type": "Question", "name": "What stack?", "acceptedAnswer": { "@type": "Answer", "text": "Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen." } },
-      { "@type": "Question", "name": "What data leaves my machine?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider." } },
+      { "@type": "Question", "name": "What data leaves my machine?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing in offline mode. When you configure a model, your profile and the job description are sent to that provider. The router logs the mode and the token cap it applied — never keys or secrets." } },
       { "@type": "Question", "name": "License?", "acceptedAnswer": { "@type": "Answer", "text": "MIT. See LICENSE in the repo." } }
     ]
   }
@@ -93,7 +93,7 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>Ranked Bangalore jobs. Tailored resumes.</h1>
-          <p class="lede">Jobiee reads your profile once, scores open AI and software roles against your skills, and writes a resume for the job you approve. Free, local, no API key.</p>
+          <p class="lede">Jobiee reads your profile once, scores open AI and software roles, internships included, against your skills, and writes a resume for the job you approve. Free, local, no API key.</p>
 
           <div class="install">
             <code id="install-cmd">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh \
@@ -117,7 +117,7 @@
             <div class="app-cmd"><span class="prompt">$</span> jobiee jobs --top 5</div>
             <table class="jobs">
               <thead>
-                <tr><th>Score</th><th>Role</th><th>Company</th></tr>
+                <tr><th scope="col">Score</th><th scope="col">Role</th><th scope="col">Company</th></tr>
               </thead>
               <tbody>
                 <tr class="hl"><td>100</td><td>AI/ML Intern</td><td>Sarvam AI</td></tr>
@@ -128,7 +128,7 @@
               </tbody>
             </table>
             <div class="app-foot"><span class="prompt">$</span> echo "Python PyTorch LLM" | jobiee tailor</div>
-            <div class="app-note">Match score: 85 · offline fallback</div>
+            <div class="app-note">Match score: 85 · offline fallback · demo profile</div>
           </div>
         </div>
       </div>
@@ -140,8 +140,9 @@
         <h2>Onboard, rank, tailor</h2>
         <p class="sub">A real run: the ranked shortlist, then one approved job description turned into a resume draft. Recorded offline, no model called.</p>
         <figure class="demo-frame">
-          <img src="assets/demo.gif" width="700" height="320" alt="A terminal running jobiee jobs --top 5, then jobiee tailor, showing a match score of 85" loading="lazy" decoding="async" />
+          <img id="demo-media" src="assets/demo.gif" data-gif="assets/demo.gif" data-poster="assets/demo-poster.png" width="700" height="320" alt="A terminal running jobiee jobs --top 5, then jobiee tailor, showing a match score of 85" decoding="async" />
         </figure>
+        <button class="demo-toggle" id="demo-toggle" type="button" aria-pressed="true">Pause demo</button>
       </div>
     </section>
 
@@ -195,7 +196,7 @@
         <div>
           <h2>The resume it writes</h2>
           <p class="sub">Output from <code class="inline">jobiee tailor</code> on an approved Sarvam AI JD. The score and the missing skills are part of the result, not a separate report.</p>
-          <p class="fine">Match score 60 · missing: LLM fine-tuning, NLP. Nothing about employers, dates or degrees is invented.</p>
+          <p class="fine">This JD scored 60 on a demo profile and named two missing skills. Scores move with the profile and the JD; the ranked table above is a different profile.</p>
         </div>
         <figure class="paper" aria-label="Tailored resume output">
           <div class="paper-head">
@@ -222,7 +223,7 @@ Verilog</pre>
         <h2>It finds a model if you have one. It works if you don't.</h2>
         <p class="sub">On every call the router picks the first available mode and logs it. No mode means it takes the offline path.</p>
         <table class="tbl">
-          <thead><tr><th>Mode</th><th>Picked when</th><th>Needs</th></tr></thead>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Picked when</th><th scope="col">Needs</th></tr></thead>
           <tbody>
             <tr><td>OpenCode Zen</td><td>an OpenCode key is present</td><td class="m">OPENCODE_API_KEY</td></tr>
             <tr><td>Claude CLI</td><td>a Claude login exists</td><td class="m">claude auth login</td></tr>
@@ -239,13 +240,13 @@ Verilog</pre>
       <div class="wrap two-col">
         <div>
           <h2>What a hundred jobs cost</h2>
-          <p class="sub">Measured with the repo's own harness on ten job descriptions, not estimated from a price page. Offline runs are free.</p>
+          <p class="sub">Token counts are measured by the repo's harness on ten job descriptions and scaled to 100. Dollar figures apply public list prices to those counts; they are estimates, not bills.</p>
         </div>
         <table class="tbl tight">
-          <thead><tr><th>Model</th><th>Per 100 jobs</th></tr></thead>
+          <thead><tr><th scope="col">Model (list price)</th><th scope="col">Per 100 jobs</th></tr></thead>
           <tbody>
             <tr><td>Gemini 2.5 Flash</td><td>~$0.07</td></tr>
-            <tr><td>DeepSeek V3 Flash</td><td>~$0.04</td></tr>
+            <tr><td>DeepSeek V3</td><td>~$0.04</td></tr>
             <tr><td>NIM Mistral Large</td><td>~$0.06</td></tr>
             <tr class="hl"><td>Offline fallback</td><td>$0</td></tr>
           </tbody>
@@ -262,18 +263,18 @@ Verilog</pre>
             <li>Ranks jobs locally against your skills, before any model sees them</li>
             <li>Writes a resume for the job description you approve</li>
             <li>Runs the whole loop offline with zero API keys</li>
-            <li>Logs which model mode handled each call</li>
-            <li>Keeps your profile on your machine, at <code>~/.jobiee/profile.json</code></li>
+            <li>Logs which model mode handled each call, and the token cap it applied</li>
+            <li>Stores your profile locally at <code>~/.jobiee/profile.json</code></li>
           </ul>
           <ul class="dontlist">
-            <li>It never applies to a job for you</li>
-            <li>It never invents employers, dates or degrees</li>
+            <li>The core loop never applies to a job for you</li>
+            <li>It sends nothing to a model unless you configure one</li>
+            <li>When you do, your profile and the JD go to that provider only</li>
+            <li>It asks the model not to invent employers, dates or degrees; output can still be wrong</li>
             <li>It never needs an account</li>
-            <li>It never uploads your resume anywhere</li>
-            <li>It never sends an email without your approval</li>
           </ul>
         </div>
-        <p class="fine">Competitor comparison, method and sources: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md">docs/COMPARISON.md</a>.</p>
+        <p class="fine">The legacy outreach stage can send email when explicitly configured. Competitor comparison and method: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md">docs/COMPARISON.md</a>.</p>
       </div>
     </section>
 
@@ -295,7 +296,7 @@ Verilog</pre>
         </details>
         <details>
           <summary>What data leaves my machine?</summary>
-          <p>Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider.</p>
+          <p>Nothing in offline mode. When you configure a model, your profile and the job description are sent to that provider. The router logs the mode and the token cap it applied — never keys or secrets.</p>
         </details>
         <details>
           <summary>What stack?</summary>
