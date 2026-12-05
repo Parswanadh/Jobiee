@@ -59,8 +59,9 @@ FINAL_HOLD = 0.8           # terminal hold before the end card
 CMD1 = "jobiee jobs --top 5"
 OUTS1 = [
     "100 | AI/ML Intern | Sarvam AI",
-    "25 | Computer Vision | Uncanny Vision",
-    "0 | RTL Design \u2026 | Ati Motors",  # verbatim "…" from verified output
+    "33 | Computer Vision | Uncanny Vision",
+    "33 | Backend Intern | Postman",
+    "0 | RTL Design \u2026 | Ati Motors",
 ]
 SEP = "\u2014 \u2014 \u2014"  # dim separator between scenes
 CMD2 = 'echo "Python PyTorch LLM" | jobiee tailor --out tailored.md'
@@ -277,9 +278,11 @@ def main(out_path: Path, gif: bool = False) -> None:
             img.save(str(tdir / f"frame_{idx:04d}.png"))
 
         idx = 0
-        for _ in range(int(round(TITLE_SECS * FPS))):
-            idx += 1
-            save(draw_title_card(font, big), idx)
+        # GIFs autoplay in place: no title card, open on the command.
+        if not gif:
+            for _ in range(int(round(TITLE_SECS * FPS))):
+                idx += 1
+                save(draw_title_card(font, big), idx)
         for snap, show in build_terminal_frames():
             idx += 1
             save(draw_terminal(snap, font, show), idx)
