@@ -34,7 +34,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json">
   {
@@ -92,11 +92,12 @@
     <section class="hero" id="top" data-enter>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <h1>Rank Bangalore jobs against your skills. Then tailor the resume.</h1>
-          <p class="lede">Jobiee reads your profile once, scores open AI and software roles, and writes a resume for the one you approve. No signup, no API key, no auto-apply.</p>
+          <h1>Ranked Bangalore jobs. Tailored resumes.</h1>
+          <p class="lede">Jobiee reads your profile once, scores open AI and software roles against your skills, and writes a resume for the job you approve. Free, local, no API key.</p>
 
           <div class="install">
-            <code id="install-cmd">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh | bash</code>
+            <code id="install-cmd">curl -fsSL https://github.com/Parswanadh/Jobiee/raw/main/install.sh \
+  | bash</code>
             <button class="copy" type="button" data-copy-target="install-cmd">Copy</button>
           </div>
 
@@ -110,8 +111,7 @@
 
         <div class="hero-app" aria-label="Jobiee ranked jobs output">
           <div class="app-bar">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <span class="app-title">jobiee jobs --top 5</span>
+            <span class="app-title">zsh — ~/Jobiee</span>
           </div>
           <div class="app-body">
             <div class="app-cmd"><span class="prompt">$</span> jobiee jobs --top 5</div>
@@ -127,8 +127,8 @@
                 <tr><td>0</td><td>Data Science Intern</td><td>Fractal</td></tr>
               </tbody>
             </table>
-            <div class="app-foot"><span class="prompt">$</span> echo "Python PyTorch LLM" | jobiee tailor --out tailored.md<span class="caret" aria-hidden="true"></span></div>
-            <div class="app-note">Match score: 85 (fallback) &nbsp;·&nbsp; no model called</div>
+            <div class="app-foot"><span class="prompt">$</span> echo "Python PyTorch LLM" | jobiee tailor</div>
+            <div class="app-note">Match score: 85 · offline fallback</div>
           </div>
         </div>
       </div>
@@ -137,10 +137,10 @@
     <!-- DEMO: real recording -->
     <section class="demo" id="demo">
       <div class="wrap">
-        <h2>Onboard, rank, approve, tailor</h2>
-        <p class="sub">This recording is a real run: a fresh profile, five ranked jobs, one approved JD, one tailored resume. Nothing is typed by hand for the camera.</p>
+        <h2>Onboard, rank, tailor</h2>
+        <p class="sub">A real run: the ranked shortlist, then one approved job description turned into a resume draft. Recorded offline, no model called.</p>
         <figure class="demo-frame">
-          <img src="assets/demo.gif" width="700" height="320" alt="A terminal running jobiee onboard, then jobiee jobs, then jobiee tailor" loading="lazy" decoding="async" />
+          <img src="assets/demo.gif" width="700" height="320" alt="A terminal running jobiee jobs --top 5, then jobiee tailor, showing a match score of 85" loading="lazy" decoding="async" />
         </figure>
       </div>
     </section>
@@ -155,7 +155,7 @@
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             <span class="browser-url">127.0.0.1:8000</span>
           </div>
-          <img src="assets/dashboard.jpg" width="1280" height="860" alt="The Jobiee dashboard showing five ranked jobs with approve checkboxes and matched keywords" decoding="async" />
+          <img src="assets/dashboard.jpg" width="1280" height="663" alt="The Jobiee dashboard showing five ranked jobs with approve checkboxes and matched keywords" decoding="async" />
         </figure>
       </div>
     </section>
@@ -186,6 +186,33 @@
             <code class="inline">echo "$JD" | jobiee tailor --out tailored.md</code>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <!-- ARTIFACT: the actual output, as a document -->
+    <section class="artifact">
+      <div class="wrap artifact-grid">
+        <div>
+          <h2>The resume it writes</h2>
+          <p class="sub">Output from <code class="inline">jobiee tailor</code> on an approved Sarvam AI JD. The score and the missing skills are part of the result, not a separate report.</p>
+          <p class="fine">Match score 60 · missing: LLM fine-tuning, NLP. Nothing about employers, dates or degrees is invented.</p>
+        </div>
+        <figure class="paper" aria-label="Tailored resume output">
+          <div class="paper-head">
+            <span>tailored.md</span>
+            <span class="paper-score">60</span>
+          </div>
+          <pre class="paper-body"># Demo User
+
+AI/ML intern candidate with skills in Python, PyTorch,
+FastAPI and LLMs. Project work includes Auto-Git, a
+19-node LangGraph pipeline, and BitByBit, a Verilog
+LLM accelerator. Seeking to apply this foundation to
+the AI/ML Intern role at Sarvam AI.
+
+Skills: Python, PyTorch, LLMs, LangGraph, FastAPI,
+Verilog</pre>
+        </figure>
       </div>
     </section>
 
@@ -226,19 +253,27 @@
       </div>
     </section>
 
-    <!-- COMPARISON -->
-    <section class="compare">
+    <!-- SCOPE: what it does and refuses to do -->
+    <section class="scope">
       <div class="wrap">
-        <h2>Where it differs</h2>
-        <table class="tbl">
-          <thead><tr><th>Tool</th><th>Install</th><th>Keys</th></tr></thead>
-          <tbody>
-            <tr class="hl"><td>Jobiee</td><td>one curl</td><td>none</td></tr>
-            <tr><td>JobSpy</td><td>pip</td><td>not checked</td></tr>
-            <tr><td>resume-matcher</td><td>git clone, uv</td><td>provider key</td></tr>
-          </tbody>
-        </table>
-        <p class="fine">Only verified cells are shown. Full table, method and sources: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md">docs/COMPARISON.md</a>.</p>
+        <h2>What it does, and what it refuses to do</h2>
+        <div class="scope-grid">
+          <ul class="dolist">
+            <li>Ranks jobs locally against your skills, before any model sees them</li>
+            <li>Writes a resume for the job description you approve</li>
+            <li>Runs the whole loop offline with zero API keys</li>
+            <li>Logs which model mode handled each call</li>
+            <li>Keeps your profile on your machine, at <code>~/.jobiee/profile.json</code></li>
+          </ul>
+          <ul class="dontlist">
+            <li>It never applies to a job for you</li>
+            <li>It never invents employers, dates or degrees</li>
+            <li>It never needs an account</li>
+            <li>It never uploads your resume anywhere</li>
+            <li>It never sends an email without your approval</li>
+          </ul>
+        </div>
+        <p class="fine">Competitor comparison, method and sources: <a href="https://github.com/Parswanadh/Jobiee/blob/main/docs/COMPARISON.md">docs/COMPARISON.md</a>.</p>
       </div>
     </section>
 
@@ -259,12 +294,12 @@
           <p>$0 offline. Metered LLM use is measured at about 78k tokens per 100 jobs: Gemini about $0.07, DeepSeek about $0.04, NIM about $0.06 per 100 jobs.</p>
         </details>
         <details>
-          <summary>What stack?</summary>
-          <p>Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen.</p>
-        </details>
-        <details>
           <summary>What data leaves my machine?</summary>
           <p>Nothing by default in offline mode. The router logs mode, task, and token counts — never secrets. Network calls happen only for live scrapers or when you configure an LLM provider.</p>
+        </details>
+        <details>
+          <summary>What stack?</summary>
+          <p>Python 3.11+, FastAPI plus a single-file dashboard, SQLite, pandas, Playwright, and an optional OpenTUI approve screen.</p>
         </details>
         <details>
           <summary>License?</summary>
