@@ -53,7 +53,7 @@ def cmd_onboard(args) -> int:
     def ask(label: str, default: str = "") -> str:
         try:
             v = input(f"{label} [{default}]: ").strip()
-        except EOFError:
+        except (EOFError, StopIteration):
             v = ""
         return v or default
 
@@ -66,6 +66,11 @@ def cmd_onboard(args) -> int:
     interests = ask("Interests (comma separated)", ", ".join(p.interests))
     p.interests = [s.strip() for s in interests.split(",") if s.strip()]
     p.location = ask("Location", p.location or "Bengaluru")
+    p.college = ask("College", getattr(p, "college", "") or "")
+    p.major = ask("Major", getattr(p, "major", "") or "")
+    p.phone = ask("Phone", getattr(p, "phone", "") or "")
+    p.github_url = ask("GitHub URL", getattr(p, "github_url", "") or "")
+    p.linkedin_url = ask("LinkedIn URL", getattr(p, "linkedin_url", "") or "")
     pdf = ask("Resume PDF path (optional)", "")
     if pdf and Path(pdf).exists():
         text = extract_text_from_pdf(pdf)
@@ -263,6 +268,42 @@ def cmd_tailor(args) -> int:
     return 0
 
 
+def cmd_outreach(args) -> int:
+    import re
+
+    from outreach import render_outreach
+    from profile_store import load_profile
+
+    profile = load_profile()
+    company = (getattr(args, "company", "") or "").strip()
+    if not company:
+        _print("Provide --company")
+        return 2
+    to = (getattr(args, "to", "") or "Hiring Team").strip() or "Hiring Team"
+    role = (getattr(args, "role", "") or "").strip()
+    if not role and profile.target_roles:
+        role = profile.target_roles[0]
+    jd_raw = (getattr(args, "jd", "") or "").strip()
+    if jd_raw and Path(jd_raw).exists():
+        try:
+            jd_text = Path(jd_raw).read_text(encoding="utf-8")
+        except Exception:
+            jd_text = jd_raw
+    else:
+        jd_text = jd_raw
+    res = render_outreach(profile, company, to, role, jd_text)
+    out = (getattr(args, "out", "") or "").strip()
+    if not out:
+        slug = re.sub(r"[^a-z0-9]+", "-", company.lower()).strip("-") or "company"
+        out = f"outreach-{slug}.md"
+    doc = f"# Outreach — {company}\n\nTo: {to}\nSubject: {res['subject']}\n\n{res['body']}\n"
+    Path(out).write_text(doc, encoding="utf-8")
+    _print(f"Saved outreach -> {out}")
+    if res.get("placeholders"):
+        _print(f"Fill in: {', '.join(res['placeholders'])}")
+    return 0
+
+
 def cmd_dashboard(args) -> int:
     import uvicorn
 
@@ -310,6 +351,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--jd", default="", help="JD file path or raw text (or stdin)")
     s.add_argument("--out", default="tailored_resume.md")
     s.set_defaults(fn=cmd_tailor)
+    s = sub.add_parser("outreach", help="Generate outreach email (never sends)")
+    s.add_argument("--company", required=True, help="Target company")
+    s.add_argument("--to", default="Hiring Team", help="Recipient name/team")
+    s.add_argument("--role", default="", help="Target role (default: first profile role)")
+    s.add_argument("--jd", default="", help="JD file path or raw text (optional)")
+    s.add_argument("--out", default="", help="Output markdown (default outreach-<company>.md)")
+    s.set_defaults(fn=cmd_outreach)
     s = sub.add_parser("dashboard", help="Launch web UI")
     s.add_argument("--port", type=int, default=8000)
     s.set_defaults(fn=cmd_dashboard)
