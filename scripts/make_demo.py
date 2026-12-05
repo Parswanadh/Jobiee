@@ -257,8 +257,8 @@ def check_widths(font) -> None:
 def main(out_path: Path, gif: bool = False) -> None:
     global W, H, FPS, FONT_SIZE, TITLE_BIG, PAD_X, PAD_Y, LINE_H
     if gif:
-        W, H, FPS, FONT_SIZE, TITLE_BIG = 720, 450, 12, 15, 40
-        PAD_X, PAD_Y, LINE_H = 36, 42, 26
+        W, H, FPS, FONT_SIZE, TITLE_BIG = 700, 320, 10, 17, 38
+        PAD_X, PAD_Y, LINE_H = 34, 118, 30
     else:
         W, H, FPS, FONT_SIZE, TITLE_BIG = 960, 600, 20, 20, 64
         PAD_X, PAD_Y, LINE_H = 48, 56, 34
