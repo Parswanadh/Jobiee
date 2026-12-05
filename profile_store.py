@@ -50,6 +50,11 @@ class Profile:
     experience_years: float = 0.0
     resume_text: str = ""
     projects: list[str] = field(default_factory=list)
+    college: str = ""
+    major: str = ""
+    phone: str = ""
+    github_url: str = ""
+    linkedin_url: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -72,6 +77,17 @@ class Profile:
                 location="Bengaluru",
                 resume_text="",
                 projects=[p.get("title", "") for p in d.get("projects", []) if isinstance(p, dict)],
+                college=str(pi.get("college", "") or ""),
+                major=str(
+                    pi.get("degree", "") or pi.get("specialization", "") or pi.get("major", "") or ""
+                ),
+                phone=str(pi.get("phone", "") or ""),
+                github_url=str(
+                    pi.get("github_url", "") or d.get("github_url", "") or ""
+                ),
+                linkedin_url=str(
+                    pi.get("linkedin_url", "") or d.get("linkedin_url", "") or ""
+                ),
             )
         return cls(
             full_name=str(d.get("full_name", "")),
@@ -84,6 +100,11 @@ class Profile:
             experience_years=float(d.get("experience_years", 0.0) or 0.0),
             resume_text=str(d.get("resume_text", "")),
             projects=list(d.get("projects", []) or []),
+            college=str(d.get("college", "") or ""),
+            major=str(d.get("major", "") or ""),
+            phone=str(d.get("phone", "") or ""),
+            github_url=str(d.get("github_url", "") or ""),
+            linkedin_url=str(d.get("linkedin_url", "") or ""),
         )
 
 
