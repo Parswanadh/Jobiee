@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jobiee.parswanadh.dev/sitemap.xml
