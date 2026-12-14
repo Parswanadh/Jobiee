@@ -1,0 +1,79 @@
+# DRAFT — owner to copy to .github/workflows/install-smoke.yml
+# Stranger-install smoke: proves a clean runner can install Jobiee the way
+# install.sh does, then run the installed `jobiee` entry point offline.
+# Deliberate differences from ci.yml (which stays the lint + pinned-deps gate):
+#   - No PYTHONPATH: ci.yml never installs the package, so it needs it.
+#     This job must prove `pip install -e .` + the console script on their own.
+#   - No fastapi/starlette version pins copied from ci.yml: this job tests
+#     what requirements.txt resolves today. Red here + green ci.yml means
+#     "pin the requirements" (owner decision), not a flaky test.
+#   - No ruff step: ci.yml already gates lint; this job gates installability.
+name: install-smoke
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  stranger-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      # Fresh, empty profile dir per runner (same idea as ci.yml's
+      # JOBIEE_HOME, but under runner.temp so matrix jobs never share state).
+      JOBIEE_HOME: ${{ runner.temp }}/jobiee-home
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+      # --- install.sh-equivalent steps (checkout already did the clone) ---
+      # install.sh L29-L33, adapted from "$VENV/bin/python -m pip" to the
+      # runner's python. The .[tui] and playwright lines stay non-fatal,
+      # exactly as in install.sh: OpenTUI needs Python 3.12+ and the
+      # chromium download is best-effort for a stranger.
+      - name: Install like install.sh (requirements + editable)
+        run: |
+          python -m pip install -U pip -q
+          python -m pip install -r requirements.txt -q
+          python -m pip install -e . -q
+          python -m pip install -e ".[tui]" -q 2>/dev/null || echo "(skip: OpenTUI screen needs Python 3.12+ — 'jobiee jobs' works regardless)"
+          python -m playwright install chromium 2>/dev/null || echo "(skip: playwright chromium install failed — pages may still work)"
+      # install.sh L35-L41: prove .env.example copies cleanly on a fresh tree.
+      - name: Create .env from example (like install.sh)
+        run: |
+          if [ ! -f .env ]; then
+            cp .env.example .env
+            chmod 600 .env
+            echo "(created .env with mode 600)"
+          else
+            echo "(keep existing .env)"
+          fi
+      # --- installed entry point smoke (install.sh L43) ---
+      - name: jobiee --help (installed entry point)
+        run: jobiee --help
+      # Import smoke from a neutral directory: catches a broken editable
+      # install that repo-root cwd would mask via sys.path. Only modules
+      # declared in pyproject [tool.setuptools] py-modules are asserted.
+      - name: Import smoke (neutral cwd)
+        working-directory: ${{ runner.temp }}
+        run: python -c "import jobiee, job_matcher, profile_store; print('import smoke ok')"
+      # Offline-safe by construction, verified in code: without --live,
+      # cmd_jobs uses the hardcoded _sample_jobs() list and load_profile()
+      # only reads $JOBIEE_HOME/profile.json (defaults when absent).
+      # No --live flag here on purpose: live scrapers are network work and
+      # are not part of the stranger-install verdict.
+      - name: jobiee jobs --top 5 (offline samples, no --live)
+        run: jobiee jobs --top 5
+      # install.sh does not install pytest (strangers don't need it), so the
+      # test runner is a separate, explicit step. httpx matches the pin
+      # ci.yml already uses for the FastAPI TestClient in tests/.
+      - name: Install test deps
+        run: pip install -q pytest "httpx==0.28.1"
+      - run: python -m pytest -q
