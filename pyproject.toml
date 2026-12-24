@@ -28,6 +28,8 @@ dependencies = [
   "rich>=13.0",
   "python-multipart>=0.0.9",
   "pypdf>=4.0",
+  "openai>=1.0",
+  "google-genai>=1.0",
 ]
 
 [project.scripts]
@@ -38,6 +40,8 @@ bangalore-ai = "core.cli:main"
 [project.optional-dependencies]
 dev = ["ruff", "pytest"]
 tui = ["opentui>=0.1.0"]
+# Asset/demo generation scripts only (scripts/make_*.py); not needed at runtime.
+media = ["Pillow>=10.0", "imageio-ffmpeg>=0.4.9"]
 
 [tool.ruff]
 line-length = 100
