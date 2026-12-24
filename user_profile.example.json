@@ -1,233 +1,233 @@
 {
   "personal_info": {
     "full_name": "Example Person",
-    "email": "redacted@example.com",
+    "email": "example.person@example.com",
     "phone": "+1 (555) 010-0100",
-    "linkedin_url": "https://www.linkedin.com/in/example-person/",
-    "github_url": "https://github.com/Parswanadh",
+    "linkedin_url": "https://www.linkedin.com/in/example-person",
+    "github_url": "https://github.com/example-person/example-project-1",
     "portfolio_url": "https://example.com/portfolio",
-    "college": "Example University, Bangalore Campus",
-    "degree": "B.Tech",
-    "specialization": "Electronics and Computer Engineering",
+    "college": "Example University",
+    "degree": "B.Tech in Computer Science",
+    "specialization": "Computer Science",
     "gpa": "3.5/4.0",
-    "graduation_year": "2028",
+    "graduation_year": "2026",
     "education_details": [
       {
-        "institution": "Example University, Bangalore Campus",
-        "degree": "Bachelor of Technology (B-Tech) in Electronics and Computer Engineering",
-        "timeline": "July 2024 – 2028",
-        "metrics": "CGPA: 3.5 / 4.0"
+        "institution": "Example University",
+        "degree": "B.Tech in Computer Science",
+        "timeline": "2022 - 2026",
+        "metrics": "3.5/4.0"
       },
       {
-        "institution": "Example College",
-        "degree": "Andhra Pradesh Board of Intermediate Education",
-        "timeline": "2022 – 2024",
+        "institution": "Example School",
+        "degree": "Higher Secondary (Science)",
+        "timeline": "2020 - 2022",
         "metrics": ""
       },
       {
-        "institution": "Example School, Example City",
-        "degree": "Indian Certificate of Secondary Education",
-        "timeline": "2022",
+        "institution": "Example School",
+        "degree": "Secondary School",
+        "timeline": "2020",
         "metrics": ""
       }
     ]
   },
-  "target_role": "AI/ML & RTL Hardware Co-Design Intern",
+  "target_role": "Software Engineering Intern (Example)",
   "skills": {
     "languages": [
-      "Python (Intermediate)",
-      "C (Intermediate)",
-      "DSA (Strong)"
+      "Python",
+      "JavaScript",
+      "SQL"
     ],
     "generative_ai": [
-      "NLP & LLMs (Strong)",
-      "Prompt Engineering (Expert)",
-      "Langgraph(Expert)"
+      "LLM applications",
+      "Prompt engineering",
+      "RAG basics"
     ],
     "platform": [
-      "Windows",
-      "Linux (Intermediate)"
+      "Linux",
+      "Docker"
     ],
     "hardware": [
+      "Embedded systems",
       "Arduino",
       "Raspberry Pi",
-      "IOT",
-      "GPU Compute (Strong)",
-      "CUDA (Intermediate)"
+      "Sensors",
+      "IoT basics"
     ],
     "tools": [
-      "Docker (Intermediate)",
-      "Git (Strong)",
-      "GitHub (Strong)",
-      "Langgraph(Strong)",
-      "Langchain",
-      "PLC"
+      "Git",
+      "Docker",
+      "PostgreSQL",
+      "Linux",
+      "REST APIs",
+      "Pytest"
     ],
     "soft_skills": [
+      "Communication",
       "Teamwork",
-      "Flexibility",
-      "Communication"
+      "Problem solving"
     ]
   },
   "projects": [
     {
-      "title": "Project A – End-to-End idea implementer with SOTA researching",
-      "description": "Built a 19-node LangGraph autonomous pipeline with a 5-tier LLM cascade (50+ models) to research, generate, and push production-ready multi-file Python projects to GitHub end-to-end. Engineered a self-healing bug-fix loop with 100+ static checks and persistent error memory that eliminates manual intervention on mature runs. Achieved 400K+ lines of generated code across 100 pipeline runs in 3 weeks with sandboxed testing, token-cost tracking, and crash-resume support via SQLite.",
+      "title": "Example Project 1",
+      "description": "Example Project 1 is a synthetic portfolio project created to illustrate the profile schema. It demonstrates building a small, well-tested tool with a documented workflow, example inputs, and a reproducible demo.",
       "tech_stack": [
         "Python",
-        "LangGraph",
-        "LangChain",
-        "FastAPI",
-        "SQLite",
+        "JavaScript",
+        "HTML/CSS",
+        "SQL",
+        "Git",
         "Docker",
+        "REST APIs"
+      ],
+      "github_url": "https://github.com/example-person/example-project-1",
+      "live_url": "https://example.com/example-project-1",
+      "timeline": "2022 - 2026",
+      "impact": [
+        "Synthetic impact point 1 for Example Project 1: describe a measurable, honest outcome here.",
+        "Synthetic impact point 2 for Example Project 1: describe a measurable, honest outcome here.",
+        "Synthetic impact point 3 for Example Project 1: describe a measurable, honest outcome here."
+      ],
+      "keywords": [
+        "example",
+        "synthetic",
+        "demo",
+        "portfolio",
+        "software",
+        "tooling",
+        "automation",
+        "testing",
+        "documentation"
+      ]
+    },
+    {
+      "title": "Example Project 2",
+      "description": "Example Project 2 is a synthetic portfolio project created to illustrate the profile schema. It demonstrates building a small, well-tested tool with a documented workflow, example inputs, and a reproducible demo.",
+      "tech_stack": [
+        "Python",
+        "JavaScript",
+        "HTML/CSS",
+        "SQL"
+      ],
+      "github_url": "https://github.com/example-person/example-project-2",
+      "live_url": "",
+      "timeline": "2022 - 2026",
+      "impact": [
+        "Synthetic impact point 1 for Example Project 2: describe a measurable, honest outcome here.",
+        "Synthetic impact point 2 for Example Project 2: describe a measurable, honest outcome here.",
+        "Synthetic impact point 3 for Example Project 2: describe a measurable, honest outcome here."
+      ],
+      "keywords": [
+        "example",
+        "synthetic",
+        "demo",
+        "portfolio",
+        "software"
+      ]
+    },
+    {
+      "title": "Example Project 3",
+      "description": "Example Project 3 is a synthetic portfolio project created to illustrate the profile schema. It demonstrates building a small, well-tested tool with a documented workflow, example inputs, and a reproducible demo.",
+      "tech_stack": [
+        "Python",
+        "JavaScript",
+        "HTML/CSS",
+        "SQL",
+        "Git",
+        "Docker"
+      ],
+      "github_url": "https://github.com/example-person/example-project-3",
+      "live_url": "https://example.com/example-project-3",
+      "timeline": "2022 - 2026",
+      "impact": [
+        "Synthetic impact point 1 for Example Project 3: describe a measurable, honest outcome here.",
+        "Synthetic impact point 2 for Example Project 3: describe a measurable, honest outcome here.",
+        "Synthetic impact point 3 for Example Project 3: describe a measurable, honest outcome here."
+      ],
+      "keywords": [
+        "example",
+        "synthetic",
+        "demo",
+        "portfolio",
+        "software",
+        "tooling",
+        "automation",
+        "testing"
+      ]
+    },
+    {
+      "title": "Example Project 4",
+      "description": "Example Project 4 is a synthetic portfolio project created to illustrate the profile schema. It demonstrates building a small, well-tested tool with a documented workflow, example inputs, and a reproducible demo.",
+      "tech_stack": [
+        "Python",
+        "JavaScript",
+        "HTML/CSS",
+        "SQL",
         "Git"
       ],
-      "github_url": "https://github.com/Parswanadh/auto-git",
-      "live_url": "https://example.com/project-a",
-      "timeline": "Jan 2026 – Present",
-      "impact": [
-        "Built a 19-node LangGraph autonomous pipeline with a 5-tier LLM cascade (50+ models) to research, generate, and push production-ready multi-file Python projects to GitHub end-to-end.",
-        "Engineered a self-healing bug-fix loop with 100+ static checks and persistent error memory that eliminates manual intervention on mature runs.",
-        "Achieved 400K+ lines of generated code across 100 pipeline runs in 3 weeks with sandboxed testing, token-cost tracking, and crash-resume support via SQLite."
-      ],
-      "keywords": [
-        "LangGraph",
-        "AI Agents",
-        "State Machine",
-        "MLOps",
-        "SQLite",
-        "Verification",
-        "Testing",
-        "Caching",
-        "Python"
-      ]
-    },
-    {
-      "title": "Baby dragon Hatchling",
-      "description": "Custom LLM architecture built from scratch based on state space models. Added routers and custom experts trained on custom domains. Scaled up to 100M and on par with GPT-2 in reasoning and accuracy.",
-      "tech_stack": [
-        "Python",
-        "PyTorch",
-        "HuggingFace",
-        "Tokenizers"
-      ],
-      "github_url": "https://github.com/Parswanadh/model-x",
+      "github_url": "https://github.com/example-person/example-project-4",
       "live_url": "",
-      "timeline": "Jan 2026 – Present",
+      "timeline": "2022 - 2026",
       "impact": [
-        "Custom LLM architecture built from scratch based on state space models.",
-        "Added routers and custom experts trained on custom domains.",
-        "Scaled up to 100M and on par with GPT-2 in reasoning and accuracy."
+        "Synthetic impact point 1 for Example Project 4: describe a measurable, honest outcome here.",
+        "Synthetic impact point 2 for Example Project 4: describe a measurable, honest outcome here."
       ],
       "keywords": [
-        "PyTorch",
-        "HuggingFace",
-        "State Space Models",
-        "Custom LLM",
-        "Sparse Activation"
+        "example",
+        "synthetic",
+        "demo",
+        "portfolio",
+        "software",
+        "tooling"
       ]
     },
     {
-      "title": "Custom GPU architecture",
-      "description": "Designed and built an AI accelerated processing unit for raw inference. Achieved 5x throughput when compared to NVIDIA GPU. Developed custom algorithms to reduce latency from 270 cycles to 112 cycles.",
-      "tech_stack": [
-        "Verilog-2005",
-        "iverilog",
-        "GTKWave",
-        "AXI4-Lite",
-        "Python",
-        "PyTorch"
-      ],
-      "github_url": "https://github.com/Parswanadh/bitbybit",
-      "live_url": "https://example.com/project-b",
-      "timeline": "Feb 2026 – Present",
-      "impact": [
-        "Designed and built an AI accelerated processing unit for raw inference.",
-        "Achieved 5x throughput when compared to NVIDIA GPU.",
-        "Developed custom algorithms to reduce latency from 270 cycles to 112 cycles."
-      ],
-      "keywords": [
-        "RTL",
-        "Verilog",
-        "Silicon Architecture",
-        "AXI4",
-        "FPGA",
-        "Hardware Accelerator",
-        "Quantization",
-        "FlashAttention"
-      ]
-    },
-    {
-      "title": "GPT-OSS – LLM + Vision Integration",
-      "description": "Experimented with GPT-20B and LLaVA-7B to enable image reasoning. Designed an adapter + Q-former layer for multimodal embedding alignment.",
+      "title": "Example Project 5",
+      "description": "Example Project 5 is a synthetic portfolio project created to illustrate the profile schema. It demonstrates building a small, well-tested tool with a documented workflow, example inputs, and a reproducible demo.",
       "tech_stack": [
         "Python",
-        "PyTorch",
-        "HuggingFace",
-        "LLaVA",
-        "Transformers"
+        "JavaScript",
+        "HTML/CSS",
+        "SQL",
+        "Git"
       ],
-      "github_url": "https://github.com/Parswanadh",
+      "github_url": "https://github.com/example-person/example-project-5",
       "live_url": "",
-      "timeline": "Jul 2025 – Dec 2025",
+      "timeline": "2022 - 2026",
       "impact": [
-        "Experimented with GPT-20B and LLaVA-7B to enable image reasoning.",
-        "Designed an adapter + Q-former layer for multimodal embedding alignment."
+        "Synthetic impact point 1 for Example Project 5: describe a measurable, honest outcome here.",
+        "Synthetic impact point 2 for Example Project 5: describe a measurable, honest outcome here.",
+        "Synthetic impact point 3 for Example Project 5: describe a measurable, honest outcome here."
       ],
       "keywords": [
-        "Multimodal",
-        "Vision-Language",
-        "LLaVA",
-        "PyTorch",
-        "Transformers",
-        "Alignment"
-      ]
-    },
-    {
-      "title": "WhisperSTT – AI Speech-to-Text Assistant",
-      "description": "Built a real-time transcription tool using Whisper V3 Turbo, supporting hybrid local/GROQ API modes. Designed a Tkinter GUI with hotkey activation and session logging. Deployed as a standalone Windows app that pastes transcriptions automatically.",
-      "tech_stack": [
-        "Python",
-        "Whisper",
-        "GROQ API",
-        "Tkinter",
-        "Windows App"
-      ],
-      "github_url": "https://github.com/Parswanadh",
-      "live_url": "",
-      "timeline": "Mar 2025 – Sep 2025",
-      "impact": [
-        "Built a real-time transcription tool using Whisper V3 Turbo, supporting hybrid local/GROQ API modes.",
-        "Designed a Tkinter GUI with hotkey activation and session logging.",
-        "Deployed as a standalone Windows app that pastes transcriptions automatically."
-      ],
-      "keywords": [
-        "Whisper",
-        "Speech-to-Text",
-        "Tkinter",
-        "GROQ API",
-        "Automation",
-        "Python"
+        "example",
+        "synthetic",
+        "demo",
+        "portfolio",
+        "software",
+        "tooling"
       ]
     }
   ],
   "api_keys": {
     "gemini_api_key": "",
     "nvidia_api_key": "",
-    "email_service_api_key": "REPLACE_WITH_YOUR_RESEND_OR_SENDGRID_KEY"
+    "email_service_api_key": ""
   },
   "email_settings": {
     "provider": "smtp",
-    "sender_name": "Parswanadh",
-    "sender_email": "123052774+Parswanadh@users.noreply.github.com",
-    "smtp_server": "smtp.gmail.com",
+    "sender_name": "Example Person",
+    "sender_email": "example.person@example.com",
+    "smtp_server": "smtp.example.com",
     "smtp_port": 587,
-    "smtp_username": "123052774+Parswanadh@users.noreply.github.com",
-    "dry_run": false,
+    "smtp_username": "example.person@example.com",
+    "dry_run": true,
     "max_daily_sends": 25,
     "delay_min": 30,
     "delay_max": 90,
-    "custom_system_instruction": "You are a deeply passionate, enthusiastic college student applying for AI/ML and hardware internships. Write a highly tailored, engaging cold email from a 2nd year B.Tech student. The tone should be polite, requesting, and carry the genuine excitement, eagerness, and ambition of a student who is fascinated by the company's specific technology. It must sound technically competent, humble, and 100% human-written. Never use standard AI corporate buzzwords (like 'I hope this email finds you well', 'deep dive', or 'synergize'). Show your technical eagerness and ask politely for an opportunity/guidance. Keep it extremely concise (< 150 words)."
+    "custom_system_instruction": "Write a concise, honest outreach email based only on the profile provided. Do not invent employers, dates, metrics, or credentials. Mention one relevant project or skill, keep the tone professional, and end with a polite call to action."
   },
-  "professional_summary": "Innovative and research-driven B.Tech student in Electronics and Computer Engineering at Example University, Bengaluru, with a strong foundation in Generative AI, embedded systems, and hardware–software co-design. I specialize in building intelligent, automation-focused tools that enhance productivity and human–AI collaboration—ranging from locally deployed speech- to-text systems to experimental multimodal LLMs. As an active contributor and office bearer of VYOM, the college’s space-tech club, I blend technical precision with fearless curiosity to transform ideas into working prototypes."
+  "professional_summary": "Example Person is a computer science student interested in software engineering, machine learning, and building useful developer tools. This is a synthetic example profile for documentation and testing only; replace every field in your local user_profile.json (which is not tracked) with your own details."
 }
