@@ -6,7 +6,7 @@
 
 <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1200&color=58A6FF&center=true&vCenter=true&width=600&lines=Tell+it+who+you+are+once.;Get+ranked+Bangalore+jobs.;Approve.+Get+a+tailored+resume.;No+API+keys.+No+spam-apply." alt="typing intro" />
 
-[![ci](https://github.com/Parswanadh/Jobiee/actions/workflows/ci/badge.svg)](https://github.com/Parswanadh/Jobiee/actions)
+[![ci](https://github.com/Parswanadh/Jobiee/actions/workflows/ci.yml/badge.svg)](https://github.com/Parswanadh/Jobiee/actions)
 ![python](https://img.shields.io/badge/python-3.11+-blue?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![keys](https://img.shields.io/badge/keys-none%20required-brightgreen?style=flat-square)
@@ -21,7 +21,7 @@
 
 </div>
 
-> ⭐ Star this if zero-keys job hunting sounds right — and open an issue with a JD that mistailored.
+> Tell Jobiee who you are once. It ranks jobs in Bengaluru and tailors your resume to the ones you approve, on your own laptop.
 
 ---
 
