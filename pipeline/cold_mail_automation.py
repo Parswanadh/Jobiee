@@ -196,12 +196,9 @@ def validate_and_sanitize_email(mail_data, profile):
 
     # Strictly whitelisted allowed URLs (main socials + verified live project links)
     whitelist = {
-        "https://github.com/Parswanadh",
-        "https://www.linkedin.com/in/example-person/",
-        "https://example.com/portfolio",
-        "https://example.com/project-b",
-        "https://example.com/project-a",
-        "https://example.com/project-c"
+        "https://github.com/your-handle",
+        "https://www.linkedin.com/in/your-handle/",
+        "https://your-portfolio.example"
     }
 
     # Find all links using a robust regex pattern
@@ -243,16 +240,13 @@ GENERATED EMAIL BODY:
 
 STRICT TECHNICAL CLAIMS VERIFICATION INSTRUCTIONS:
 1. Verify every sentence. Every metric, framework, or architectural detail mentioned must strictly match the candidate factual details.
-2. If the email attributes any feature, metric, or technique of one project to another (e.g., claiming Project C uses LangGraph, or claiming Project B uses FAISS or ChromaDB), this is a hallucination! You MUST rewrite and correct it.
-3. Ensure that absolutely NO raw source code file names or extension paths (such as 'kv_page_table.v', 'tiled_attention_ctrl.v', 'run_cosim.py', 'SiliconDieCanvas.tsx', etc.) are present in the email body. Talk about the concepts, features, or engineering achievements instead. If any are found, remove them.
+2. If the email attributes any feature, metric, or technique of one project to another (e.g., claiming project A uses framework X, or claiming project B uses tool Y), this is a hallucination! You MUST rewrite and correct it.
+3. Ensure that absolutely NO raw source code file names or extension paths (such as 'design.v', 'script.py', etc.) are present in the email body. Talk about the concepts, features, or engineering achievements instead. If any are found, remove them.
 4. STRICT URL VERIFICATION: Ensure the ONLY allowed links in the email body or signature are:
-   - https://github.com/Parswanadh
-   - https://www.linkedin.com/in/example-person/
-   - https://example.com/portfolio
-   - https://example.com/project-b
-   - https://example.com/project-a
-   - https://example.com/project-c
-   No other links are whitelisted. Any other project links (like /kb-rag or /model-x) MUST be replaced with 'https://github.com/Parswanadh'.
+   - https://github.com/your-handle
+   - https://www.linkedin.com/in/your-handle/
+   - https://your-portfolio.example
+   No other links are whitelisted. Any other links MUST be replaced with 'https://github.com/your-handle'.
 5. Ensure the email has clean spacing and layout with bullet points.
 6. If everything is already 100% accurate, return the generated body exactly as is.
 7. Return your final corrected email body inside the JSON output.
@@ -305,7 +299,7 @@ def compose_prompt(profile, company, founder_name):
         if p.get("keywords"):
             projects_str += f"  Keywords: {', '.join(p['keywords'])}\n"
 
-    prompt = f"""You are a deeply passionate B.Tech student in Electronics and Computer Engineering at Example University, Bengaluru.
+    prompt = f"""You are a deeply passionate B.Tech student in {profile['personal_info']['degree']} in {profile['personal_info']['specialization']} at {profile['personal_info']['college']}.
 Your task is to write a highly customized, ultra-personalized, technically stellar cold email and subject line from the candidate to the company listed below.
 
 CANDIDATE INFORMATION:
@@ -330,22 +324,22 @@ INSTRUCTIONS & STRUCTURE:
 1. Identify the 1 or 2 projects from the candidate's list that are the absolute best technical fit for this specific company's focus (e.g. match silicon design/acceleration project to hardware focus, or LangGraph/agentic pipeline project to LLM/AI focus).
 2. Greet the recipient by their resolved name: {founder_name}. E.g. 'Hi {founder_name},' or 'Dear {founder_name},'. Never use placeholders like '[Name]' or '[Founder]'. If founder_name contains "Team", greet them as "Dear {founder_name},".
 3. Structure the email body into a clean, highly readable layout with bullet points:
-   - Section 1 (Excitement & Alignment): Write a short introductory paragraph stating your ECE B.Tech student background at Example University, Bengaluru and expressing genuine, specific excitement about what they do at {company['Company Name']} (refer explicitly to their description or focus).
+   - Section 1 (Excitement & Alignment): Write a short introductory paragraph stating your student background at {profile['personal_info']['college']} and expressing genuine, specific excitement about what they do at {company['Company Name']} (refer explicitly to their description or focus).
    - Section 2 (Matched Project Bullet Points): Describe the matching 1 or 2 projects in a bulleted list (using '-' for bullets) of exactly 2 or 3 high-impact technical points.
-     - Each bullet point must highlight a specific technical project, its architecture, and engineering achievements (e.g., if matching Project A, talk about the 19-node stateful LangGraph DAG, event-sourcing reducers, and ChromaDB caching. If matching Project B, talk about the custom Verilog-2005 edge LLM silicon accelerator, multiplier-free ternary MAC units, and virtualized MMU page table allocator. If matching BDH model, talk about PyTorch O(N) linear attention and model distillation).
-     - CRITICAL: If you mention a project, you MUST explicitly include its live/deployed website link (e.g. `https://example.com/project-a` for Project A, `https://example.com/project-b` for Project B, or custom project GitHub links like `https://github.com/Parswanadh/model-x`) directly inside that specific bullet point text. Always prefix links with https://.
+     - Each bullet point must highlight a specific technical project, its architecture, and engineering achievements (use the project title, description, tech stack and impact from the candidate's project list; never invent details).
+     - CRITICAL: If you mention a project, you MUST explicitly include its live/deployed website link (use the live URL or GitHub URL given in the candidate's project list) directly inside that specific bullet point text. Always prefix links with https://.
    - Section 3 (Closing Call-to-Action): Write a single polite closing sentence asking if they are taking interns this season or if they have 5 minutes for a quick chat.
 4. Tone: Energetic, ambitious, technically rigorous, and 100% human-written. Strictly avoid generic corporate fluff (e.g. "I hope this email finds you well", "As a passionate student...", "value addition", "cutting edge"). Let your passion for building complex systems show through the detailed engineering mechanics!
 5. Signature: Append your professional contact details at the end of the email exactly in this format:
-Name: Example Person
-Phone: +1 (555) 010-0100
-Email: redacted@example.com (for replies)
-GitHub: https://github.com/Parswanadh
-LinkedIn: https://www.linkedin.com/in/example-person/
-Portfolio: https://example.com/portfolio
+Name: {profile['personal_info']['full_name']}
+Phone: {profile['personal_info']['phone']}
+Email: {profile['personal_info']['email']} (for replies)
+GitHub: {profile['personal_info']['github_url']}
+LinkedIn: {profile['personal_info']['linkedin_url']}
+Portfolio: {profile['personal_info']['portfolio_url']}
 6. Subject Line: Write a highly tailored subject line. Keep it under 8 words. Mention the target role and a brief connection to the company. Do not use tags, brackets, or generic phrases.
 7. Length: The email body text (paragraphs, bullet points, and CTA, excluding the final signature) must be strictly between 120 and 160 words. Ensure it is detailed, substantive, and highly customized. Use '\\n' or '\\n\\n' to properly space the paragraphs and bullet points so they are formatted cleanly when rendered.
-8. CRITICAL NEGATIVE CONSTRAINT: Under no circumstances should you ever mention raw source code file names or extension paths (such as 'kv_page_table.v', 'tiled_attention_ctrl.v', 'run_cosim.py', 'SiliconDieCanvas.tsx', 'online_softmax_unit.v', etc.) in the email body. Talk about the concepts, features, or engineering achievements instead. Filenames look robotic and must be omitted.
+8. CRITICAL NEGATIVE CONSTRAINT: Under no circumstances should you ever mention raw source code file names or extension paths (such as 'design.v', 'script.py', etc.) in the email body. Talk about the concepts, features, or engineering achievements instead. Filenames look robotic and must be omitted.
 
 Return your response in a STRICT JSON format. Do NOT wrap in markdown block. The JSON must contain exactly three keys:
 - "selected_projects": A list of strings of the title(s) of the projects you matched.

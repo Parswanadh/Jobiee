@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 description = "Jobiee: tell about yourself, get relevant Bangalore jobs, auto-tailor resume, apply with approval"
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Example Person" }]
+authors = [{ name = "Jobiee contributors" }]
 keywords = ["jobs", "bangalore", "ai", "resume", "scraper", "internship"]
 dependencies = [
   "requests>=2.31.0",

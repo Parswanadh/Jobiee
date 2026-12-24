@@ -124,7 +124,7 @@ Live JD ingest hardening · approve→tailor one-click tracing · measured 10-JD
 
 ---
 
-Built by [Example Person](https://github.com/Parswanadh) — B.Tech ECE, Example University '28. Issues with mistailored JDs welcome; that's the training data.
+Built by contributors. Issues with mistailored JDs welcome; that's the training data.
 
 ## Star History
 
